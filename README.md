@@ -1,0 +1,224 @@
+# GDDForge
+
+**English** · [Türkçe](README.tr.md)
+
+[![CI](https://github.com/yunusatalay/gddforge-game-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/yunusatalay/gddforge-game-tool/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-gddforge.yunusatalay.com-f5a524)](https://gddforge.yunusatalay.com/)
+
+GDDForge helps you write a **Game Design Document (GDD)**. Fill it in with a 9-step wizard, or let an AI ask you questions and fill it in as you chat. When you're done, export it as **PDF, DOCX, Markdown or JSON**. The interface is available in English and Turkish.
+
+**Try it:** [gddforge.yunusatalay.com](https://gddforge.yunusatalay.com/)
+
+- **No server, no account.** GDDForge is a static website that runs entirely in your browser. Your draft is saved only in your browser.
+- **AI is optional.** Everything works without AI. If you want AI help, connect a free key from Google Gemini, OpenRouter or Groq, or run a model on your own computer with Ollama.
+- **Automatic failover.** You can connect several AI providers. When one hits its limit, the next one takes over.
+- **Open source** under the [MIT license](LICENSE).
+
+![A short tour: start the wizard, name the game and pick a genre, write the vision and add a suggestion, then reach the review step to download the PDF](docs/images/tour-en.gif)
+
+## Contents
+
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Connecting AI](#connecting-ai)
+- [Privacy](#privacy)
+- [Running locally](#running-locally)
+- [Deploying](#deploying)
+- [How it works](#how-it-works)
+- [Roadmap](#roadmap)
+- [Contributing and security](#contributing-and-security)
+- [License](#license)
+
+## Features
+
+| | |
+|---|---|
+| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals, and a final review. Each step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
+| **Chat mode** | Describe your idea in your own words. The AI asks follow-up questions and fills in the document as you talk. Didn't like a change? **Undo last AI change** puts the document back. The conversation is saved, so a reload doesn't lose it. |
+| **AI co-writer** | Ask the AI to draft or improve any text field. You review the draft before it is applied. |
+| **Similar games** | See existing games with a similar idea, for inspiration and positioning. |
+| **Export and import** | Download a ready-to-share PDF or DOCX with a cover page, a linked table of contents and page numbers, or Markdown for GitHub, Notion or Obsidian. Save the draft as JSON and open it again later, on any device. The start page also opens a finished sample document to look at. |
+| **Bilingual** | English and Turkish interface and exports. |
+
+![The wizard with live document preview](docs/images/wizard-en.png)
+
+![Export options: PDF, DOCX, Markdown and JSON](docs/images/export-en.png)
+
+![The exported PDF: cover, contents and the first pages](docs/images/pdf-export-en.png)
+
+## Getting started
+
+1. Open the app and choose **Wizard** to go step by step, or **Chat** to talk it through with AI.
+2. Your progress is saved automatically in your browser. Click the **GDDForge** logo any time to go back to the main menu; your draft stays, and **Continue** picks up where you left off.
+3. On the last step, download your document.
+
+No sign-up is needed. To use AI features, connect a provider first (below).
+
+## Connecting AI
+
+The quickest way: pick **Chat** on the main menu. If no AI is connected yet, GDDForge asks for one right away: open the Google AI Studio key page, create a free key, paste it and press **Connect and start**. The key is tested before it is saved.
+
+![Quick AI setup when starting Chat](docs/images/quick-connect-en.png)
+
+You can also click **Connect AI** (or **AI on**) at the top right and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
+
+![AI settings with provider cards](docs/images/ai-settings-en.png)
+
+| Provider | Cost | Where to get a key |
+|---|---|---|
+| Google Gemini | Free tier available | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| OpenRouter | Models ending in `:free` are free, with daily limits | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| Groq | Free tier available | [console.groq.com/keys](https://console.groq.com/keys) |
+| Ollama | Free, runs on your own computer | No key needed |
+| Custom | Any OpenAI-compatible endpoint | Depends on the endpoint |
+
+Providers are tried **in the order you set**. If one is rate limited, out of quota, rejects its key or doesn't answer, it is paused for a while and the next one is used. If none of them work, GDDForge shows its built-in suggestions instead, so you can always keep writing.
+
+```mermaid
+flowchart LR
+    A[AI request] --> B{Next provider<br/>in your order}
+    B -->|paused| B
+    B --> C[Send request]
+    C -->|answer| D[Show result]
+    C -->|"limit, quota, bad key,<br/>no answer"| E[Pause this provider]
+    E --> B
+    B -->|none left| F[Built-in suggestions]
+```
+
+### Using Ollama (fully local)
+
+Install [Ollama](https://ollama.com) and download a model:
+
+```bash
+ollama pull llama3.2
+```
+
+If you run GDDForge locally (`npm run dev`), it works right away. To connect from a hosted copy of GDDForge, Ollama must allow requests from that site's address. For the official copy:
+
+```powershell
+# Windows (PowerShell)
+$env:OLLAMA_ORIGINS = "https://gddforge.yunusatalay.com"; ollama serve
+```
+
+```bash
+# macOS / Linux
+OLLAMA_ORIGINS="https://gddforge.yunusatalay.com" ollama serve
+```
+
+For a copy hosted elsewhere, use its address instead. On a `https://<user>.github.io` copy, every Pages site of that account shares the address, so only allow it while you are using GDDForge, or run GDDForge locally.
+
+## Privacy
+
+- There is **no GDDForge server**. Nothing you write is sent to us.
+- Your draft, chat history, settings and API keys are stored **only in your browser** (localStorage). Clearing your browser data removes them.
+- AI requests go **directly from your browser to the provider you chose**. Your key is sent only to that provider.
+- Free AI tiers may use what you send to improve their services, depending on the provider's terms. For confidential projects, use Ollama and turn on **Only use AI running on this computer** in the AI settings. Otherwise, if Ollama is off, failover sends your text to the next provider in your list.
+- Your API key is stored in your browser in plain text, like any setting. Don't connect keys on a shared or public computer, and use keys with spending limits.
+
+The in-app **Your data and privacy** dialog lists exactly what is stored.
+
+## Running locally
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:8080
+```
+
+Other commands:
+
+```bash
+npm test           # unit tests
+npm run lint       # ESLint
+npm run build      # production build in dist/
+npm run preview    # serve the production build
+```
+
+No environment variables or secrets are needed.
+
+## Deploying
+
+The `dist/` folder is a plain static site and works on any static host.
+
+### Publish your own copy on GitHub Pages
+
+1. Fork this repository (or push a copy to your own account).
+2. In your repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions → Deploy to GitHub Pages → Run workflow**.
+4. The site goes live at `https://<user>.github.io/<repo>/`. The workflow asks GitHub where the site is served, so the sub-path is set for you. (A repository variable named `BASE_PATH` overrides it if you ever need to.)
+
+To deploy on every push, add `push: branches: [main]` under `on:` in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+[`index.html`](index.html) points search engines and link previews to the official address, `https://gddforge.yunusatalay.com/`. Replace it with your own address in the `canonical`, `og:url`, `og:image` and `twitter:image` tags.
+
+### Use a custom domain (recommended)
+
+All sites under `https://<user>.github.io` share one origin, so they share browser storage. Any other GitHub Pages site of the same account could read the API keys and drafts that people saved in GDDForge there. A custom domain gives GDDForge an origin of its own, so no other site can read them. That is why the official copy runs at `gddforge.yunusatalay.com`. (GDDForge shows a one-time warning when it runs on a `github.io` address.)
+
+1. In your repository, open **Settings → Pages**, enter your domain under **Custom domain** (for example `gddforge.example.com`) and click **Save**. Add it on GitHub before you create the DNS record; otherwise someone else could claim the subdomain.
+2. At your DNS provider, add a **CNAME** record: name `gddforge`, value `<user>.github.io` (without the repository name).
+3. When the DNS check passes, tick **Enforce HTTPS**. DNS changes and the certificate can take up to 24 hours.
+4. Run the deploy workflow again. The site is now served from the root of your domain.
+
+For extra protection against takeover, also verify the domain under your account's **Settings → Pages**. You don't need a `CNAME` file in the repository: when Pages is deployed with GitHub Actions, GitHub ignores that file and keeps the domain you set in the settings.
+
+Netlify, Cloudflare Pages, or a GitHub organization used only for GDDForge also give it an origin of its own.
+
+### Netlify, Cloudflare Pages, Vercel
+
+- Build command: `npm run build`
+- Output directory: `dist`
+
+These serve the site from the domain root, so `BASE_PATH` isn't needed.
+
+### Content Security Policy
+
+The production build adds a Content-Security-Policy. It lets the page connect only to itself, the built-in AI providers and Ollama on `localhost`. A **custom** AI endpoint is therefore blocked on a hosted copy. To use one, host GDDForge yourself and add the endpoint's origin to [`src/lib/ai/csp.ts`](src/lib/ai/csp.ts). The build reads `connect-src` from that list, and the AI settings warn about an address it doesn't contain.
+
+## How it works
+
+```mermaid
+flowchart TB
+    subgraph Browser["Your browser"]
+        UI["GDDForge (static site)"]
+        LS[("localStorage:<br/>draft, settings, keys")]
+        UI <--> LS
+    end
+    UI -->|"HTTPS, your key"| G[Google Gemini]
+    UI -->|"HTTPS, your key"| O[OpenRouter]
+    UI -->|"HTTPS, your key"| Q[Groq]
+    UI -->|"HTTP, localhost"| L[Ollama on your computer]
+    Host["Static host<br/>(GitHub Pages, Netlify...)"] -.->|"serves files only"| UI
+```
+
+The host only serves the files. All work happens in your browser.
+
+For details on the code, see [docs/architecture.md](docs/architecture.md).
+
+```
+src/
+├── lib/ai/          BYOK AI: provider presets, settings, request router
+├── lib/             GDD types, draft storage, suggestions, PDF/DOCX/Markdown export, translations
+├── components/      Chat mode, AI settings, preview, shared UI
+├── components/wizard/  Wizard steps, navigation, validation
+└── pages/           Main page and 404
+```
+
+## Roadmap
+
+Ideas for what comes next. Suggestions and pull requests are welcome.
+
+- [ ] Richer document: per-scene descriptions, design pillars, core loop, scope and milestones
+- [ ] Several projects side by side instead of a single draft
+
+## Contributing and security
+
+- Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+GDDForge is released under the [MIT license](LICENSE).
+
+The Noto Sans font used in PDF export (`public/fonts/`) is licensed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). The interface fonts, Figtree and Instrument Sans, are bundled from [Fontsource](https://fontsource.org) and are also licensed under the SIL Open Font License 1.1.

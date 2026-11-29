@@ -1,0 +1,102 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { blankGdd, clearDraft, currentDocId, isBlank, loadDraft, newDocId, sanitizeGdd, saveDraft } from "@/lib/gddStorage";
+
+const KEY = "gddforge:draft:v1";
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
+
+describe("gdd draft autosave", () => {
+  it("round-trips a draft and its step", () => {
+    const gdd = { ...blankGdd(), gameName: "Hollow Keep", category: "rpg" as const, vision: "A quiet dungeon crawler" };
+    saveDraft(gdd, 4);
+    const back = loadDraft();
+    expect(back?.step).toBe(4);
+    expect(back?.gdd.gameName).toBe("Hollow Keep");
+    expect(back?.gdd.category).toBe("rpg");
+  });
+
+  it("does not store (and removes) a blank draft", () => {
+    saveDraft({ ...blankGdd(), gameName: "x" }, 2);
+    expect(window.localStorage.getItem(KEY)).not.toBeNull();
+    saveDraft(blankGdd(), 1);
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+    expect(loadDraft()).toBeNull();
+  });
+
+  it("clearDraft removes the stored draft", () => {
+    saveDraft({ ...blankGdd(), gameName: "x" }, 1);
+    clearDraft();
+    expect(loadDraft()).toBeNull();
+  });
+
+  it("clamps the step into the valid range", () => {
+    saveDraft({ ...blankGdd(), gameName: "x" }, 99);
+    expect(loadDraft()?.step).toBe(9);
+    window.localStorage.setItem(KEY, JSON.stringify({ gdd: { gameName: "x" }, step: -3 }));
+    expect(loadDraft()?.step).toBe(1);
+  });
+
+  it("survives corrupt storage content", () => {
+    window.localStorage.setItem(KEY, "{not json");
+    expect(loadDraft()).toBeNull();
+    window.localStorage.setItem(KEY, JSON.stringify([1, 2, 3]));
+    expect(loadDraft()).toBeNull();
+  });
+});
+
+describe("sanitizeGdd", () => {
+  it("rejects wrong types, unknown enums and oversized values", () => {
+    const g = sanitizeGdd({
+      gameName: "n".repeat(500),
+      category: "<script>",
+      vision: 123,
+      characters: [{ id: "c1", name: "A", role: { x: 1 } }, "junk", null],
+      scenes: "nope",
+      tech: { engine: "Godot", platforms: ["PC", "Toaster"], audience: "Everyone" },
+    });
+    expect(g.gameName).toHaveLength(80);
+    expect(g.category).toBe("");
+    expect(g.vision).toBe("");
+    expect(g.characters[0]).toMatchObject({ id: "c1", name: "A", role: "" });
+    expect(g.scenes).toHaveLength(1);
+    expect(g.tech).toEqual({ engine: "", platforms: ["PC"], audience: "" });
+  });
+
+  it("always leaves at least one character and scene row", () => {
+    const g = sanitizeGdd({ characters: [], scenes: [] });
+    expect(g.characters).toHaveLength(1);
+    expect(g.scenes).toHaveLength(1);
+    expect(isBlank(g)).toBe(true);
+  });
+
+  it("caps list lengths", () => {
+    const g = sanitizeGdd({
+      characters: Array.from({ length: 50 }, (_, i) => ({ id: `c${i}`, name: "n", role: "r" })),
+      scenes: Array.from({ length: 50 }, (_, i) => ({ id: `s${i}`, name: "n" })),
+    });
+    expect(g.characters).toHaveLength(5);
+    expect(g.scenes).toHaveLength(10);
+  });
+});
+
+describe("saving", () => {
+  it("returns true, and false when the browser refuses", () => {
+    const g = { ...blankGdd(), gameName: "X" };
+    expect(saveDraft(g, 1)).toBe(true);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    expect(saveDraft(g, 1)).toBe(false);
+  });
+});
+
+describe("document id", () => {
+  it("keeps the same document id until a new one is started", () => {
+    const a = currentDocId();
+    expect(currentDocId()).toBe(a);
+    const b = newDocId();
+    expect(b).not.toBe(a);
+    expect(currentDocId()).toBe(b);
+  });
+});

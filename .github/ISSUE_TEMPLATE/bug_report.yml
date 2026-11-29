@@ -1,0 +1,47 @@
+name: Bug report / Hata bildirimi
+description: Something doesn't work as expected. / Bir şey beklendiği gibi çalışmıyor.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **never paste an API key**, even a revoked one.
+        Bildirdiğin için teşekkürler! Lütfen iptal edilmiş olsa bile **asla API anahtarı yapıştırma**.
+
+        Security issues: use the **Security** tab → **Report a vulnerability** instead.
+        Güvenlik açıklarını bunun yerine **Security** sekmesi → **Report a vulnerability** üzerinden bildir.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Nasıl tekrarlanır?
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Ne bekliyordun?
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI provider / AI sağlayıcısı
+      options:
+        - None / Yok
+        - Google Gemini
+        - OpenRouter
+        - Groq
+        - Ollama
+        - Custom / Özel
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS / Tarayıcı ve işletim sistemi
+      placeholder: Chrome 131, Windows 11

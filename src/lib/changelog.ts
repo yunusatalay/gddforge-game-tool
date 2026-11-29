@@ -1,0 +1,57 @@
+import { Lang } from "./i18n";
+
+export type ChangelogEntry = {
+  version: string;
+  date: string;
+  highlights: { tr: string; en: string }[];
+};
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.0",
+    date: "2026-11-22",
+    highlights: [
+      {
+        tr: "GDDForge açık kaynak ve sunucusuz: her şey tarayıcında çalışır, taslağın bu tarayıcıda otomatik kaydedilir.",
+        en: "GDDForge is open source and serverless: everything runs in your browser, and your draft is saved automatically in it.",
+      },
+      {
+        tr: "İki yazma yolu: 9 adımlı Sihirbaz ya da AI ile sohbet. İstediğin zaman birinden diğerine geçebilirsin.",
+        en: "Two ways to write: the 9-step Wizard or a chat with AI. Switch between them whenever you like.",
+      },
+      {
+        tr: "AI isteğe bağlı: kendi ücretsiz anahtarını bağla (Gemini, OpenRouter, Groq) ya da Ollama ile kendi bilgisayarında çalıştır. Anahtarı yapıştırman yeterli, sağlayıcı tanınır ve hemen denenir.",
+        en: "AI is optional: connect your own free key (Gemini, OpenRouter, Groq) or run it on your own computer with Ollama. Just paste a key and the provider is recognised and tested right away.",
+      },
+      {
+        tr: "Birden çok sağlayıcı bağlayabilirsin: biri sınıra takılırsa sıradaki devreye girer.",
+        en: "Connect several providers: if one hits its limit, the next one takes over.",
+      },
+      {
+        tr: "Sağdaki önizleme gerçek bir kâğıt sayfa gibi görünür; masaüstünde gizleyip tek sütunda yazabilirsin.",
+        en: "The preview is a real paper page, and on desktop you can hide it to write in one column.",
+      },
+      {
+        tr: "PDF, DOCX, Markdown ve JSON olarak dışa aktar; JSON'u başka bir cihazda içe aktar.",
+        en: "Export to PDF, DOCX, Markdown and JSON, and import the JSON on another device.",
+      },
+      {
+        tr: "Tür listesinde \"Diğer\"i seçip kendi türünü yazabilirsin; başlangıç sayfasından hazır bir örnek belgeye göz atabilirsin.",
+        en: "Pick \"Other\" in the genre list to name your own genre, and open a finished sample document from the start page.",
+      },
+      {
+        tr: "Türkçe ve İngilizce arayüz; seçtiğin dil hatırlanır. Yazı tipleri uygulamayla birlikte gelir, sayfa açılırken başka bir hizmete istek gitmez.",
+        en: "English and Turkish interface, and your language choice is remembered. Fonts ship with the app, so opening the page sends no request to another service.",
+      },
+    ],
+  },
+];
+
+export const CURRENT_VERSION = CHANGELOG[0].version;
+
+export const getChangelog = (lang: Lang) =>
+  CHANGELOG.map((e) => ({
+    version: e.version,
+    date: e.date,
+    items: e.highlights.map((h) => h[lang]),
+  }));

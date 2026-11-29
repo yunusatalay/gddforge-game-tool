@@ -1,0 +1,507 @@
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, ExternalLink, Eye, EyeOff, Loader2, Plug, Sparkles, Trash2, X } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Lang } from "@/lib/i18n";
+import { PRESETS, PRESET_ORDER, PresetId, presetLabel } from "@/lib/ai/providers";
+import { AiSettings, ProviderConfig, clearAiSettings, isLocalUrl, isSafeBaseUrl, isUsable, loadAiSettings, saveAiSettings, usableProviders } from "@/lib/ai/settings";
+import { allowedByCsp } from "@/lib/ai/csp";
+import { KeyConnectForm } from "@/components/KeyConnectForm";
+import { toast } from "@/hooks/use-toast";
+import { TestResult, clearCooldown, getCooldown, listModels, testProvider } from "@/lib/ai/client";
+import { onOpenAiSettings } from "@/lib/ai/events";
+
+const copy = {
+  tr: {
+    title: "AI bağlantısı",
+    subtitle:
+      "GDDForge AI olmadan da eksiksiz çalışır. AI önerileri için kendi anahtarını bağla. Anahtar yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir.",
+    order: "Sırayla denenir: biri sınıra takılırsa ya da yanıt vermezse metnin sıradaki sağlayıcıya gönderilir. Hiçbiri çalışmazsa sihirbaz yerleşik önerilerle devam eder; sohbet modu ise AI olmadan çalışmaz.",
+    getGemini: "Ücretsiz Gemini anahtarı al",
+    connectHint: "Anahtar sayfasında oturum aç, \"Create API key\" ile anahtar oluştur ve aşağıya yapıştır. Yapıştırınca hemen denenir.",
+    connected: "Bağlandı",
+    active: "Bağlı",
+    advanced: "Gelişmiş: birden çok sağlayıcı, sıra, model, yerel model",
+    ollamaTitle: "Anahtarsız ve çevrimdışı: Ollama",
+    ollamaText: "Ollama bir AI modelini kendi bilgisayarında çalıştırır. Metnin bilgisayarından çıkmaz, internet olmadan da çalışır; ama güçlü bir bilgisayar ister ve cevaplar daha yavaş olabilir. Ollama'yı kur, bir model indir (ör. ollama pull llama3.2), sonra Gelişmiş bölümünden \"Ollama (yerel)\" ekle.",
+    clearConfirm: "Bütün sağlayıcılar ve anahtarlar bu tarayıcıdan silinsin mi?",
+    clearYes: "Evet, sil",
+    cancel: "Vazgeç",
+    localOnly: "Yalnızca bu bilgisayarda çalışan AI'yı kullan",
+    localOnlyHint: "Açıkken metnin hiçbir bulut sağlayıcısına gitmez; yalnızca Ollama gibi localhost adresleri kullanılır. Yerel model kapalıysa yerleşik öneriler gösterilir.",
+    autoSuggest: "Yazarken AI önerileri getir",
+    autoSuggestHint: "Açıkken, yazmaya ara verdiğinde metnin öneri için sağlayıcıya gönderilir. Bu, ücretsiz kotayı daha hızlı harcar. Kapalıyken öneri yalnızca \"AI'dan öneri al\" düğmesine bastığında istenir.",
+    skipped: "Atlanıyor: yalnızca yerel AI açık",
+    unsafeUrl: "Adres https ile başlamalı ve içinde kullanıcı adı ya da şifre olmamalı. Bu bilgisayardaki bir model için http://localhost ya da http://127.0.0.1 kullan ([::1] desteklenmez).",
+    cspBlocked: "Bu site, güvenlik politikası gereği bu adrese bağlanamaz. Bu uç noktayı kullanmak için GDDForge'u kendin barındır ve adresi src/lib/ai/csp.ts dosyasına ekle.",
+    add: "Sağlayıcı ekle",
+    key: "API anahtarı",
+    keyPh: "Anahtarı yapıştır",
+    getKey: "Anahtar al",
+    getOllama: "Ollama'yı indir",
+    baseUrl: "Uç nokta (base URL)",
+    model: "Model",
+    loadModels: "Modelleri getir",
+    test: "Bağlantıyı dene",
+    testing: "Deneniyor…",
+    ok: "Çalışıyor",
+    remove: "Kaldır",
+    up: "Yukarı taşı",
+    down: "Aşağı taşı",
+    show: "Göster",
+    hide: "Gizle",
+    empty: "Henüz eklenmiş bir sağlayıcı yok. Yukarıya bir anahtar yapıştırabilir ya da aşağıdan birini (örneğin yerel Ollama) ekleyebilirsin.",
+    clearAll: "Tüm AI ayarlarını sil",
+    cooling: "Beklemede",
+    reasons: {
+      rate_limited: "sınıra takıldı, kısa bir süre bekliyor",
+      quota: "günlük kota doldu",
+      auth: "anahtar reddedildi",
+      model: "model bulunamadı",
+      server: "sağlayıcıda hata",
+      network: "ulaşılamadı (ağ, CORS ya da yerel sunucu kapalı)",
+      not_configured: "eksik ayar",
+      exhausted: "yanıt alınamadı",
+      bad_response: "geçersiz yanıt",
+      offline: "çevrimdışısın",
+      aborted: "iptal edildi",
+      unsafe_url: "güvensiz adres",
+    } as Record<string, string>,
+  },
+  en: {
+    title: "AI connection",
+    subtitle:
+      "GDDForge works fully without AI. For AI suggestions, connect your own key. The key stays in this browser and is only sent to the provider you pick.",
+    order: "Tried in order: if one hits a limit or doesn't answer, your text is sent to the next provider. If none work, the wizard falls back to built-in suggestions; Chat mode doesn't work without AI.",
+    getGemini: "Get a free Gemini key",
+    connectHint: "Sign in on the key page, click \"Create API key\" and paste the key below. It's tested as soon as you paste it.",
+    connected: "Connected",
+    active: "Connected",
+    advanced: "Advanced: several providers, order, model, local model",
+    ollamaTitle: "No key, works offline: Ollama",
+    ollamaText: "Ollama runs an AI model on your own computer. Your text never leaves it and it works without internet, but it needs a capable machine and answers can be slower. Install Ollama, download a model (e.g. ollama pull llama3.2), then add \"Ollama (local)\" under Advanced.",
+    clearConfirm: "Delete every provider and key from this browser?",
+    clearYes: "Yes, delete",
+    cancel: "Cancel",
+    localOnly: "Only use AI running on this computer",
+    localOnlyHint: "When on, your text never goes to a cloud provider; only localhost endpoints such as Ollama are used. If the local model is off, built-in suggestions are shown.",
+    autoSuggest: "Get AI suggestions while typing",
+    autoSuggestHint: "When on, your text is sent to the provider for suggestions whenever you pause typing. This uses free quota faster. When off, suggestions are only requested when you press \"Ask AI for ideas\".",
+    skipped: "Skipped: local-only AI is on",
+    unsafeUrl: "The address must start with https and must not contain a user name or password. For a model on this computer, use http://localhost or http://127.0.0.1 ([::1] isn't supported).",
+    cspBlocked: "This site's security policy doesn't allow connecting to this address. To use this endpoint, host GDDForge yourself and add the address to src/lib/ai/csp.ts.",
+    add: "Add provider",
+    key: "API key",
+    keyPh: "Paste your key",
+    getKey: "Get a key",
+    getOllama: "Download Ollama",
+    baseUrl: "Endpoint (base URL)",
+    model: "Model",
+    loadModels: "Load models",
+    test: "Test connection",
+    testing: "Testing…",
+    ok: "Working",
+    remove: "Remove",
+    up: "Move up",
+    down: "Move down",
+    show: "Show",
+    hide: "Hide",
+    empty: "No provider added yet. Paste a key above, or add one below (for example a local Ollama).",
+    clearAll: "Delete all AI settings",
+    cooling: "Cooling down",
+    reasons: {
+      rate_limited: "hit a rate limit, waiting briefly",
+      quota: "daily quota used up",
+      auth: "key rejected",
+      model: "model not found",
+      server: "provider error",
+      network: "unreachable (network, CORS, or local server off)",
+      not_configured: "incomplete settings",
+      exhausted: "no response",
+      bad_response: "invalid response",
+      offline: "you're offline",
+      aborted: "cancelled",
+      unsafe_url: "unsafe address",
+    } as Record<string, string>,
+  },
+} as const;
+
+function newConfig(preset: PresetId, taken: Set<string>): ProviderConfig {
+  let id: string = preset;
+  for (let i = 2; taken.has(id); i++) id = `${preset}-${i}`;
+  return {
+    id,
+    preset,
+    enabled: true,
+    apiKey: "",
+    baseUrl: PRESETS[preset].baseUrl,
+    model: PRESETS[preset].model,
+  };
+}
+
+const ProviderCard = ({
+  cfg, lang, index, total, localOnly, onChange, onMove, onRemove,
+}: {
+  cfg: ProviderConfig;
+  lang: Lang;
+  localOnly: boolean;
+  index: number;
+  total: number;
+  onChange: (next: ProviderConfig) => void;
+  onMove: (dir: -1 | 1) => void;
+  onRemove: () => void;
+}) => {
+  const c = copy[lang];
+  const preset = PRESETS[cfg.preset];
+  const label = presetLabel(cfg.preset, lang);
+  const [showKey, setShowKey] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [result, setResult] = useState<TestResult | null>(null);
+  const [models, setModels] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const cooldown = getCooldown(cfg.id);
+  const editableUrl = cfg.preset === "custom" || cfg.preset === "ollama";
+  const listId = `models-${cfg.id}`;
+
+  const set = (patch: Partial<ProviderConfig>) => {
+    setResult(null);
+    // A fixed key, model or URL deserves a fresh try, not the old pause.
+    if ("apiKey" in patch || "model" in patch || "baseUrl" in patch) clearCooldown(cfg.id);
+    onChange({ ...cfg, ...patch });
+  };
+
+  const runTest = async () => {
+    setTesting(true);
+    setResult(null);
+    setResult(await testProvider(cfg));
+    setTesting(false);
+  };
+
+  const fetchModels = async () => {
+    setLoadingModels(true);
+    const list = await listModels(cfg);
+    setModels(list);
+    setLoadingModels(false);
+    // With no model chosen yet, pick the first one offered so the card is usable.
+    if (!cfg.model && list.length > 0) set({ model: list[0] });
+  };
+
+  return (
+    <li className="rounded-md border border-border bg-card/60 p-3 space-y-3">
+      <div className="flex items-center gap-2">
+        <span className="text-[10px] font-bold text-muted-foreground w-4 text-center">{index + 1}</span>
+        <span className="font-display font-bold text-sm flex-1 min-w-0 truncate">{label}</span>
+        <button type="button" aria-label={c.up} disabled={index === 0} onClick={() => onMove(-1)}
+          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+          <ArrowUp className="h-3.5 w-3.5" />
+        </button>
+        <button type="button" aria-label={c.down} disabled={index === total - 1} onClick={() => onMove(1)}
+          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+          <ArrowDown className="h-3.5 w-3.5" />
+        </button>
+        <Switch checked={cfg.enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label={label} />
+        <button type="button" aria-label={c.remove} onClick={onRemove}
+          className="p-1 text-muted-foreground hover:text-destructive">
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      <p className="text-[11px] text-muted-foreground leading-relaxed">{preset.hint[lang]}</p>
+      {localOnly && cfg.enabled && !isLocalUrl(cfg.baseUrl) && (
+        <p className="text-[11px] text-coral">{c.skipped}</p>
+      )}
+
+      {editableUrl && (
+        <label className="block space-y-1">
+          <span className="text-[13px] text-muted-foreground">{c.baseUrl}</span>
+          <Input
+            value={cfg.baseUrl}
+            placeholder="https://…/v1"
+            onChange={(e) => set({ baseUrl: e.target.value })}
+            className="h-8 text-xs bg-input"
+            spellCheck={false}
+            autoComplete="off"
+          />
+          {cfg.baseUrl && !isSafeBaseUrl(cfg.baseUrl) ? (
+            <span className="block text-[11px] text-destructive">{c.unsafeUrl}</span>
+          ) : cfg.baseUrl && import.meta.env.PROD && !allowedByCsp(cfg.baseUrl, window.location.origin) ? (
+            <span className="block text-[11px] text-coral">{c.cspBlocked}</span>
+          ) : null}
+        </label>
+      )}
+
+      {(preset.needsKey || cfg.preset === "custom") && (
+        <label className="block space-y-1">
+          <span className="flex items-center justify-between text-[13px] text-muted-foreground">
+            {c.key}
+            {preset.keyUrl && (
+              <a href={preset.keyUrl} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-1 normal-case tracking-normal text-[11px] cat-accent-text hover:underline">
+                {c.getKey} <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </span>
+          <div className="flex gap-1.5">
+            <Input
+              type={showKey ? "text" : "password"}
+              value={cfg.apiKey}
+              placeholder={c.keyPh}
+              onChange={(e) => set({ apiKey: e.target.value })}
+              className="h-8 text-xs bg-input font-mono"
+              spellCheck={false}
+              autoComplete="off"
+            />
+            <button type="button" aria-label={showKey ? c.hide : c.show} onClick={() => setShowKey((v) => !v)}
+              className="h-8 w-8 shrink-0 inline-flex items-center justify-center border border-border rounded-sm text-muted-foreground hover:text-foreground">
+              {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </label>
+      )}
+
+      {cfg.preset === "ollama" && preset.keyUrl && (
+        <a href={preset.keyUrl} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] cat-accent-text hover:underline">
+          {c.getOllama} <ExternalLink className="h-3 w-3" />
+        </a>
+      )}
+
+      <label className="block space-y-1">
+        <span className="flex items-center justify-between text-[13px] text-muted-foreground">
+          {c.model}
+          <button type="button" onClick={fetchModels} disabled={loadingModels || !isUsable({ ...cfg, enabled: true, model: cfg.model || "-" })}
+            className="normal-case tracking-normal text-[11px] cat-accent-text hover:underline disabled:opacity-40 disabled:no-underline">
+            {loadingModels ? "…" : c.loadModels}
+          </button>
+        </span>
+        <Input
+          value={cfg.model}
+          list={listId}
+          onChange={(e) => set({ model: e.target.value })}
+          className="h-8 text-xs bg-input font-mono"
+          spellCheck={false}
+          autoComplete="off"
+        />
+        <datalist id={listId}>
+          {models.map((m) => <option key={m} value={m} />)}
+        </datalist>
+      </label>
+
+      <div className="flex items-center gap-3 flex-wrap">
+        <button type="button" onClick={runTest} disabled={testing || !isUsable({ ...cfg, enabled: true })}
+          className="h-8 px-3 inline-flex items-center gap-1.5 rounded-sm border border-border text-[11px] font-medium hover:bg-secondary disabled:opacity-40">
+          {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plug className="h-3.5 w-3.5" />}
+          {testing ? c.testing : c.test}
+        </button>
+        {result?.ok && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-ok">
+            <Check className="h-3.5 w-3.5" /> {c.ok}
+          </span>
+        )}
+        {result && !result.ok && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-destructive">
+            <X className="h-3.5 w-3.5" /> {c.reasons[result.message] ?? result.message}
+          </span>
+        )}
+        {!result && cooldown && (
+          <span className="text-[11px] text-muted-foreground">
+            {c.cooling}: {c.reasons[cooldown.reason] ?? cooldown.reason}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+};
+
+export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
+  const [open, setOpen] = useState(false);
+  const [settings, setSettings] = useState<AiSettings>(loadAiSettings);
+  const c = copy[lang];
+
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => onOpenAiSettings(() => {
+    const next = loadAiSettings();
+    setSettings(next);
+    // Key-only users see the simple view; local models and custom setups open Advanced.
+    setAdvancedOpen(next.localOnly === true || next.providers.some((p) => p.preset === "ollama" || p.preset === "custom"));
+    setConfirmClear(false);
+    setOpen(true);
+  }), []);
+
+  const update = (next: AiSettings) => {
+    setSettings(next);
+    saveAiSettings(next);
+  };
+
+  const providers = settings.providers;
+  const usable = usableProviders(settings);
+  const taken = new Set(providers.map((p) => p.id));
+
+  const move = (i: number, dir: -1 | 1) => {
+    const next = [...providers];
+    const j = i + dir;
+    if (j < 0 || j >= next.length) return;
+    [next[i], next[j]] = [next[j], next[i]];
+    update({ ...settings, providers: next });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="bg-card border-border max-w-[560px] p-0" closeLabel={lang === "tr" ? "Kapat" : "Close"}>
+        <DialogHeader className="px-6 pt-6 pb-2 space-y-2">
+          <DialogTitle className="font-display flex items-center gap-2 text-lg normal-case tracking-tight">
+            <Sparkles className="h-5 w-5 cat-accent-text" />
+            {c.title}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground normal-case tracking-normal leading-relaxed">
+            {c.subtitle}
+          </DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="max-h-[70vh] px-6">
+          <div className="space-y-5 pb-6">
+            {usable.length > 0 && (
+              <p className="flex items-center gap-2 text-sm text-foreground/90">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok" />
+                {c.active}: {usable.map((p) => presetLabel(p.preset, lang)).join(", ")}
+              </p>
+            )}
+
+            <section className="space-y-3">
+              <a
+                href={PRESETS.gemini.keyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-border text-sm text-foreground hover:bg-secondary transition-colors focus-ring"
+              >
+                {c.getGemini} <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <p className="text-xs text-muted-foreground leading-relaxed">{c.connectHint}</p>
+              <KeyConnectForm
+                lang={lang}
+                onConnected={(cfg) => {
+                  setSettings(loadAiSettings());
+                  setOpen(false);
+                  toast({ title: `${c.connected}: ${presetLabel(cfg.preset, lang)}` });
+                }}
+              />
+            </section>
+
+            <section className="rounded-[20px] bg-secondary/60 px-4 py-3 space-y-1">
+              <h3 className="text-sm font-medium text-foreground tracking-normal font-sans">{c.ollamaTitle}</h3>
+              <p className="text-[13px] text-muted-foreground leading-relaxed">{c.ollamaText}</p>
+            </section>
+
+            <section className="border-t border-border pt-4 space-y-4">
+              <button
+                type="button"
+                aria-expanded={advancedOpen}
+                onClick={() => setAdvancedOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground focus-ring rounded-sm py-1 text-left"
+              >
+                <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${advancedOpen ? "rotate-180" : ""}`} />
+                {c.advanced}
+              </button>
+
+              {advancedOpen && (
+                <div className="space-y-4">
+                  {providers.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{c.empty}</p>
+                  ) : (
+                    <>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{c.order}</p>
+                      <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
+                        <Switch
+                          checked={settings.localOnly === true}
+                          onCheckedChange={(v) => update({ ...settings, localOnly: v })}
+                          className="mt-0.5"
+                        />
+                        <span className="space-y-1">
+                          <span className="block text-sm font-medium">{c.localOnly}</span>
+                          <span className="block text-xs text-muted-foreground leading-relaxed">{c.localOnlyHint}</span>
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
+                        <Switch
+                          checked={settings.suggestWhileTyping === true}
+                          onCheckedChange={(v) => update({ ...settings, suggestWhileTyping: v })}
+                          className="mt-0.5"
+                        />
+                        <span className="space-y-1">
+                          <span className="block text-sm font-medium">{c.autoSuggest}</span>
+                          <span className="block text-xs text-muted-foreground leading-relaxed">{c.autoSuggestHint}</span>
+                        </span>
+                      </label>
+                      <ul className="space-y-3">
+                        {providers.map((p, i) => (
+                          <ProviderCard
+                            key={p.id}
+                            cfg={p}
+                            lang={lang}
+                            index={i}
+                            total={providers.length}
+                            localOnly={settings.localOnly === true}
+                            onChange={(next) => update({ ...settings, providers: providers.map((x) => (x.id === p.id ? next : x)) })}
+                            onMove={(dir) => move(i, dir)}
+                            onRemove={() => update({ ...settings, providers: providers.filter((x) => x.id !== p.id) })}
+                          />
+                        ))}
+                      </ul>
+                    </>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="label-quiet">{c.add}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRESET_ORDER.map((id) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => update({ ...settings, providers: [...providers, newConfig(id, taken)] })}
+                          className="h-9 px-3 rounded-sm border border-border text-sm hover:bg-secondary focus-ring"
+                        >
+                          + {presetLabel(id, lang)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {providers.length > 0 && (
+                    confirmClear ? (
+                      <div role="alert" className="rounded-md border border-destructive/40 p-3 space-y-2">
+                        <p className="text-sm">{c.clearConfirm}</p>
+                        <div className="flex gap-4">
+                          <button
+                            type="button"
+                            onClick={() => { clearAiSettings(); setSettings({ providers: [], localOnly: false }); setConfirmClear(false); }}
+                            className="text-sm font-medium text-destructive underline underline-offset-4 focus-ring rounded-sm"
+                          >
+                            {c.clearYes}
+                          </button>
+                          <button type="button" onClick={() => setConfirmClear(false)} className="text-sm text-muted-foreground hover:text-foreground focus-ring rounded-sm">
+                            {c.cancel}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(true)}
+                        className="text-sm text-muted-foreground hover:text-destructive underline underline-offset-4 focus-ring rounded-sm"
+                      >
+                        {c.clearAll}
+                      </button>
+                    )
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        </ScrollArea>
+      </DialogContent>
+    </Dialog>
+  );
+};

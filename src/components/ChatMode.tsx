@@ -1,0 +1,390 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Send, RotateCcw, ListChecks, Download, ArrowRight, Undo2, Eye, MessageCircle } from "lucide-react";
+import { exportGdd } from "@/lib/exportActions";
+import { ExportMenu } from "@/components/ExportMenu";
+import { Lang, dicts } from "@/lib/i18n";
+import { GddState } from "@/lib/gddTypes";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
+import { currentDocId } from "@/lib/gddStorage";
+import {
+  ChatMsg,
+  ChatModeError,
+  ChatModeErrorKind,
+  sendChatTurn,
+  applyUpdates,
+  loadChat,
+  saveChat,
+} from "@/lib/chatMode";
+import { openAiSettings } from "@/lib/ai/events";
+import { activeProviderLabel, onAiSettingsChange } from "@/lib/ai/settings";
+
+interface Props {
+  gdd: GddState;
+  setGdd: React.Dispatch<React.SetStateAction<GddState>>;
+  lang: Lang;
+  onPolishInWizard: () => void;
+  onRestart: () => void;
+  /** Phones: open the document preview sheet. */
+  onPreview: () => void;
+}
+
+/** How many AI turns can be undone, one by one. */
+const MAX_UNDO = 10;
+
+export const ChatMode = ({
+  gdd, setGdd, lang, onPolishInWizard, onRestart, onPreview,
+}: Props) => {
+  const t = dicts[lang];
+  const [docId] = useState(currentDocId);
+  // The conversation survives a reload or a trip to the wizard. The greeting
+  // and error notes are not part of it: they are drawn from the UI language.
+  const [saved] = useState(() => loadChat(docId));
+  const [messages, setMessages] = useState<ChatMsg[]>(() => withoutUiNotes(saved?.messages ?? []));
+  const [input, setInput] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const [done, setDone] = useState(saved?.done ?? false);
+  /** The last turn failed: what went wrong; the text is back in the input box. */
+  const [error, setError] = useState<ChatModeErrorKind | null>(null);
+  /** The document before each AI turn that changed it, newest last. */
+  const [undoStack, setUndoStack] = useState<GddState[]>([]);
+  /** The turn in flight: what to put back if the user stops it. */
+  const pendingRef = useRef<{ history: ChatMsg[]; text: string } | null>(null);
+  const gddRef = useRef(gdd);
+  gddRef.current = gdd;
+  const turnRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    saveChat({ messages, done }, docId);
+  }, [messages, done, docId]);
+
+  // Leaving Chat mid-turn cancels it, so a reply that nobody will see
+  // can't change the document behind the user's back.
+  useEffect(() => () => turnRef.current?.abort(), []);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, thinking, error]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [done]);
+
+  const handleSend = async (raw: string) => {
+    const text = raw.trim();
+    if (!text || thinking) return;
+    const userMsg: ChatMsg = { role: "user", content: text };
+    const history = messages;
+    setMessages([...history, userMsg]);
+    setInput("");
+    setError(null);
+    setThinking(true);
+    const ctrl = new AbortController();
+    turnRef.current = ctrl;
+    pendingRef.current = { history, text };
+    try {
+      const res = await sendChatTurn({
+        messages: [...history, userMsg],
+        gdd: gddRef.current,
+        language: lang,
+        signal: ctrl.signal,
+      });
+      if (ctrl.signal.aborted) return;
+      if (Object.keys(res.updates).length > 0) {
+        const before = gddRef.current;
+        setUndoStack((s) => [...s, before].slice(-MAX_UNDO));
+        setGdd((prev) => applyUpdates(prev, res.updates));
+      }
+      setMessages((m) => [...m, { role: "assistant", content: res.reply || "…" }]);
+      if (res.done) setDone(true);
+    } catch (e) {
+      if (ctrl.signal.aborted) return;
+      const kind = e instanceof ChatModeError ? e.kind : "unknown";
+      // The failed message comes off the chat and back into the box, so the
+      // history never holds an error or two user turns in a row.
+      setMessages(history);
+      setInput(text);
+      setError(kind);
+      if (kind === "not_configured") openAiSettings();
+    } finally {
+      if (turnRef.current === ctrl) {
+        turnRef.current = null;
+        pendingRef.current = null;
+      }
+      if (!ctrl.signal.aborted) {
+        setThinking(false);
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+    }
+  };
+
+  const errorText =
+    error === "offline" ? t.chatErrOffline
+    : error === "exhausted" ? t.chatErrRate
+    : error === "not_configured" ? t.chatErrCredits
+    : error ? t.chatErrUnknown
+    : "";
+
+  /** Stops a turn that takes too long; the message goes back into the box. */
+  const stopTurn = () => {
+    const pending = pendingRef.current;
+    turnRef.current?.abort();
+    turnRef.current = null;
+    pendingRef.current = null;
+    setThinking(false);
+    if (pending) {
+      setMessages(pending.history);
+      setInput(pending.text);
+    }
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const undoLastChange = () => {
+    const previous = undoStack[undoStack.length - 1];
+    if (!previous) return;
+    setGdd(previous);
+    setUndoStack((s) => s.slice(0, -1));
+    toast({ title: t.chatUndone });
+  };
+
+  // Named in the privacy line under the input; follows changes in the AI settings.
+  const [provider, setProvider] = useState(() => activeProviderLabel(lang));
+  useEffect(() => {
+    setProvider(activeProviderLabel(lang));
+    return onAiSettingsChange(() => setProvider(activeProviderLabel(lang)));
+  }, [lang]);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header: download, and (on phones) a way to see the document. Progress is in the top bar. */}
+      <div className="px-4 sm:px-6 lg:px-4 pt-6 flex items-center justify-end gap-2">
+        <ExportMenu
+          gdd={gdd}
+          lang={lang}
+          label={lang === "tr" ? "İndir" : "Download"}
+          formats={["pdf", "docx", "md", "json"]}
+          align="right"
+        />
+        <button
+          type="button"
+          onClick={onPreview}
+          className="lg:hidden inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground transition-colors focus-ring"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          {lang === "tr" ? "Önizle" : "Preview"}
+        </button>
+      </div>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-4 py-6 space-y-3">
+        <div className="flex justify-start">
+          <div className="max-w-[85%] sm:max-w-[30rem] rounded-[20px] px-4 py-3 text-[15px] leading-relaxed bg-secondary text-ink2">
+            {t.chatGreeting}
+          </div>
+        </div>
+        <AnimatePresence initial={false}>
+          {messages.map((m, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[85%] sm:max-w-[30rem] rounded-[20px] px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap ${
+                  m.role === "user"
+                    ? "bg-coral-soft text-foreground"
+                    : "bg-secondary text-ink2"
+                }`}
+              >
+                {m.content}
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {thinking && (
+          <div className="flex justify-start">
+            <div className="rounded-[20px] bg-secondary px-4 py-3 text-xs text-muted-foreground inline-flex items-center gap-2">
+              <span className="inline-flex gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:120ms]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse [animation-delay:240ms]" />
+              </span>
+              {t.chatThinking}
+              <button
+                type="button"
+                onClick={stopTurn}
+                className="ml-1 underline underline-offset-2 text-foreground hover:opacity-80 focus-ring rounded-sm"
+              >
+                {t.chatStop}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {error && !thinking && (
+          <div role="alert" className="rounded-[20px] border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm space-y-2">
+            <p className="text-foreground/90">{errorText}</p>
+            <div className="flex flex-wrap gap-4">
+              <button
+                type="button"
+                onClick={() => handleSend(input)}
+                disabled={!input.trim()}
+                className="text-sm font-medium text-foreground underline underline-offset-4 focus-ring rounded-sm disabled:opacity-40"
+              >
+                {lang === "tr" ? "Tekrar dene" : "Try again"}
+              </button>
+              {(error === "not_configured" || error === "exhausted") && (
+                <button
+                  type="button"
+                  onClick={openAiSettings}
+                  className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-4 focus-ring rounded-sm"
+                >
+                  {lang === "tr" ? "AI ayarları" : "AI settings"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {done && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-6 rounded-[20px] border border-border bg-card/60 p-6 space-y-4"
+          >
+            <div className="space-y-1">
+              <div className="font-display text-2xl">{t.chatDoneTitle}</div>
+              <p className="text-sm text-muted-foreground">{t.chatDoneSubtitle}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                onClick={() => exportGdd("pdf", gdd, lang).catch(() => toast({ title: t.errorMsg, variant: "destructive" }))}
+                className="h-10 btn-cat-primary text-sm font-medium"
+              >
+                <Download className="h-4 w-4" />
+                {t.downloadPdf}
+              </Button>
+              <ExportMenu gdd={gdd} lang={lang} label={lang === "tr" ? "Diğer biçimler" : "More formats"} formats={["docx", "md", "json"]} />
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setDone(false)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground focus-ring rounded-sm py-1"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                {lang === "tr" ? "Sohbete devam et" : "Keep chatting"}
+              </button>
+              <button
+                onClick={onPolishInWizard}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:gap-2.5 transition-all focus-ring rounded-sm py-1"
+              >
+                <ListChecks className="h-3.5 w-3.5" />
+                {t.chatPolishInWizard}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={onRestart}
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors focus-ring rounded-sm py-1"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t.chatStartOver}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {undoStack.length > 0 && !thinking && (
+        <div className="px-4 sm:px-6 lg:px-4 py-2">
+          <button
+            type="button"
+            onClick={undoLastChange}
+            className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground transition-colors focus-ring rounded-sm py-1"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+            {t.chatUndo}
+          </button>
+        </div>
+      )}
+
+      {/* Composer */}
+      {!done && (
+        <div className="px-4 sm:px-6 lg:px-4 pt-2 pb-6 space-y-2">
+          <Textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value.slice(0, 2000))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend(input);
+              }
+            }}
+            placeholder={t.chatPlaceholder}
+            rows={2}
+            disabled={thinking}
+            className="bg-background/80 border-border hover:border-muted-foreground/60 rounded-[20px] px-4 py-3 text-[15px] resize-none min-h-[60px] transition-colors"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-0.5">
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => handleSend(t.chatSkipMsg)}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
+              >
+                {t.chatSkip}
+              </button>
+              <span aria-hidden="true" className="text-muted-foreground/60">·</span>
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => handleSend(t.chatClarifyMsg)}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
+              >
+                {t.chatClarify}
+              </button>
+              <span aria-hidden="true" className="text-muted-foreground/60">·</span>
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => handleSend(t.chatFinishMsg)}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
+              >
+                {t.chatFinish}
+              </button>
+            </div>
+            <Button
+              onClick={() => handleSend(input)}
+              disabled={thinking || !input.trim()}
+              className="h-11 px-6 btn-cat-primary text-[15px] font-medium"
+            >
+              {t.chatSend}
+              <Send className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+          {provider && <p className="px-2 text-[13px] text-muted-foreground leading-relaxed">{t.chatPrivacy(provider)}</p>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Greetings and error notes are UI text, not conversation, so they are never kept as messages. */
+const UI_NOTES = new Set(
+  Object.values(dicts).flatMap((d) => [
+    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown,
+  ]),
+);
+function withoutUiNotes(msgs: ChatMsg[]): ChatMsg[] {
+  return msgs.filter((m) => !(m.role === "assistant" && UI_NOTES.has(m.content)));
+}
