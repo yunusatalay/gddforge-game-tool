@@ -11,6 +11,8 @@ interface Props {
   lang: Lang;
   /** Opens that section in the wizard; rows become buttons when given. */
   onJump?: (step: number) => void;
+  /** The sample: no note about how the document fills in. */
+  readOnly?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * Filled sections render in full ink; unfilled sections show soft placeholder
  * shapes so the user always sees their document growing.
  */
-export const GddPreview = ({ gdd, step, lang, onJump }: Props) => {
+export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false }: Props) => {
   const t = dicts[lang];
   const titleText = gdd.gameName.trim() || t.untitled;
   const genre = genreLabel(gdd, t.categories);
@@ -131,7 +133,7 @@ export const GddPreview = ({ gdd, step, lang, onJump }: Props) => {
           className="doc-sheet p-6 sm:p-10 border border-border-soft wrap-anywhere"
         >
           <header className="mb-8 space-y-3">
-            <div className="text-sm text-paper-muted">{t.docKind}</div>
+            <div className="text-sm text-paper-muted">{readOnly ? t.docKind.split(" · ")[0] : t.docKind}</div>
             <h1 className="font-display text-3xl sm:text-4xl">
               <span className="text-gradient-name">{titleText}</span>
             </h1>
@@ -181,9 +183,11 @@ export const GddPreview = ({ gdd, step, lang, onJump }: Props) => {
               );
             })}
           </ol>
-          <p className="mt-6 text-sm text-paper-muted leading-relaxed">
-            {step > 0 ? t.docNoteWizard : t.docNoteChat}
-          </p>
+          {!readOnly && (
+            <p className="mt-6 text-sm text-paper-muted leading-relaxed">
+              {step > 0 ? t.docNoteWizard : t.docNoteChat}
+            </p>
+          )}
         </motion.article>
       </div>
     </div>

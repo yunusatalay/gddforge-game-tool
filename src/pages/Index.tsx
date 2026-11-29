@@ -60,7 +60,10 @@ const Index = () => {
   const [quickConnectFor, setQuickConnectFor] = useState<"chat" | "write">("chat");
   // A wizard field asked for AI help without a connection.
   useEffect(() => onOpenQuickConnect(() => { setQuickConnectFor("write"); setQuickConnectOpen(true); }), []);
-  const [pendingImport, setPendingImport] = useState<{ gdd: GddState; sample: boolean } | null>(null);
+  const [pendingImport, setPendingImport] = useState<GddState | null>(null);
+  // The sample opens in its own read-only panel and never touches the saved draft.
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const sample = useMemo(() => sampleGdd(lang), [lang]);
   const [previewHidden, setPreviewHidden] = useState(loadPreviewHidden);
   useEffect(() => savePreviewHidden(previewHidden), [previewHidden]);
   const t = dicts[lang];
@@ -158,32 +161,23 @@ const Index = () => {
   const update = <K extends keyof GddState>(key: K, value: GddState[K]) =>
     setGdd((g) => ({ ...g, [key]: value }));
 
-  const loadImported = (imported: GddState, sample = false) => {
+  const loadImported = (imported: GddState) => {
     clearChat();
     draft.replace(imported);
     setErrorStep(null);
     setMode("wizard");
-    // The sample is for looking at: open it whole, at the last step, with
-    // the document in view (on phones the document sheet slides in).
-    if (sample) {
-      setStep(TOTAL_STEPS);
-      setPreviewHidden(false);
-      if (!window.matchMedia("(min-width: 1024px)").matches) setPreviewOpen(true);
-    }
     toast({
-      title: sample
-        ? (lang === "tr" ? "Örnek belge açıldı" : "Sample document opened")
-        : (lang === "tr" ? "Belge içe aktarıldı" : "Document imported"),
+      title: lang === "tr" ? "Belge içe aktarıldı" : "Document imported",
       description: imported.gameName || undefined,
     });
   };
 
   // Replacing a document that has content asks first.
-  const importGdd = (imported: GddState, sample = false) => {
-    if (isBlank(gdd)) loadImported(imported, sample);
-    else setPendingImport({ gdd: imported, sample });
+  const importGdd = (imported: GddState) => {
+    if (isBlank(gdd)) loadImported(imported);
+    else setPendingImport(imported);
   };
-  const openSample = () => importGdd(sampleGdd(lang), true);
+  const openSample = () => setSampleOpen(true);
 
   const stepLabel = t[STEP_KEYS[step - 1]];
   // Sections 1..8 hold content; step 9 is the review.
@@ -227,7 +221,7 @@ const Index = () => {
         {mode === "picker" ? (
           // Full width, so the scrollbar (when one is needed) sits at the window edge.
           <section className="w-full flex flex-col overflow-y-auto">
-            <div className="flex-1 px-4 sm:px-6 lg:px-16 pt-6 lg:pt-10 pb-4 max-w-4xl mx-auto w-full flex flex-col">
+            <div className="flex-1 px-4 sm:px-6 lg:px-16 pt-6 lg:pt-8 pb-4 max-w-6xl mx-auto w-full flex flex-col">
               <ModePicker
                 lang={lang}
                 onPickWizard={() => { if (isBlank(gdd)) setStep(1); setMode("wizard"); }}
@@ -347,6 +341,28 @@ const Index = () => {
         </SheetContent>
       </Sheet>
 
+      {/* Sample document: read only, separate from the user's draft */}
+      <Sheet open={sampleOpen} onOpenChange={setSampleOpen}>
+        <SheetContent
+          side="right"
+          aria-describedby={undefined}
+          closeLabel={lang === "tr" ? "Kapat" : "Close"}
+          className="w-full sm:w-[600px] sm:max-w-[90vw] p-0 bg-background border-l border-border flex flex-col"
+        >
+          <div className="px-6 pt-5 pb-3 pr-14 border-b border-border">
+            <SheetTitle className="text-base font-medium">{lang === "tr" ? "Örnek belge" : "Sample document"}</SheetTitle>
+            <p className="text-sm text-muted-foreground">
+              {lang === "tr"
+                ? "Bitmiş bir belge böyle görünür. Yalnızca bakmak için; senin belgene dokunmaz."
+                : "This is what a finished document looks like. It's only for reading and doesn't touch your own."}
+            </p>
+          </div>
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <GddPreview gdd={sample} step={0} lang={lang} readOnly />
+          </div>
+        </SheetContent>
+      </Sheet>
+
       {/* Import confirmation */}
       <AlertDialog open={pendingImport !== null} onOpenChange={(o) => { if (!o) setPendingImport(null); }}>
         <AlertDialogContent>
@@ -355,19 +371,15 @@ const Index = () => {
               {lang === "tr" ? "Mevcut belgenin yerine yüklensin mi?" : "Replace your current document?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingImport?.sample
-                ? (lang === "tr"
-                  ? "Örnek belge şu anki belgenin ve sohbetinin yerini alır. İstersen önce şu anki belgeni JSON olarak kaydet."
-                  : "The sample replaces your current document and its chat. You may want to save the current one as JSON first.")
-                : (lang === "tr"
-                  ? "İçe aktarılan belge şu anki belgenin ve sohbetinin yerini alır. İstersen önce şu anki belgeni JSON olarak kaydet."
-                  : "The imported document replaces your current one and its chat. You may want to save the current one as JSON first.")}
+              {lang === "tr"
+                ? "İçe aktarılan belge şu anki belgenin ve sohbetinin yerini alır. İstersen önce şu anki belgeni JSON olarak kaydet."
+                : "The imported document replaces your current one and its chat. You may want to save the current one as JSON first."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{lang === "tr" ? "Vazgeç" : "Cancel"}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => { if (pendingImport) loadImported(pendingImport.gdd, pendingImport.sample); setPendingImport(null); }}
+              onClick={() => { if (pendingImport) loadImported(pendingImport); setPendingImport(null); }}
             >
               {t.confirmReplace}
             </AlertDialogAction>

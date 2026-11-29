@@ -209,8 +209,12 @@ type Dict = {
   notProvided: string;
 
   // Mode picker + Chat
-  modePickerTitle: string;
+  /** Start screen heading in three parts; the middle one gets the gradient. */
+  modePickerTitleA: string;
+  modePickerTitleMark: string;
+  modePickerTitleB: string;
   modePickerSubtitle: string;
+  modePickerSteps: readonly string[];
   modeWizardTitle: string;
   modeWizardDesc: string;
   modeWizardCta: string;
@@ -425,8 +429,11 @@ const tr: Dict = {
   docFooter: "GDDForge ile oluşturuldu",
   notProvided: "Belirtilmedi",
 
-  modePickerTitle: "Oyun tasarım belgeni yaz",
-  modePickerSubtitle: "İki yol var, ikisi de aynı belgeye çıkar. İstediğin an diğerine geçebilirsin.",
+  modePickerTitleA: "Oyun fikrini düzenli bir ",
+  modePickerTitleMark: "tasarım belgesine",
+  modePickerTitleB: " dönüştür",
+  modePickerSubtitle: "Sana kısa sorular soruyor, cevaplarından oyununun fikrini, mekaniklerini ve hikâyesini tek yerde toplayan bir belge kuruyor. Sonunda PDF ya da Word olarak indiriyorsun.",
+  modePickerSteps: ["Soruları cevapla", "Belge kendiliğinden dolsun", "PDF ya da Word olarak indir"],
   modeWizardTitle: "Adım adım",
   modeWizardDesc: "Dokuz kısa adım. Ne yapmak istediğini biliyorsan en hızlı yol.",
   modeWizardCta: "Sihirbazla başla",
@@ -641,8 +648,11 @@ const en: Dict = {
   docFooter: "Generated with GDDForge",
   notProvided: "Not provided",
 
-  modePickerTitle: "Write your game design document",
-  modePickerSubtitle: "Two ways in, one document out. Switch between them whenever you like.",
+  modePickerTitleA: "Turn your game idea into a clear ",
+  modePickerTitleMark: "design document",
+  modePickerTitleB: "",
+  modePickerSubtitle: "It asks you short questions and builds one document from your answers, holding your game's idea, mechanics and story. When you're done, download it as PDF or Word.",
+  modePickerSteps: ["Answer the questions", "Watch the document fill in", "Download as PDF or Word"],
   modeWizardTitle: "Step by step",
   modeWizardDesc: "Nine short steps. The fastest way if you know what you want to make.",
   modeWizardCta: "Start the wizard",
