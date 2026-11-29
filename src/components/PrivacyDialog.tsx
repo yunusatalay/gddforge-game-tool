@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ShieldCheck, FileText, Bot, Ban, Check, Lock } from "lucide-react";
+import { Lang } from "@/lib/i18n";
+
+const copy = {
+  tr: {
+    title: "Verilerin ve gizlilik",
+    subtitle: "Kısaca: belgen bu tarayıcıda kalır; AI'yı açarsan metin yalnızca seçtiğin sağlayıcıya gider.",
+    sections: [
+      {
+        icon: FileText,
+        heading: "GDD içeriklerin",
+        items: [
+          "GDDForge'da oluşturduğun tüm içerikler yalnızca sana aittir.",
+          "Yazdıklarını başka kullanıcılar göremez, onlara erişemez ya da paylaşamaz.",
+        ],
+      },
+      {
+        icon: Bot,
+        heading: "AI ve harici hizmetler",
+        items: [
+          "GDDForge'un sunucusu yoktur. AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını bağlarsan çalışır.",
+          "AI kullandığında yazdığın metin, tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
+          "AI önerileri yalnızca istediğinde gönderilir. AI ayarlarında \"Yazarken AI önerileri getir\" açıksa, yazmaya ara verdiğinde metnin öneri için sağlayıcıya gider.",
+          "Birden fazla sağlayıcı bağladıysan, biri yanıt vermezse metnin sıradakine gönderilir. Metnin bilgisayarından hiç çıkmasın istiyorsan AI ayarlarında \"Yalnızca bu bilgisayarda çalışan AI'yı kullan\" seçeneğini aç.",
+          "API anahtarın yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir. Ortak bir bilgisayardaysan işin bitince anahtarı AI ayarlarından sil.",
+          "Yazı tipleri ve tüm uygulama dosyaları bu siteden yüklenir; sayfayı açtığında başka bir hizmete istek gitmez.",
+        ],
+      },
+    ],
+    dontTitle: "GDDForge neler yapmaz?",
+    donts: [
+      "GDDForge senin verilerini kimseyle paylaşmaz; AI açıksa metin yalnızca senin seçtiğin sağlayıcıya gider",
+      "GDDForge'un sunucusu yoktur; GDD içeriklerin hiçbir sunucuda saklanmaz",
+      "GDDForge senin GDD içeriklerini okumaz ya da analiz etmez",
+      "GDDForge senin verilerini AI eğitimi için kullanmaz",
+      "GDDForge reklam amaçlı profil oluşturmaz",
+    ],
+    doTitle: "Tarayıcında neler tutuluyor?",
+    dos: [
+      "Seçtiğin dil, mod (Sihirbaz ya da Sohbet) ve AI ayarların (API anahtarı dahil) bu tarayıcıda tutulur",
+      "AI'dan gelen öneri çipleri, aynı isteği tekrar göndermemek için 7 gün boyunca bu tarayıcıda önbellekte tutulur",
+      "Üzerinde çalıştığın GDD taslağı ve sohbet geçmişin yalnızca bu tarayıcıda saklanır; \"Baştan başla\" ile (öneri önbelleği de silinir) ya da tarayıcı verilerini silerek kaldırabilirsin",
+    ],
+    footerLink: "Gizlilik",
+  },
+  en: {
+    title: "Your data and privacy",
+    subtitle: "In short: your document stays in this browser; with AI on, text only goes to the provider you picked.",
+    sections: [
+      {
+        icon: FileText,
+        heading: "Your GDD content",
+        items: [
+          "Everything you create in GDDForge belongs only to you.",
+          "Other users cannot see, access, or share your content.",
+        ],
+      },
+      {
+        icon: Bot,
+        heading: "AI and external services",
+        items: [
+          "GDDForge has no server. AI features are optional and only work if you connect your own key.",
+          "When you use AI, your text goes straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
+          "AI suggestions are only requested when you ask. If \"Get AI suggestions while typing\" is on in the AI settings, your text goes to the provider whenever you pause typing.",
+          "If you connect several providers and one doesn't answer, your text is sent to the next one. To keep your text on your computer, turn on \"Only use AI running on this computer\" in the AI settings.",
+          "Your API key is stored only in this browser and is only sent to the provider you picked. On a shared computer, delete it from the AI settings when you're done.",
+          "Fonts and all app files load from this site; opening the page sends no request to any other service.",
+        ],
+      },
+    ],
+    dontTitle: "What GDDForge doesn't do",
+    donts: [
+      "GDDForge doesn't share your data with anyone; with AI on, text only goes to the provider you picked",
+      "GDDForge has no server; your GDD content is never stored on one",
+      "GDDForge doesn't read or analyze your GDD content",
+      "GDDForge doesn't use your data for AI training",
+      "GDDForge doesn't build advertising profiles",
+    ],
+    doTitle: "What stays in your browser",
+    dos: [
+      "Your chosen language, the mode you picked (Wizard or Chat) and your AI settings (including the API key) are kept in this browser",
+      "AI suggestion chips are cached in this browser for 7 days to avoid repeat requests",
+      "The GDD draft you're working on and your chat history stay in this browser only; remove them with \"Start over\" (which also clears the suggestion cache) or by clearing site data",
+    ],
+    footerLink: "Privacy",
+  },
+} as const;
+
+
+const LangToggle = ({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) => (
+  <span
+    role="radiogroup"
+    aria-label={value === "tr" ? "Dil" : "Language"}
+    className="inline-flex items-center rounded-sm border border-border overflow-hidden h-7 shrink-0"
+  >
+    {(["tr", "en"] as const).map((l, i) => (
+      <span key={l} className="flex items-center h-full">
+        {i === 1 && <span className="w-px h-full bg-border" />}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === l}
+          onClick={() => onChange(l)}
+          className={`px-2.5 h-full text-[13px] transition-colors focus-ring ${
+            value === l ? "cat-accent-bg-soft cat-accent-text" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {l.toUpperCase()}
+        </button>
+      </span>
+    ))}
+  </span>
+);
+
+const PrivacyBody = ({ lang }: { lang: Lang }) => {
+  const c = copy[lang];
+  return (
+    <div className="space-y-5 text-sm normal-case tracking-normal">
+      {c.sections.map((s) => {
+        const Icon = s.icon;
+        return (
+          <section key={s.heading} className="space-y-2">
+            <h3 className="flex items-center gap-2 font-display text-foreground text-[15px]">
+              <Icon className="h-4 w-4 cat-accent-text" />
+              {s.heading}
+            </h3>
+            <ul className="space-y-1 text-foreground/80 leading-relaxed pl-6 list-disc marker:text-border">
+              {s.items.map((it, i) => <li key={i}>{it}</li>)}
+            </ul>
+          </section>
+        );
+      })}
+
+      <div className="border-t border-border/60" />
+
+      <section className="space-y-2">
+        <h3 className="flex items-center gap-2 font-display text-foreground text-[15px]">
+          <Ban className="h-4 w-4 text-destructive" />
+          {c.dontTitle}
+        </h3>
+        <ul className="space-y-1.5">
+          {c.donts.map((it, i) => (
+            <li key={i} className="flex items-start gap-2 text-foreground/80 leading-relaxed">
+              <span className="text-destructive mt-0.5 shrink-0">×</span>
+              <span>{it}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h3 className="flex items-center gap-2 font-display text-foreground text-[15px]">
+          <Check className="h-4 w-4 text-ok" />
+          {c.doTitle}
+        </h3>
+        <ul className="space-y-1.5">
+          {c.dos.map((it, i) => (
+            <li key={i} className="flex items-start gap-2 text-foreground/80 leading-relaxed">
+              <Check className="h-3.5 w-3.5 text-ok mt-1 shrink-0" />
+              <span>{it}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+};
+
+const Header = ({ lang, onLangChange }: { lang: Lang; onLangChange: (l: Lang) => void }) => {
+  const c = copy[lang];
+  return (
+    <DialogHeader className="px-6 pt-6 pb-3">
+      <div className="flex items-start justify-between gap-3">
+        <DialogTitle className="font-display flex items-center gap-2 text-lg normal-case tracking-tight">
+          <ShieldCheck className="h-5 w-5 cat-accent-text" />
+          {c.title}
+        </DialogTitle>
+        <LangToggle value={lang} onChange={onLangChange} />
+      </div>
+      <p className="text-xs text-muted-foreground normal-case tracking-normal">
+        {c.subtitle}
+      </p>
+    </DialogHeader>
+  );
+};
+
+/**
+ * Footer link: re-opens the policy in read-only mode (no accept button).
+ */
+export const PrivacyFooterLink = ({ lang, className, children }: { lang: Lang; className?: string; children?: React.ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  const [viewLang, setViewLang] = useState<Lang>(lang);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => { setViewLang(lang); setOpen(true); }}
+        className={className ?? "inline-flex items-center gap-1 hover:text-foreground transition-colors"}
+      >
+        {children ?? (<><Lock className="h-3 w-3" />{copy[lang].footerLink}</>)}
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent aria-describedby={undefined} className="bg-card border-border max-w-[560px] p-0" closeLabel={viewLang === "tr" ? "Kapat" : "Close"}>
+          <Header lang={viewLang} onLangChange={setViewLang} />
+          <ScrollArea className="max-h-[65vh] px-6 pb-6">
+            <PrivacyBody lang={viewLang} />
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

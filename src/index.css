@@ -1,0 +1,317 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --font-sans: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-border: oklch(var(--border));
+  --color-border-soft: oklch(var(--border-soft));
+  --color-border-strong: oklch(var(--border-strong));
+  --color-input: oklch(var(--input));
+  --color-ring: oklch(var(--ring));
+  --color-background: oklch(var(--background));
+  --color-foreground: oklch(var(--foreground));
+  --color-ink2: oklch(var(--ink-2));
+  --color-primary: oklch(var(--primary));
+  --color-primary-foreground: oklch(var(--primary-foreground));
+  --color-secondary: oklch(var(--secondary));
+  --color-secondary-foreground: oklch(var(--secondary-foreground));
+  --color-destructive: oklch(var(--destructive));
+  --color-destructive-foreground: oklch(var(--destructive-foreground));
+  --color-muted: oklch(var(--muted));
+  --color-muted-foreground: oklch(var(--muted-foreground));
+  --color-accent: oklch(var(--accent));
+  --color-accent-foreground: oklch(var(--accent-foreground));
+  --color-popover: oklch(var(--popover));
+  --color-popover-foreground: oklch(var(--popover-foreground));
+  --color-card: oklch(var(--card));
+  --color-card-foreground: oklch(var(--card-foreground));
+  --color-coral: oklch(var(--coral));
+  --color-coral-soft: oklch(var(--coral-soft));
+  --color-ok: oklch(var(--ok));
+  --color-ok-soft: oklch(var(--ok-soft));
+  --color-teal-soft: oklch(var(--teal-soft));
+  --color-paper: oklch(var(--paper));
+  --color-paper-foreground: oklch(var(--paper-foreground));
+  --color-paper-card: oklch(var(--paper-card));
+  --color-paper-muted: oklch(var(--paper-muted));
+  --color-paper-border: oklch(var(--paper-border));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * GDDForge design system: "Mercan". A calm dark ground, one teal accent for
+ * actions, coral for "happening now", gradients only as thin accents.
+ * Colours are oklch components, so plain CSS can add alpha: oklch(var(--x) / a).
+ */
+
+@layer base {
+  :root {
+    --background: 17.5% 0.022 255;   /* ground */
+    --foreground: 91% 0.008 230;     /* ink */
+    --ink-2: 85% 0.01 230;
+
+    --card: 21.5% 0.026 255;         /* paper-2 */
+    --card-foreground: 91% 0.008 230;
+    --popover: 21.5% 0.026 255;
+    --popover-foreground: 91% 0.008 230;
+
+    --primary: 81% 0.11 198;         /* teal: actions */
+    --primary-foreground: 18% 0.03 210;
+
+    --secondary: 25.5% 0.03 255;     /* paper-3 */
+    --secondary-foreground: 91% 0.008 230;
+
+    --muted: 21.5% 0.026 255;
+    --muted-foreground: 76% 0.014 235;
+
+    --accent: 25.5% 0.03 255;
+    --accent-foreground: 91% 0.008 230;
+
+    --destructive: 70% 0.17 25;
+    --destructive-foreground: 18% 0.03 25;
+
+    --border: 31% 0.025 255;         /* rule */
+    --border-soft: 27% 0.025 255;    /* rule-2 */
+    --border-strong: 54% 0.03 250;
+    --input: 17.5% 0.022 255;
+    --ring: 87% 0.12 198;            /* focus */
+
+    --teal-soft: 34% 0.055 200;
+    --coral: 80% 0.12 35;            /* live now */
+    --coral-soft: 33% 0.06 30;
+    --ok: 82% 0.12 165;
+    --ok-soft: 30% 0.05 170;
+
+    --radius: 1rem;
+
+    /* Document page (right column) */
+    --paper: 17.5% 0.022 255;
+    --paper-foreground: 91% 0.008 230;
+    --paper-card: 21.5% 0.026 255;
+    --paper-muted: 76% 0.014 235;
+    --paper-border: 27% 0.025 255;
+
+    --grad-name: linear-gradient(100deg, oklch(84% 0.11 195), oklch(82% 0.11 35));
+    --shadow-paper: 0 1px 0 oklch(0% 0 0 / 0.35), 0 24px 48px -16px oklch(0% 0 0 / 0.55);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-smooth: 220ms var(--ease-out);
+
+    --sidebar-background: 17.5% 0.022 255;
+    --sidebar-foreground: 91% 0.008 230;
+    --sidebar-primary: 81% 0.11 198;
+    --sidebar-primary-foreground: 18% 0.03 210;
+    --sidebar-accent: 25.5% 0.03 255;
+    --sidebar-accent-foreground: 91% 0.008 230;
+    --sidebar-border: 31% 0.025 255;
+    --sidebar-ring: 87% 0.12 198;
+
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html, body, #root {
+    @apply h-full;
+  }
+  html, body {
+    overflow-x: clip;
+  }
+  body {
+    @apply text-foreground antialiased;
+    background:
+      radial-gradient(70rem 30rem at 50% -10%, oklch(40% 0.08 215 / 0.7), transparent 72%) fixed,
+      radial-gradient(44rem 30rem at 100% 100%, oklch(42% 0.1 35 / 0.45), transparent 72%) fixed,
+      oklch(var(--background));
+    font-family: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  ::selection {
+    background: oklch(var(--teal-soft));
+    color: oklch(var(--foreground));
+  }
+  /* Every custom control gets the same visible focus. */
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility accent-text {
+  color: oklch(var(--primary));
+}
+@utility accent-border {
+  border-color: oklch(var(--primary) / 0.6);
+}
+@utility accent-bg-soft {
+  background-color: oklch(var(--teal-soft));
+}
+@utility focus-ring {
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+}
+@utility paper-surface {
+  color: oklch(var(--paper-foreground));
+}
+@utility paper-card {
+  background-color: oklch(var(--paper-card));
+  color: oklch(var(--paper-foreground));
+}
+@utility text-paper-muted {
+  color: oklch(var(--paper-muted));
+}
+@utility border-paper {
+  border-color: oklch(var(--paper-border));
+}
+@utility shadow-paper {
+  box-shadow: var(--shadow-paper);
+}
+@utility tracking-editorial {
+  letter-spacing: 0.2em;
+}
+@utility tracking-editorial-lg {
+  letter-spacing: 0.4em;
+}
+
+/* The accent: one teal for every action. */
+@utility cat-accent-text {
+  color: oklch(var(--primary));
+}
+@utility cat-accent-bg {
+  background-color: oklch(var(--primary));
+}
+@utility cat-accent-border {
+  border-color: oklch(var(--primary));
+}
+@utility cat-accent-bg-soft {
+  background-color: oklch(var(--teal-soft) / 0.7);
+}
+@utility cat-accent-ring {
+  box-shadow: 0 0 0 1px oklch(var(--primary) / 0.4);
+}
+@utility cat-accent-ring-strong {
+  box-shadow: 0 0 0 1.5px oklch(var(--primary) / 0.75);
+}
+@utility cat-accent-bar-glow {
+  box-shadow: none;
+}
+
+/* Primary action: a teal pill with dark ink. */
+@utility btn-cat-primary {
+  background-color: oklch(var(--primary));
+  color: oklch(var(--primary-foreground));
+  border-radius: 999px;
+  transition: filter var(--transition-smooth), background-color var(--transition-smooth);
+  &:hover {
+    filter: brightness(1.06);
+  }
+  &:disabled {
+    opacity: 0.5;
+    filter: none;
+  }
+}
+
+/* Game name, document title: the one gradient text. */
+@utility text-gradient-name {
+  background: var(--grad-name);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 2px progress line under the top bar */
+@utility progress-line {
+  background: var(--grad-name);
+}
+
+/* The live document sheet: gradient line on top, a soft wash under it. */
+@utility doc-sheet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: oklch(var(--paper-card));
+  border-radius: 20px;
+  box-shadow: var(--shadow-paper);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--grad-name);
+    pointer-events: none;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 160px;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, oklch(84% 0.11 195 / 0.16), transparent),
+      linear-gradient(90deg, oklch(84% 0.11 195 / 0.12), oklch(82% 0.11 35 / 0.14));
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+    mask-image: linear-gradient(180deg, #000, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Quiet field / section label: sentence case, readable size. */
+@utility label-quiet {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: oklch(var(--muted-foreground));
+}
+
+
+/*
+ * space-x/y put the gap before every child but the first (and skip [hidden]),
+ * so an inline label still pushes its field down and a child's own margin
+ * doesn't change the rhythm. Tailwind's built-in rule, which puts the gap
+ * after each child instead, is cancelled here; the cancel stays weaker than
+ * a margin class on the child itself.
+ */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: calc(var(--spacing) * --value(number));
+  }
+  :where(&) > :not(template) {
+    margin-bottom: 0;
+  }
+}
+@utility space-x-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-left: calc(var(--spacing) * --value(number));
+  }
+  :where(&) > :not(template) {
+    margin-right: 0;
+  }
+}

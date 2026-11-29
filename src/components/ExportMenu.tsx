@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LoaderCircle } from "lucide-react";
+import type { GddState } from "@/lib/gddTypes";
+import { Lang, dicts } from "@/lib/i18n";
+import { ExportFormat, exportGdd } from "@/lib/exportActions";
+import { toast } from "@/hooks/use-toast";
+
+const LABELS: Record<ExportFormat, { tr: string; en: string }> = {
+  pdf: { tr: "PDF", en: "PDF" },
+  docx: { tr: "Word (DOCX)", en: "Word (DOCX)" },
+  md: { tr: "Markdown", en: "Markdown" },
+  json: { tr: "JSON (yedek, içe aktarılabilir)", en: "JSON (backup, can be imported)" },
+};
+
+interface Props {
+  gdd: GddState;
+  lang: Lang;
+  label: string;
+  formats: ExportFormat[];
+  className?: string;
+  align?: "left" | "right";
+}
+
+/** A small disclosure menu of download formats. */
+export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left" }: Props) => {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<ExportFormat | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const run = async (f: ExportFormat) => {
+    setBusy(f);
+    try {
+      await exportGdd(f, gdd, lang);
+      setOpen(false);
+    } catch (e) {
+      console.error(e);
+      toast({ title: dicts[lang].errorMsg, variant: "destructive" });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div ref={ref} className="relative inline-block">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={
+          className ??
+          "inline-flex items-center gap-1.5 h-9 px-3 rounded-sm text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-ring"
+        }
+      >
+        {label}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul
+          className={`absolute z-30 mt-1 min-w-60 rounded-md border border-border bg-popover p-1 shadow-lg ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
+        >
+          {formats.map((f) => (
+            <li key={f}>
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => run(f)}
+                className="w-full flex items-center gap-2 h-10 px-3 rounded-sm text-sm text-left text-foreground hover:bg-secondary disabled:opacity-50 focus-ring"
+              >
+                {busy === f && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
+                {LABELS[f][lang]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};

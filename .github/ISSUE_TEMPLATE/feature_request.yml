@@ -1,0 +1,22 @@
+name: Feature request / Özellik önerisi
+description: Suggest an idea. / Bir fikir öner.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve? / Hangi sorunu çözüyor?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Fikrin
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles / Proje ilkeleri
+      options:
+        - label: Works without a server and without AI. / Sunucu ve AI olmadan da çalışır.
