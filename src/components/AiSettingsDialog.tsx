@@ -9,6 +9,7 @@ import { PRESETS, PRESET_ORDER, PresetId, presetLabel } from "@/lib/ai/providers
 import { AiSettings, ProviderConfig, clearAiSettings, isLocalUrl, isSafeBaseUrl, isUsable, loadAiSettings, saveAiSettings, usableProviders } from "@/lib/ai/settings";
 import { allowedByCsp } from "@/lib/ai/csp";
 import { KeyConnectForm } from "@/components/KeyConnectForm";
+import { KeySources, StepNo } from "@/components/KeySources";
 import { SharedOriginNotice } from "@/components/SharedOriginNotice";
 import { toast } from "@/hooks/use-toast";
 import { TestResult, clearCooldown, getCooldown, listModels, testProvider } from "@/lib/ai/client";
@@ -20,13 +21,14 @@ const copy = {
     subtitle:
       "GDDForge AI olmadan da eksiksiz çalışır. AI önerileri için kendi anahtarını bağla. Anahtar yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir.",
     order: "Sırayla denenir: biri sınıra takılırsa ya da yanıt vermezse metnin sıradaki sağlayıcıya gönderilir. Hiçbiri çalışmazsa sihirbaz yerleşik önerilerle devam eder; sohbet modu ise AI olmadan çalışmaz.",
-    getGemini: "Ücretsiz Gemini anahtarı al",
-    connectHint: "Anahtar sayfasında oturum aç, \"Create API key\" ile anahtar oluştur ve aşağıya yapıştır. Yapıştırınca hemen denenir.",
+    step1: "Bu sağlayıcılardan birinden ücretsiz bir anahtar al",
+    step2: "Anahtarı yapıştır. Hangi sağlayıcıya ait olduğu kendiliğinden anlaşılır ve hemen denenir.",
     connected: "Bağlandı",
     active: "Bağlı",
-    advanced: "Gelişmiş: birden çok sağlayıcı, sıra, model, yerel model",
-    ollamaTitle: "Anahtarsız ve çevrimdışı: Ollama",
-    ollamaText: "Ollama bir AI modelini kendi bilgisayarında çalıştırır. Metnin bilgisayarından çıkmaz, internet olmadan da çalışır; ama güçlü bir bilgisayar ister ve cevaplar daha yavaş olabilir. Ollama'yı kur, bir model indir (ör. ollama pull llama3.2), sonra Gelişmiş bölümünden \"Ollama (yerel)\" ekle.",
+    advanced: "Gelişmiş: bağlı sağlayıcılar, sıra, model, kendi uç noktan",
+    ollamaTitle: "Anahtarsız, kendi bilgisayarında: Ollama",
+    addOllama: "Ollama'yı ekle",
+    ollamaText: "Ollama bir AI modelini kendi bilgisayarında çalıştırır: metnin bilgisayarından çıkmaz, internet gerekmez. Güçlü bir bilgisayar ister, cevaplar daha yavaş olabilir. Ollama'yı kurup bir model indirdikten sonra (örn. ollama pull llama3.2) buradan ekle.",
     clearConfirm: "Bütün sağlayıcılar ve anahtarlar bu tarayıcıdan silinsin mi?",
     clearYes: "Evet, sil",
     cancel: "Vazgeç",
@@ -75,14 +77,15 @@ const copy = {
     title: "AI connection",
     subtitle:
       "GDDForge works fully without AI. For AI suggestions, connect your own key. The key stays in this browser and is only sent to the provider you pick.",
-    order: "Tried in order: if one hits a limit or doesn't answer, your text is sent to the next provider. If none work, the wizard falls back to built-in suggestions; Chat mode doesn't work without AI.",
-    getGemini: "Get a free Gemini key",
-    connectHint: "Sign in on the key page, click \"Create API key\" and paste the key below. It's tested as soon as you paste it.",
+    order: "Tried in order: if one hits a limit or doesn't answer, your text is sent to the next provider. If none work, the Wizard falls back to built-in suggestions; Chat mode doesn't work without AI.",
+    step1: "Get a free key from one of these providers",
+    step2: "Paste the key. The provider is recognized from the key and it's tested right away.",
     connected: "Connected",
     active: "Connected",
-    advanced: "Advanced: several providers, order, model, local model",
-    ollamaTitle: "No key, works offline: Ollama",
-    ollamaText: "Ollama runs an AI model on your own computer. Your text never leaves it and it works without internet, but it needs a capable machine and answers can be slower. Install Ollama, download a model (e.g. ollama pull llama3.2), then add \"Ollama (local)\" under Advanced.",
+    advanced: "Advanced: connected providers, order, model, your own endpoint",
+    ollamaTitle: "No key, on your own computer: Ollama",
+    addOllama: "Add Ollama",
+    ollamaText: "Ollama runs an AI model on your own computer: your text never leaves it and no internet is needed. It needs a capable machine and answers can be slower. Once Ollama is installed and a model is downloaded (e.g. ollama pull llama3.2), add it here.",
     clearConfirm: "Delete every provider and key from this browser?",
     clearYes: "Yes, delete",
     cancel: "Cancel",
@@ -379,29 +382,55 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
               </p>
             )}
 
-            <section className="space-y-3">
-              <a
-                href={PRESETS.gemini.keyUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-border text-sm text-foreground hover:bg-secondary transition-colors focus-ring"
-              >
-                {c.getGemini} <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <p className="text-xs text-muted-foreground leading-relaxed">{c.connectHint}</p>
-              <KeyConnectForm
-                lang={lang}
-                onConnected={(cfg) => {
-                  setSettings(loadAiSettings());
-                  setOpen(false);
-                  toast({ title: `${c.connected}: ${presetLabel(cfg.preset, lang)}` });
-                }}
-              />
-            </section>
+            <ol className="space-y-5">
+              <li className="flex gap-3">
+                <StepNo n={1} />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <p className="text-sm text-foreground/90">{c.step1}</p>
+                  <KeySources lang={lang} />
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <StepNo n={2} />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <p className="text-sm text-foreground/90">{c.step2}</p>
+                  <KeyConnectForm
+                    lang={lang}
+                    onConnected={(cfg) => {
+                      setSettings(loadAiSettings());
+                      setOpen(false);
+                      toast({ title: `${c.connected}: ${presetLabel(cfg.preset, lang)}` });
+                    }}
+                  />
+                </div>
+              </li>
+            </ol>
 
-            <section className="rounded-[20px] bg-secondary/60 px-4 py-3 space-y-1">
+            <section className="rounded-[20px] bg-secondary/60 px-4 py-3 space-y-2">
               <h3 className="text-sm font-medium text-foreground tracking-normal font-sans">{c.ollamaTitle}</h3>
               <p className="text-[13px] text-muted-foreground leading-relaxed">{c.ollamaText}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!providers.some((p) => p.preset === "ollama")) {
+                      update({ ...settings, providers: [...providers, newConfig("ollama", taken)] });
+                    }
+                    setAdvancedOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border text-[13px] text-foreground hover:bg-card transition-colors focus-ring"
+                >
+                  <Plug className="h-3.5 w-3.5" /> {c.addOllama}
+                </button>
+                <a
+                  href={PRESETS.ollama.keyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground underline underline-offset-4 focus-ring rounded-sm"
+                >
+                  {c.getOllama} <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </section>
 
             <section className="border-t border-border pt-4 space-y-4">

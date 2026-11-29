@@ -21,7 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         tr: "AI isteğe bağlı: kendi ücretsiz anahtarını bağla (Gemini, OpenRouter, Groq) ya da Ollama ile kendi bilgisayarında çalıştır. Anahtarı yapıştırman yeterli, sağlayıcı tanınır ve hemen denenir.",
-        en: "AI is optional: connect your own free key (Gemini, OpenRouter, Groq) or run it on your own computer with Ollama. Just paste a key and the provider is recognised and tested right away.",
+        en: "AI is optional: connect your own free key (Gemini, OpenRouter, Groq) or run it on your own computer with Ollama. Just paste a key and the provider is recognized and tested right away.",
       },
       {
         tr: "Birden çok sağlayıcı bağlayabilirsin: biri sınıra takılırsa sıradaki devreye girer.",
@@ -29,7 +29,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         tr: "Sağdaki önizleme gerçek bir kâğıt sayfa gibi görünür; masaüstünde gizleyip tek sütunda yazabilirsin.",
-        en: "The preview is a real paper page, and on desktop you can hide it to write in one column.",
+        en: "The preview on the right looks like a real paper page; on desktop you can hide it and write in one column.",
       },
       {
         tr: "PDF, DOCX, Markdown ve JSON olarak dışa aktar; JSON'u başka bir cihazda içe aktar.",

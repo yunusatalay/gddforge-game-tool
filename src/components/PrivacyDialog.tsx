@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShieldCheck, FileText, Bot, Ban, Check, Lock } from "lucide-react";
 import { Lang } from "@/lib/i18n";
+import { GITHUB_URL } from "@/lib/site";
 
 const copy = {
   tr: {
@@ -14,18 +15,19 @@ const copy = {
         heading: "GDD içeriklerin",
         items: [
           "GDDForge'da oluşturduğun tüm içerikler yalnızca sana aittir.",
-          "Yazdıklarını başka kullanıcılar göremez, onlara erişemez ya da paylaşamaz.",
+          "Hesap yok. Yazdıkların hiçbir sunucuya yüklenmez, bu yüzden başka kimse göremez.",
+          "PDF, DOCX, Markdown ve JSON dosyaları tarayıcında oluşturulur, hiçbir yere yüklenmez.",
         ],
       },
       {
         icon: Bot,
         heading: "AI ve harici hizmetler",
         items: [
-          "GDDForge'un sunucusu yoktur. AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını bağlarsan çalışır.",
-          "AI kullandığında yazdığın metin, tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
-          "AI önerileri yalnızca istediğinde gönderilir. AI ayarlarında \"Yazarken AI önerileri getir\" açıksa, yazmaya ara verdiğinde metnin öneri için sağlayıcıya gider.",
+          "GDDForge'un hesap sistemi, veritabanı ya da arka uç sunucusu yok. Sayfa dosyaları Cloudflare Pages üzerinden sunulur. Cloudflare, her sitede olduğu gibi IP adresi ve tarayıcı bilgisi içeren standart istek kayıtlarını görür. Uygulama çerez kullanmaz, analiz ya da izleme aracı içermez.",
+          "AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını bağlarsan çalışır. AI kullandığında, isteğe göre belgenin ilgili bölümleri ya da tamamı ve sohbet mesajların tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini o sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
+          "Öneri isteği yalnızca sen istediğinde gider. AI ayarlarında \"Yazarken AI önerileri getir\" açıksa, yazmaya her ara verdiğinde metnin sağlayıcıya gönderilir.",
           "Birden fazla sağlayıcı bağladıysan, biri yanıt vermezse metnin sıradakine gönderilir. Metnin bilgisayarından hiç çıkmasın istiyorsan AI ayarlarında \"Yalnızca bu bilgisayarda çalışan AI'yı kullan\" seçeneğini aç.",
-          "API anahtarın yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir. Ortak bir bilgisayardaysan işin bitince anahtarı AI ayarlarından sil.",
+          "API anahtarın yalnızca bu tarayıcıda, şifrelenmeden saklanır ve yalnızca kendi sağlayıcısına gönderilir. Bu tarayıcı profilini kullanan biri ya da bir tarayıcı eklentisi onu okuyabilir. Ortak bir bilgisayardaysan işin bitince AI ayarlarındaki \"Tüm AI ayarlarını sil\" düğmesini kullan.",
           "Yazı tipleri ve tüm uygulama dosyaları bu siteden yüklenir; sayfayı açtığında başka bir hizmete istek gitmez.",
         ],
       },
@@ -33,7 +35,7 @@ const copy = {
     dontTitle: "GDDForge neler yapmaz?",
     donts: [
       "GDDForge senin verilerini kimseyle paylaşmaz; AI açıksa metin yalnızca senin seçtiğin sağlayıcıya gider",
-      "GDDForge'un sunucusu yoktur; GDD içeriklerin hiçbir sunucuda saklanmaz",
+      "GDD içeriklerin hiçbir sunucuda saklanmaz",
       "GDDForge senin GDD içeriklerini okumaz ya da analiz etmez",
       "GDDForge senin verilerini AI eğitimi için kullanmaz",
       "GDDForge reklam amaçlı profil oluşturmaz",
@@ -42,8 +44,9 @@ const copy = {
     dos: [
       "Seçtiğin dil, mod (Sihirbaz ya da Sohbet) ve AI ayarların (API anahtarı dahil) bu tarayıcıda tutulur",
       "AI'dan gelen öneri çipleri, aynı isteği tekrar göndermemek için 7 gün boyunca bu tarayıcıda önbellekte tutulur",
-      "Üzerinde çalıştığın GDD taslağı ve sohbet geçmişin yalnızca bu tarayıcıda saklanır; \"Baştan başla\" ile (öneri önbelleği de silinir) ya da tarayıcı verilerini silerek kaldırabilirsin",
+      "Üzerinde çalıştığın GDD taslağı ve sohbet geçmişin yalnızca bu tarayıcıda saklanır; \"Baştan başla\" ile (öneri önbelleği de silinir) ya da tarayıcı verilerini silerek kaldırabilirsin. \"Baştan başla\" AI ayarlarını silmez; hepsini birden kaldırmak için tarayıcı ayarlarından bu sitenin verilerini sil",
     ],
+    source: "GDDForge açık kaynaklıdır (MIT). Kodu görmek ve iletişim için:",
     footerLink: "Gizlilik",
   },
   en: {
@@ -55,18 +58,19 @@ const copy = {
         heading: "Your GDD content",
         items: [
           "Everything you create in GDDForge belongs only to you.",
-          "Other users cannot see, access, or share your content.",
+          "There are no accounts. Nothing you write is uploaded to a server, so nobody else can see it.",
+          "PDF, DOCX, Markdown and JSON files are made in your browser and are not uploaded anywhere.",
         ],
       },
       {
         icon: Bot,
         heading: "AI and external services",
         items: [
-          "GDDForge has no server. AI features are optional and only work if you connect your own key.",
-          "When you use AI, your text goes straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
-          "AI suggestions are only requested when you ask. If \"Get AI suggestions while typing\" is on in the AI settings, your text goes to the provider whenever you pause typing.",
+          "GDDForge has no accounts, no database and no backend server. The page files are served by Cloudflare Pages, which, like any host, sees standard request logs such as IP address and browser. The app sets no cookies and has no analytics or tracking.",
+          "AI features are optional and only work if you connect your own key. When you use AI, the relevant parts of your document (or all of it) and your chat messages go straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
+          "A suggestion request only goes out when you ask. If \"Get AI suggestions while typing\" is on in the AI settings, your text is sent each time you pause typing.",
           "If you connect several providers and one doesn't answer, your text is sent to the next one. To keep your text on your computer, turn on \"Only use AI running on this computer\" in the AI settings.",
-          "Your API key is stored only in this browser and is only sent to the provider you picked. On a shared computer, delete it from the AI settings when you're done.",
+          "Your API key is stored unencrypted in this browser only and is only sent to its own provider. Anyone using this browser profile, or a browser extension, can read it. On a shared computer, use \"Delete all AI settings\" in the AI settings when you're done.",
           "Fonts and all app files load from this site; opening the page sends no request to any other service.",
         ],
       },
@@ -74,7 +78,7 @@ const copy = {
     dontTitle: "What GDDForge doesn't do",
     donts: [
       "GDDForge doesn't share your data with anyone; with AI on, text only goes to the provider you picked",
-      "GDDForge has no server; your GDD content is never stored on one",
+      "Your GDD content is never stored on a server",
       "GDDForge doesn't read or analyze your GDD content",
       "GDDForge doesn't use your data for AI training",
       "GDDForge doesn't build advertising profiles",
@@ -83,8 +87,9 @@ const copy = {
     dos: [
       "Your chosen language, the mode you picked (Wizard or Chat) and your AI settings (including the API key) are kept in this browser",
       "AI suggestion chips are cached in this browser for 7 days to avoid repeat requests",
-      "The GDD draft you're working on and your chat history stay in this browser only; remove them with \"Start over\" (which also clears the suggestion cache) or by clearing site data",
+      "The GDD draft you're working on and your chat history stay in this browser only; remove them with \"Start over\" (which also clears the suggestion cache) or by clearing site data. \"Start over\" keeps your AI settings; to remove everything at once, clear this site's data in your browser settings",
     ],
+    source: "GDDForge is open source (MIT). Code and contact:",
     footerLink: "Privacy",
   },
 } as const;
@@ -165,6 +170,11 @@ const PrivacyBody = ({ lang }: { lang: Lang }) => {
           ))}
         </ul>
       </section>
+
+      <p className="text-foreground/70 leading-relaxed">
+        {c.source}{" "}
+        <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">GitHub</a>
+      </p>
     </div>
   );
 };

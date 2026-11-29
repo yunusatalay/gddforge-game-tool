@@ -163,6 +163,13 @@ const Index = () => {
     draft.replace(imported);
     setErrorStep(null);
     setMode("wizard");
+    // The sample is for looking at: open it whole, at the last step, with
+    // the document in view (on phones the document sheet slides in).
+    if (sample) {
+      setStep(TOTAL_STEPS);
+      setPreviewHidden(false);
+      if (!window.matchMedia("(min-width: 1024px)").matches) setPreviewOpen(true);
+    }
     toast({
       title: sample
         ? (lang === "tr" ? "Örnek belge açıldı" : "Sample document opened")
@@ -216,10 +223,11 @@ const Index = () => {
 
       <AppBar lang={lang} setLang={setLang} onHome={goHome} {...bar} />
 
-      <main id="main" className="relative z-10 flex-1 flex overflow-hidden w-full max-w-[1440px] mx-auto">
+      <main id="main" className="relative z-10 flex-1 flex min-h-0 w-full">
         {mode === "picker" ? (
+          // Full width, so the scrollbar (when one is needed) sits at the window edge.
           <section className="w-full flex flex-col overflow-y-auto">
-            <div className="flex-1 px-4 sm:px-6 lg:px-16 pt-10 lg:pt-20 pb-8 max-w-4xl mx-auto w-full flex flex-col">
+            <div className="flex-1 px-4 sm:px-6 lg:px-16 pt-6 lg:pt-10 pb-4 max-w-4xl mx-auto w-full flex flex-col">
               <ModePicker
                 lang={lang}
                 onPickWizard={() => { if (isBlank(gdd)) setStep(1); setMode("wizard"); }}
@@ -233,7 +241,7 @@ const Index = () => {
             </div>
           </section>
         ) : mode === "chat" ? (
-          <>
+          <div className="flex flex-1 min-h-0 w-full max-w-[1440px] mx-auto">
             <section className="w-full lg:w-1/2 flex flex-col overflow-hidden lg:pl-12 lg:pr-4">
               <ChatMode
                 key={draft.docId}
@@ -250,9 +258,9 @@ const Index = () => {
                 <GddPreview gdd={gdd} step={0} lang={lang} onJump={jumpFromDoc} />
               </div>
             </section>
-          </>
+          </div>
         ) : (
-          <>
+          <div className="flex flex-1 min-h-0 w-full max-w-[1440px] mx-auto">
             {/* Left: ink interaction column */}
             <section ref={scrollRef} className={`w-full flex flex-col overflow-y-auto ${previewHidden ? "" : "lg:w-1/2"}`}>
               <div className={`flex-1 px-4 sm:px-6 py-8 lg:py-12 w-full ${previewHidden ? "max-w-[720px] mx-auto" : "lg:pl-16 lg:pr-8"}`}>
@@ -310,7 +318,7 @@ const Index = () => {
                 </div>
               </section>
             )}
-          </>
+          </div>
         )}
       </main>
 

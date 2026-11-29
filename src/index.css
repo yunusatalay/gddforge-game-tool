@@ -127,6 +127,11 @@
   html, body {
     overflow-x: clip;
   }
+  /* Thin scrollbars in the page colours, not the system's grey ones. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(var(--border-strong) / 0.55) transparent;
+  }
   body {
     @apply text-foreground antialiased;
     background:

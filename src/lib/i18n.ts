@@ -152,11 +152,6 @@ type Dict = {
   categories: Record<CategoryId, string>;
 
   // sidebar
-  feedbackLabel: string;
-  feedbackPh: string;
-  send: string;
-  sending: string;
-  successMsg: string;
   errorMsg: string;
   suggestionsTitle: string;
 
@@ -314,7 +309,7 @@ const tr: Dict = {
 
   step3Title: "Mekanikler",
   step3Q: "Oyununun temel mekanikleri nelerdir?",
-  step3Ph: "Dövüş sistemi, bulmaca çözme, kaynak yönetimi vb...",
+  step3Ph: "Dövüş sistemi, bulmaca çözme, kaynak yönetimi vb.",
   mechanicsHint: "Türe göre öneri",
 
   step4Title: "Hikâye",
@@ -337,7 +332,7 @@ const tr: Dict = {
 
   step7Title: "Arayüz",
   step7Q: "Oyununun arayüz elemanları nelerdir?",
-  step7Ph: "Menü, HUD, Envanter, Ayarlar vb...",
+  step7Ph: "Menü, HUD, envanter, ayarlar vb.",
 
   step8Title: "Hedefler",
   step8Goals: "Oyununun başarı kriterleri nelerdir?",
@@ -369,11 +364,6 @@ const tr: Dict = {
     other: "Diğer",
   },
 
-  feedbackLabel: "İstek / Fikir",
-  feedbackPh: "Aklındaki bir özellik mi var? Yaz...",
-  send: "Gönder",
-  sending: "Gönderiliyor...",
-  successMsg: "Başarılı! 🎉",
   errorMsg: "Bir şeyler ters gitti. Lütfen tekrar dene.",
   suggestionsTitle: "Öneriler",
 
@@ -408,15 +398,15 @@ const tr: Dict = {
     "Önce çatışma ve duygu gelir; karakter ve mekân sonra.",
     "Her karaktere açık bir rol ve motivasyon ver.",
     "Sahneleri oynanış akışına göre sırala, isim verirken kısa ol.",
-    "UI listesini oyuncu ne sıklıkla görecek diye düşünerek yaz.",
-    "Hedeflerini ölçülebilir yap: ‘eğlenceli’ yetmez.",
+    "Arayüz öğelerini, oyuncunun onları ne sıklıkla göreceğini düşünerek yaz.",
+    "Hedeflerini ölçülebilir yap: “eğlenceli” yetmez.",
     "PDF, DOCX, Markdown ya da JSON olarak indir, ekibinle paylaş.",
   ],
 
   docCover: "Oyun Tasarım Belgesi",
   docKind: "Oyun tasarım belgesi · taslak",
-  docNoteWizard: "Son adımda gözden geçirip PDF, DOCX ya da JSON olarak indirirsin.",
-  docNoteChat: "Bitirince sihirbaza geçip her bölümü elle düzenleyebilirsin.",
+  docNoteWizard: "Son adımda gözden geçirip PDF, DOCX, Markdown ya da JSON olarak indirirsin.",
+  docNoteChat: "Bitirince Sihirbaz'a geçip her bölümü elle düzenleyebilirsin.",
   docCreated: "Oluşturulma Tarihi",
   docSection: {
     info: "Oyun Bilgisi",
@@ -445,7 +435,7 @@ const tr: Dict = {
   modeChatCta: "Sohbete başla",
   modeWizardBadge: "AI olmadan da çalışır",
   modeChatBadge: "AI bağlaman gerekir: ücretsiz bir anahtar yeterli",
-  chatPrivacy: (provider) => `Mesajların doğrudan seçtiğin AI sağlayıcısına (${provider}) gider, arada bizim sunucumuz yok.`,
+  chatPrivacy: (provider) => `Mesajların ve belgen doğrudan ${provider} sağlayıcısına gider; o yanıt vermezse sıradaki bağlı sağlayıcıya. Arada GDDForge sunucusu yok.`,
 
   chatGreeting: "Selam! Aklındaki oyun fikrini anlat: konsept, tür, ruh hali, ne aklına geliyorsa. Birlikte detaylandıralım.",
   chatPlaceholder: "Cevabını yaz…",
@@ -535,7 +525,7 @@ const en: Dict = {
 
   step3Title: "Mechanics",
   step3Q: "What are the core mechanics?",
-  step3Ph: "Combat system, puzzle solving, resource management, etc...",
+  step3Ph: "Combat system, puzzle solving, resource management, etc.",
   mechanicsHint: "Genre hint",
 
   step4Title: "Story",
@@ -558,7 +548,7 @@ const en: Dict = {
 
   step7Title: "Interface",
   step7Q: "What UI elements does the game have?",
-  step7Ph: "Menu, HUD, Inventory, Settings, etc...",
+  step7Ph: "Menu, HUD, inventory, settings, etc.",
 
   step8Title: "Goals",
   step8Goals: "What are the success criteria?",
@@ -590,11 +580,6 @@ const en: Dict = {
     other: "Other",
   },
 
-  feedbackLabel: "Feedback / Idea",
-  feedbackPh: "Have a feature in mind? Write it...",
-  send: "Send",
-  sending: "Sending...",
-  successMsg: "Success! 🎉",
   errorMsg: "Something went wrong. Please try again.",
   suggestionsTitle: "Suggestions",
 
@@ -630,14 +615,14 @@ const en: Dict = {
     "Give each character a clear role and motivation.",
     "Order scenes by gameplay flow; keep names short.",
     "Think about how often the player will see each UI element.",
-    "Make goals measurable: ‘fun’ is not enough.",
+    "Make goals measurable: “fun” is not enough.",
     "Download it as PDF, DOCX, Markdown or JSON and share it with your team.",
   ],
 
   docCover: "Game Design Document",
   docKind: "Game design document · draft",
-  docNoteWizard: "At the last step you review it and download it as PDF, DOCX or JSON.",
-  docNoteChat: "When you finish, switch to the wizard to edit any section by hand.",
+  docNoteWizard: "At the last step you review it and download it as PDF, DOCX, Markdown or JSON.",
+  docNoteChat: "When you finish, switch to the Wizard to edit any section by hand.",
   docCreated: "Created",
   docSection: {
     info: "Game Info",
@@ -666,7 +651,7 @@ const en: Dict = {
   modeChatCta: "Start chatting",
   modeWizardBadge: "Works without AI",
   modeChatBadge: "Needs an AI connection: a free key is enough",
-  chatPrivacy: (provider) => `Your messages go straight to the AI provider you chose (${provider}). No server of ours sits in between.`,
+  chatPrivacy: (provider) => `Your messages and document go straight to ${provider}, or to your next connected provider if it doesn't answer. No GDDForge server sits in between.`,
 
   chatGreeting: "Hey! Tell me about your game idea: concept, genre, mood, whatever's in your head. We'll shape it together.",
   chatPlaceholder: "Type your answer…",

@@ -16,7 +16,7 @@ export const SECTION_GUIDES: Record<GuideSection, Record<Lang, readonly [string,
       "Onu benzerlerinden ayıran şey ne?",
     ],
     en: [
-      "What will the player feel; what is the core fantasy?",
+      "What should the player feel, and what is the core fantasy?",
       "Who is the game for?",
       "What sets it apart from similar games?",
     ],
@@ -35,7 +35,7 @@ export const SECTION_GUIDES: Record<GuideSection, Record<Lang, readonly [string,
   },
   story: {
     tr: [
-      "Dünya nerede ve ne zaman geçiyor?",
+      "Oyun nerede ve ne zaman geçiyor?",
       "Kahraman ne istiyor, önünde ne duruyor?",
       "Hikâye oyunda nasıl anlatılıyor (ara sahne, diyalog, çevre)?",
     ],

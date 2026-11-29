@@ -5,6 +5,9 @@
  */
 export const SITE_URL = "https://gddforge.yunusatalay.com";
 
+/** The source code, linked from the start page and the privacy notes. */
+export const GITHUB_URL = "https://github.com/yunusatalay/gddforge-game-tool";
+
 /** The app's name as printed in the exports, where it links to SITE_URL. */
 export const BRAND = "GDDForge";
 

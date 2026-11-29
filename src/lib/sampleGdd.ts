@@ -13,15 +13,15 @@ export function sampleGdd(lang: Lang): GddState {
       category: "adventure",
       categoryOther: "",
       vision:
-        "Hiç durmayan bir yağmurun altındaki bir liman şehrinde, eski bir teslimat robotu olarak paket taşıyorsun. Hız değil özen ödüllendirilir: paketi kuru ve sağlam teslim etmek, şehrin insanlarını tanımak ve kendi geçmişini parça parça hatırlamak. Sakin, yağmur sesli, 4-6 saatlik bir macera.",
+        "Hiç durmayan bir yağmurun altındaki bir liman şehrinde, eski bir teslimat robotu olarak paket taşıyorsun. Hız değil özen ödüllendirilir: paketi kuru ve sağlam teslim etmek, şehrin insanlarını tanımak ve kendi geçmişini parça parça hatırlamak. Yağmur sesiyle dolu, sakin, 4–6 saatlik bir macera.",
       mechanics:
         "- Rota planlama: çatılar, kanallar ve tüneller arasında en kuru yolu seç.\n- Paket bakımı: her paketin bir hassasiyeti var (su, sarsıntı, soğuk); taşıma şeklin sonucu değiştirir.\n- Pil ve şemsiye: pil biter, şemsiye yırtılır; durak noktalarında onar ve şarj et.\n- Sohbetler: teslim ettiğin kişilerle konuşmak yeni yollar ve hikâye parçaları açar.",
       story:
-        "Kurye robot K-7, hafızası silinmiş halde bir hurdalıkta uyanır. Şehrin son kurye ofisi onu işe alır. Her teslimat, K-7'nin aslında yıllar önce bu şehri sel felaketinden korumak için yapılmış bir projenin parçası olduğunu biraz daha ortaya çıkarır. Son bölümde K-7, eski görevini mi yoksa kurduğu yeni bağları mı seçeceğine karar verir.",
+        "Kurye robot K-7, hafızası silinmiş hâlde bir hurdalıkta uyanır. Şehrin son kurye ofisi onu işe alır. Her teslimat, K-7'nin aslında yıllar önce bu şehri sel felaketinden korumak için yapılmış bir projenin parçası olduğunu biraz daha ortaya çıkarır. Son bölümde K-7, eski görevini mi yoksa kurduğu yeni bağları mı seçeceğine karar verir.",
       characters: [
         { id: id(), name: "K-7", role: "Oyuncunun yönettiği eski teslimat robotu" },
         { id: id(), name: "Nermin Usta", role: "Kurye ofisinin sahibi, K-7'yi tamir eden mühendis" },
-        { id: id(), name: "Pırıl", role: "Paketlerini hep geç bekleyen meraklı bir çocuk" },
+        { id: id(), name: "Pırıl", role: "Paketi hep gecikmeli gelen meraklı bir çocuk" },
       ],
       scenes: [
         { id: id(), name: "Hurdalıkta uyanış" },
@@ -41,7 +41,7 @@ export function sampleGdd(lang: Lang): GddState {
     category: "adventure",
     categoryOther: "",
     vision:
-      "In a harbour city where the rain never stops, you carry parcels as an old delivery robot. Care is rewarded, not speed: deliver each parcel dry and whole, get to know the people of the city and piece your own past back together. A calm, rain-soaked adventure of 4-6 hours.",
+      "In a harbor city where the rain never stops, you carry parcels as an old delivery robot. Care is rewarded, not speed: deliver each parcel dry and whole, get to know the people of the city and piece your own past back together. A calm, rain-soaked adventure of 4–6 hours.",
     mechanics:
       "- Route planning: pick the driest way across roofs, canals and tunnels.\n- Parcel care: every parcel has a weakness (water, shaking, cold); how you carry it changes the outcome.\n- Battery and umbrella: the battery runs down, the umbrella tears; repair and recharge at stops.\n- Conversations: talking to the people you deliver to opens new routes and pieces of the story.",
     story:

@@ -1,44 +1,41 @@
-import { ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Lang } from "@/lib/i18n";
-import { PRESETS } from "@/lib/ai/providers";
 import { openAiSettings } from "@/lib/ai/events";
 import { KeyConnectForm } from "@/components/KeyConnectForm";
+import { KeySources, StepNo } from "@/components/KeySources";
 
 const copy = {
   // Opened from a field's "Connect AI" line in the wizard.
   write: {
     tr: {
       title: "Yazarken AI'dan yardım al",
-      lead: "AI bağlarsan her bölümü seninle birlikte yazar, taslak önerir, öneri çiplerini metnine göre seçer. En kolayı Google Gemini: ücretsiz bir anahtar bir dakikada alınır. Groq ya da OpenRouter anahtarın varsa onu da yapıştırabilirsin.",
+      lead: "AI bağlarsan her bölümü seninle birlikte yazar, taslak önerir, öneri çiplerini metnine göre seçer. İki adım yeter: ücretsiz bir anahtar al, buraya yapıştır.",
       connect: "Bağla",
       back: "Şimdilik AI'sız devam et",
     },
     en: {
       title: "Get AI help while you write",
-      lead: "Connect AI and it writes each section with you, drafts text and picks suggestions that fit what you wrote. Google Gemini is the easiest: a free key takes a minute. A Groq or OpenRouter key works too.",
+      lead: "Connect AI and it writes each section with you, drafts text and picks suggestions that fit what you wrote. Two steps: get a free key, paste it here.",
       connect: "Connect",
       back: "Keep going without AI",
     },
   },
   tr: {
     title: "Sohbet için AI bağla",
-    lead: "Sohbet modunda soruları bir AI sorar. En kolayı Google Gemini: ücretsiz bir anahtar bir dakikada alınır. Groq ya da OpenRouter anahtarın varsa onu da yapıştırabilirsin.",
-    step1: "Google AI Studio'da oturum aç ve \"Create API key\" ile anahtar oluştur.",
-    open: "Anahtar sayfasını aç",
+    lead: "Sohbet modunda soruları bir AI sorar. İki adım yeter: ücretsiz bir anahtar al, buraya yapıştır.",
+    step1: "Bu sağlayıcılardan birinden ücretsiz bir anahtar al",
     connect: "Bağla ve başla",
-    privacy: "Anahtar yalnızca bu tarayıcıda saklanır ve sadece ait olduğu sağlayıcıya gönderilir. Ücretsiz katmanda Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
-    other: "Başka sağlayıcı ya da yerel model kullan",
+    privacy: "Anahtar yalnızca bu tarayıcıda saklanır ve sadece ait olduğu sağlayıcıya gönderilir. Ücretsiz katmanlarda sağlayıcı, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
+    other: "Yerel model (Ollama) ya da gelişmiş ayarlar",
     wizard: "AI'sız devam et: Sihirbaz",
   },
   en: {
     title: "Connect AI to chat",
-    lead: "In chat mode an AI asks the questions. Google Gemini is the easiest: a free key takes a minute. A Groq or OpenRouter key works too.",
-    step1: "Sign in to Google AI Studio and click \"Create API key\".",
-    open: "Open the key page",
+    lead: "In Chat mode an AI asks the questions. Two steps: get a free key, paste it here.",
+    step1: "Get a free key from one of these providers",
     connect: "Connect and start",
-    privacy: "The key stays in this browser and is only sent to its provider. On the free tier Google may use what you send to improve its products.",
-    other: "Use another provider or a local model",
+    privacy: "The key stays in this browser and is only sent to its provider. On free tiers the provider may use what you send to improve its products.",
+    other: "Local model (Ollama) or advanced settings",
     wizard: "Continue without AI: Wizard",
   },
 } as const;
@@ -54,7 +51,7 @@ interface Props {
   purpose?: "chat" | "write";
 }
 
-/** Shortest path from "no AI" to a working Gemini key, shown when Chat is picked without AI. */
+/** Shortest path from "no AI" to a working key, shown when Chat (or AI help) is picked without AI. */
 export const QuickConnectDialog = ({ lang, open, onOpenChange, onConnected, onUseWizard, purpose = "chat" }: Props) => {
   const base = copy[lang];
   const w = copy.write[lang];
@@ -72,16 +69,9 @@ export const QuickConnectDialog = ({ lang, open, onOpenChange, onConnected, onUs
         <ol className="space-y-5">
           <li className="flex gap-3">
             <StepNo n={1} />
-            <div className="space-y-2 min-w-0">
+            <div className="flex-1 space-y-2 min-w-0">
               <p className="text-sm text-foreground/90 leading-relaxed">{c.step1}</p>
-              <a
-                href={PRESETS.gemini.keyUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm cat-accent-text underline underline-offset-4 hover:opacity-80 focus-ring rounded-sm"
-              >
-                {c.open} <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <KeySources lang={lang} />
             </div>
           </li>
           <li className="flex gap-3">
@@ -114,12 +104,3 @@ export const QuickConnectDialog = ({ lang, open, onOpenChange, onConnected, onUs
     </Dialog>
   );
 };
-
-const StepNo = ({ n }: { n: number }) => (
-  <span
-    aria-hidden="true"
-    className="shrink-0 h-6 w-6 rounded-full border border-border text-xs text-muted-foreground flex items-center justify-center tabular-nums mt-px"
-  >
-    {n}
-  </span>
-);

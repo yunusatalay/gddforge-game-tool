@@ -35,6 +35,21 @@ function productionHtml(): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "_headers", source: headersFile(base) });
+      // The app is one page, so the sitemap lists one address.
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+` });
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE_URL}/</loc></url>
+</urlset>
+`,
+      });
     },
     // Static hosts serve 404.html for unknown paths (Cloudflare Pages and
     // GitHub Pages both do). Serving the app there lets it show its own

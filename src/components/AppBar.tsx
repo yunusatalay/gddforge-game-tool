@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link2, Link2Off } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { useActiveProviderLabel } from "@/hooks/use-ai-settings";
 import { openAiSettings } from "@/lib/ai/events";
@@ -55,7 +56,7 @@ export const AppBar = ({ lang, setLang, onHome, center, centerShort, progress }:
   );
 };
 
-/** Always visible: coral dot + "Connect AI", or a green dot + the provider's name. */
+/** Always visible: a broken link + "Connect AI", or a joined green link + the provider's name. */
 const AiPill = ({ lang }: { lang: Lang }) => {
   const name = useActiveProviderLabel(lang);
   const tr = lang === "tr";
@@ -67,7 +68,9 @@ const AiPill = ({ lang }: { lang: Lang }) => {
       aria-label={tr ? `AI ayarları: ${name ? `${name} bağlı` : "bağlı değil"}` : `AI settings: ${name ? `${name} connected` : "not connected"}`}
       className="inline-flex items-center gap-2 h-9 px-3 sm:px-3.5 rounded-full border border-border text-sm text-ink2 hover:text-foreground hover:border-border-strong transition-colors focus-ring max-w-44"
     >
-      <span aria-hidden="true" className={`h-2 w-2 rounded-full shrink-0 ${name ? "bg-ok" : "bg-coral"}`} />
+      {name
+        ? <Link2 aria-hidden="true" className="h-4 w-4 shrink-0 text-ok" />
+        : <Link2Off aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
       <span className="hidden sm:inline truncate">{text}</span>
       <span className="sm:hidden">AI</span>
     </button>
