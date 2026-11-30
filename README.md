@@ -9,6 +9,8 @@ GDDForge helps you write a **Game Design Document (GDD)**. Fill it in with a 9-s
 
 **Try it:** [gddforge.yunusatalay.com](https://gddforge.yunusatalay.com/)
 
+https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
+
 - **No server, no account.** GDDForge is a static website that runs entirely in your browser. Your draft is saved only in your browser.
 - **AI is optional.** The wizard and every export work without AI. If you want AI help (chat mode, drafting, similar games), connect a free key from Google Gemini, OpenRouter or Groq, or run a model on your own computer with Ollama.
 - **Automatic failover.** You can connect several AI providers. When one hits its limit, the next one takes over.
