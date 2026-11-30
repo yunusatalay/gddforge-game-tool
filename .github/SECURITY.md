@@ -35,4 +35,4 @@ Out of scope:
 
 - What an AI provider does with data the user chose to send it
 - Attacks that need an already-compromised browser or device, or physical access to it
-- Reading keys from the browser's own storage on the user's device (see the known limits in [docs/architecture.md](docs/architecture.md#known-limits))
+- Reading keys from the browser's own storage on the user's device (see the known limits in [docs/architecture.md](../docs/architecture.md#known-limits))

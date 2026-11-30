@@ -36,10 +36,10 @@ npm run build
 - **Never commit secrets.** API keys belong in the browser's AI settings, never in code, tests or screenshots.
 - **Keep pull requests small** and focused, with a clear description. Add tests for logic changes and screenshots for UI changes.
 
-[docs/architecture.md](docs/architecture.md) explains how the code fits together.
+[docs/architecture.md](../docs/architecture.md) explains how the code fits together.
 
 ## Reporting bugs and ideas
 
 Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
-By contributing, you agree that your contribution is licensed under the [MIT license](LICENSE).
+By contributing, you agree that your contribution is licensed under the [MIT license](../LICENSE).

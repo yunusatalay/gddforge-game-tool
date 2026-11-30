@@ -35,4 +35,4 @@ Kapsam dışında:
 
 - Bir AI sağlayıcısının, kullanıcının kendi isteğiyle gönderdiği veriyle ne yaptığı
 - Zaten ele geçirilmiş bir tarayıcı ya da cihaz veya cihaza fiziksel erişim gerektiren saldırılar
-- Kullanıcının kendi cihazında, tarayıcının deposundan anahtarların okunması (bkz. [docs/architecture.tr.md](docs/architecture.tr.md#bilinen-sınırlar) içindeki bilinen sınırlar)
+- Kullanıcının kendi cihazında, tarayıcının deposundan anahtarların okunması (bkz. [docs/architecture.tr.md](../docs/architecture.tr.md#bilinen-sınırlar) içindeki bilinen sınırlar)

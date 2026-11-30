@@ -12,6 +12,9 @@ updates:
       # Types follow the Node version in package.json "engines", not the newest Node.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 is the new native compiler; move to it on purpose, with the lint tooling.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

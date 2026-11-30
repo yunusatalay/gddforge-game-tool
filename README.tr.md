@@ -209,8 +209,8 @@ Sırada olabilecek fikirler. Öneri ve pull request'ler memnuniyetle karşılan�
 
 ## Katkı ve güvenlik
 
-- Katkılar memnuniyetle karşılanır. Ayrıntılar [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) dosyasında.
-- Güvenlik açıklarını lütfen [SECURITY.tr.md](SECURITY.tr.md) dosyasında anlatıldığı gibi gizli olarak bildir.
+- Katkılar memnuniyetle karşılanır. Ayrıntılar [CONTRIBUTING.tr.md](.github/CONTRIBUTING.tr.md) dosyasında.
+- Güvenlik açıklarını lütfen [SECURITY.tr.md](.github/SECURITY.tr.md) dosyasında anlatıldığı gibi gizli olarak bildir.
 
 ## Lisans
 

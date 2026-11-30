@@ -209,8 +209,8 @@ Ideas for what comes next. Suggestions and pull requests are welcome.
 
 ## Contributing and security
 
-- Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
+- Contributions are welcome. See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+- Please report security issues privately, as described in [SECURITY.md](.github/SECURITY.md).
 
 ## License
 

@@ -36,10 +36,10 @@ npm run build
 - **Gizli bilgileri asla commit'leme.** API anahtarları tarayıcıdaki AI ayarlarında durur; asla kodda, testlerde ya da ekran görüntülerinde olmamalı.
 - **Pull request'leri küçük** ve odaklı tut, açıklamasını net yaz. Mantık değişikliklerine test, arayüz değişikliklerine ekran görüntüsü ekle.
 
-Kodun nasıl bir araya geldiği [docs/architecture.tr.md](docs/architecture.tr.md) belgesinde anlatılıyor.
+Kodun nasıl bir araya geldiği [docs/architecture.tr.md](../docs/architecture.tr.md) belgesinde anlatılıyor.
 
 ## Hata ve fikir bildirme
 
 Issue şablonlarını kullan. Güvenlik sorunları için herkese açık issue açmak yerine [SECURITY.tr.md](SECURITY.tr.md) dosyasındaki adımları izle.
 
-Katkı vererek katkının [MIT lisansı](LICENSE) ile lisanslanmasını kabul etmiş olursun.
+Katkı vererek katkının [MIT lisansı](../LICENSE) ile lisanslanmasını kabul etmiş olursun.
