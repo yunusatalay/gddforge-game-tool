@@ -44,7 +44,7 @@ GDDForge helps you write a **Game Design Document (GDD)**. Fill it in with a 9-s
 
 ![Export options: PDF, DOCX, Markdown and JSON](docs/images/export-en.png)
 
-![The exported PDF: cover, contents and the first pages](docs/images/pdf-export-en.png)
+![The exported PDF: the cover and the first pages](docs/images/pdf-export-en.png)
 
 ## Getting started
 

@@ -246,7 +246,8 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
   const CW = W - MX * 2;
   const TOP = 104;
   const BOTTOM = H - 80;
-  const LH = 15.5;
+  const BODY_PT = 11;
+  const LH = 16.5;
 
   const font = (weight: "normal" | "bold", size: number, color: RGB) => {
     doc.setFont(FONT, weight);
@@ -376,7 +377,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
 
   const heading = (n: string, title: string) => {
     if (y > TOP) y += 30;
-    ensure(96);
+    ensure(64 + 3 * LH); // keep the heading with the first lines under it
     toc.push({ n, title, page: doc.getNumberOfPages() });
     font("bold", 9, MUTED);
     doc.text(n, MX, y, { charSpace: 1 });
@@ -390,7 +391,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
   };
 
   const empty = () => {
-    font("normal", 10.5, MUTED);
+    font("normal", BODY_PT, MUTED);
     doc.text(t.notProvided, MX, y);
     y += LH;
   };
@@ -399,7 +400,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
     const paras = paragraphsOf(text);
     if (!paras.length) return empty();
     paras.forEach((para, pi) => {
-      font("normal", 10.5, BODY);
+      font("normal", BODY_PT, BODY);
       const lines = para.flatMap((raw) => {
         const bullet = BULLET_RE.test(raw);
         return split(bullet ? raw.replace(BULLET_RE, "") : raw.trim(), CW - (bullet ? 16 : 0)).map(
@@ -414,7 +415,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
           doc.addPage();
           y = TOP;
         }
-        font("normal", 10.5, BODY);
+        font("normal", BODY_PT, BODY);
         if (line.dot) {
           fill(accent);
           doc.circle(MX + 4, y - 3.6, 2, "F");
@@ -489,16 +490,16 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
       const nameW = 150;
       rule(MX, y - 4, MX + CW);
       for (const c of m.characters) {
-        font("bold", 10.5, INK);
+        font("bold", BODY_PT, INK);
         const nameLines = split(c.name, nameW - 12);
-        font("normal", 10.5, BODY);
+        font("normal", BODY_PT, BODY);
         const roleLines = split(c.role, CW - nameW);
         const rowH = 15 + (Math.max(nameLines.length, roleLines.length) - 1) * LH + 11;
         if (ensure(rowH)) rule(MX, y - 4, MX + CW);
         const base = y + 11;
-        font("bold", 10.5, INK);
+        font("bold", BODY_PT, INK);
         nameLines.forEach((line, i) => doc.text(line, MX, base + i * LH));
-        font("normal", 10.5, BODY);
+        font("normal", BODY_PT, BODY);
         roleLines.forEach((line, i) => doc.text(line, MX + nameW, base + i * LH));
         y += rowH;
         rule(MX, y - 4, MX + CW);
@@ -510,15 +511,15 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
         continue;
       }
       m.scenes.forEach((scene, i) => {
-        font("normal", 10.5, BODY);
+        font("normal", BODY_PT, BODY);
         const lines = split(scene, CW - 26);
         lines.forEach((line, li) => {
           ensure(LH);
           if (li === 0) {
-            font("bold", 10.5, MUTED);
+            font("bold", BODY_PT, MUTED);
             doc.text(String(i + 1), MX + 12, y, { align: "right" });
           }
-          font("normal", 10.5, BODY);
+          font("normal", BODY_PT, BODY);
           doc.text(line, MX + 26, y);
           y += LH;
         });
@@ -527,7 +528,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
     } else if (s.id === "tech") {
       const gap = 10;
       const boxW = (CW - gap * 2) / 3;
-      font("bold", 10.5, INK);
+      font("bold", BODY_PT, INK);
       const values = m.tech.map((k) => split(k.value, boxW - 24));
       const boxH = 36 + (Math.max(...values.map((v) => v.length)) - 1) * 14 + 14;
       ensure(boxH);
@@ -538,7 +539,7 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
         doc.setLineWidth(0.8);
         doc.roundedRect(x, y, boxW, boxH, 4, 4, "S");
         label(k.label, x + 12, y + 18);
-        font("bold", 10.5, INK);
+        font("bold", BODY_PT, INK);
         values[i].forEach((line, li) => doc.text(line, x + 12, y + 36 + li * 14));
       });
       y += boxH;

@@ -44,7 +44,7 @@ GDDForge, **Oyun Tasarım Belgesi (GDD)** hazırlamana yardım eder. Belgeni 9 a
 
 ![Dışa aktarma seçenekleri: PDF, DOCX, Markdown ve JSON](docs/images/export-tr.png)
 
-![Dışa aktarılan PDF: kapak, içindekiler ve ilk sayfalar](docs/images/pdf-export-tr.png)
+![Dışa aktarılan PDF: kapak ve ilk sayfalar](docs/images/pdf-export-tr.png)
 
 ## Başlarken
 
