@@ -6,7 +6,7 @@ vi.mock("@/lib/ai/client", async (orig) => {
   return { ...real, completeJson: (...a: unknown[]) => complete(...a) };
 });
 
-import { applyUpdates, changedSections, needsReview, sendChatTurn } from "@/lib/chatMode";
+import { applyUpdates, changedSections, needsReview, sanitizeUpdates, sendChatTurn } from "@/lib/chatMode";
 import { coWriterSystemPrompt } from "@/lib/aiChat";
 import { suggestionRequest } from "@/lib/aiSuggestions";
 import { blankGdd } from "@/lib/gddStorage";
@@ -114,5 +114,16 @@ describe("applying Chat updates", () => {
     expect(needsReview(before, ["vision"], "make the vision darker")).toBe(false);
     expect(needsReview(before, ["vision"], "Hikâyeyi değiştir")).toBe(true);
     expect(needsReview(before, ["story", "ui", "goals", "mechanics"], "fill the rest")).toBe(true);
+  });
+
+  it("chat can fill the technical spec, only with known values, without wiping the parts it didn't name", () => {
+    expect(sanitizeUpdates({ tech: { engine: "Godot", platforms: ["PC", "Fridge", "Web"], audience: "Everyone" } }))
+      .toEqual({ tech: { platforms: ["PC", "Web"] } });
+    expect(sanitizeUpdates({ tech: "Unity" })).toEqual({});
+    const before = { ...doc(), tech: { engine: "Custom" as const, platforms: [], audience: "" as const } };
+    const after = applyUpdates(before, sanitizeUpdates({ tech: { platforms: ["Mobile"], audience: "Mixed" } }));
+    expect(after.tech).toEqual({ engine: "Custom", platforms: ["Mobile"], audience: "Mixed" });
+    expect(changedSections(before, after)).toEqual(["tech"]);
+    expect(needsReview(before, ["tech"], "Mobile, for everyone")).toBe(false);
   });
 });

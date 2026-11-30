@@ -14,9 +14,9 @@ export const DOC_ID_KEY = "gddforge:doc-id";
 const KEY = DRAFT_KEY;
 const MAX_STEP = 9;
 
-const ENGINES: TechSpec["engine"][] = ["Unity", "Unreal", "Custom", "Other"];
-const PLATFORMS: TechSpec["platforms"] = ["PC", "Console", "Mobile", "Web"];
-const AUDIENCES: TechSpec["audience"][] = ["Hardcore", "Casual", "Mixed"];
+export const ENGINES: TechSpec["engine"][] = ["Unity", "Unreal", "Custom", "Other"];
+export const PLATFORMS: TechSpec["platforms"] = ["PC", "Console", "Mobile", "Web"];
+export const AUDIENCES: TechSpec["audience"][] = ["Hardcore", "Casual", "Mixed"];
 
 export interface Draft {
   gdd: GddState;
