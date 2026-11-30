@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { activeProviderLabel, hasAi, loadAiSettings, onAiSettingsChange } from "@/lib/ai/settings";
+import { hasAi, loadAiSettings, onAiSettingsChange } from "@/lib/ai/settings";
+import { activeProviderLabel } from "@/lib/ai/client";
 import type { Lang } from "@/lib/i18n";
 
 /** Whether an AI is connected; follows changes in this tab and others. */

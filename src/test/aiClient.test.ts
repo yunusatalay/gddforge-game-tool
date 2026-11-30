@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AiError,
+  activeProviderLabel,
   clearCooldown,
   completeJson,
   getCooldown,
@@ -398,5 +399,33 @@ describe("retryDelayMs", () => {
   it("returns undefined with nothing usable", () => {
     expect(retryDelayMs(new Headers(), "")).toBeUndefined();
     expect(retryDelayMs(null, "plain text")).toBeUndefined();
+  });
+});
+
+describe("activeProviderLabel", () => {
+  const groq = custom("g", { preset: "groq", apiKey: "k", baseUrl: "https://api.groq.com/openai/v1" });
+  const ollama = custom("o", { preset: "ollama", baseUrl: "http://localhost:11434/v1" });
+
+  it("names the first connection, then the next one while the first cools down", async () => {
+    setProviders([groq, ollama]);
+    expect(activeProviderLabel("en")).toBe("Groq");
+    mockFetch((url) => (url.includes("groq") ? json("", 429) : json(okBody)));
+    const changed = vi.fn();
+    window.addEventListener("gddforge:ai-settings", changed);
+    await requestCompletion({ messages: [] });
+    window.removeEventListener("gddforge:ai-settings", changed);
+    expect(changed).toHaveBeenCalled();
+    expect(activeProviderLabel("en")).toBe("Ollama (local)");
+    clearCooldown("g");
+    expect(activeProviderLabel("en")).toBe("Groq");
+  });
+
+  it("skips cloud connections when only local ones are allowed", () => {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ providers: [groq, ollama], localOnly: true }));
+    expect(activeProviderLabel("en")).toBe("Ollama (local)");
+  });
+
+  it("is null without a usable connection", () => {
+    expect(activeProviderLabel("en")).toBeNull();
   });
 });

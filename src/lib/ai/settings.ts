@@ -1,4 +1,4 @@
-import { PRESETS, PresetId, presetLabel } from "./providers";
+import { PRESETS, PresetId } from "./providers";
 import { cspAllows } from "./csp";
 
 /**
@@ -34,7 +34,7 @@ export interface AiSettings {
 }
 
 const KEY = "gddforge:ai:v1";
-const EVENT = "gddforge:ai-settings";
+export const EVENT = "gddforge:ai-settings";
 
 function storage(): Storage | null {
   try {
@@ -163,10 +163,4 @@ export function onAiSettingsChange(fn: () => void): () => void {
     window.removeEventListener(EVENT, fn);
     window.removeEventListener("storage", storageHandler);
   };
-}
-
-/** The name of the connection that answers first, or null when no AI is set up. */
-export function activeProviderLabel(lang: "tr" | "en"): string | null {
-  const p = loadAiSettings().providers.find(isUsable);
-  return p ? presetLabel(p.preset, lang) : null;
 }

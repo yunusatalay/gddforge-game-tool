@@ -1,5 +1,5 @@
-import { PRESETS } from "./providers";
-import { ProviderConfig, isSafeBaseUrl, usableProviders } from "./settings";
+import { PRESETS, presetLabel } from "./providers";
+import { EVENT, ProviderConfig, isSafeBaseUrl, usableProviders } from "./settings";
 import { cspAllows } from "./csp";
 
 /**
@@ -88,9 +88,23 @@ function readCooldowns(): Record<string, Cooldown> {
 function writeCooldowns(c: Record<string, Cooldown>) {
   try {
     session()?.setItem(COOLDOWN_KEY, JSON.stringify(c));
+    // The AI pill names the connection in use, which a cooldown changes.
+    window.dispatchEvent(new Event(EVENT));
   } catch {
     /* ignore */
   }
+}
+
+/**
+ * The name of the connection the next request goes to: the first usable one
+ * that isn't cooling down (the first usable one if all are), or null when no
+ * AI is set up.
+ * shortcut: an expired cooldown fires no event, so the name updates on the next render.
+ */
+export function activeProviderLabel(lang: "tr" | "en"): string | null {
+  const ps = usableProviders();
+  const p = ps.find((x) => !getCooldown(x.id)) ?? ps[0];
+  return p ? presetLabel(p.preset, lang) : null;
 }
 
 export function getCooldown(id: string, now = Date.now()): Cooldown | null {

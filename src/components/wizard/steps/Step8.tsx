@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import type { GddState } from "@/lib/gddTypes";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -124,10 +123,7 @@ export const Step8 = ({
                 }`}
               >
                 <Checkbox checked={checked} onCheckedChange={() => togglePlatform(p)} />
-                <span className="text-sm inline-flex items-center gap-1.5">
-                  {checked && <Check className="h-3 w-3" aria-hidden />}
-                  {label(p)}
-                </span>
+                <span className="text-sm">{label(p)}</span>
               </label>
             );
           })}
