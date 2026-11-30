@@ -13,6 +13,8 @@ interface Props {
   onJump?: (step: number) => void;
   /** The sample: no note about how the document fills in. */
   readOnly?: boolean;
+  /** Shown in a side sheet: even padding instead of lining up with the top bar. */
+  inSheet?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  * Filled sections render in full ink; unfilled sections show soft placeholder
  * shapes so the user always sees their document growing.
  */
-export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false }: Props) => {
+export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet = false }: Props) => {
   const t = dicts[lang];
   const titleText = gdd.gameName.trim() || t.untitled;
   const genre = genreLabel(gdd, t.categories);
@@ -122,74 +124,72 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false }: Props)
 
   const tr = lang === "tr";
   return (
-    <div className="paper-surface w-full h-full overflow-y-auto px-4 sm:px-6 py-6 lg:py-12 lg:pl-8 lg:pr-16">
-      <div className="rounded-[20px] border border-border-soft bg-background/70 p-3 sm:p-10">
-        <motion.article
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          // overflow-wrap is inherited: one long unbroken word anywhere in
-          // the document wraps instead of pushing the sheet wider.
-          className="doc-sheet p-6 sm:p-10 border border-border-soft wrap-anywhere"
-        >
-          <header className="mb-8 space-y-3">
-            <div className="text-sm text-paper-muted">{readOnly ? t.docKind.split(" · ")[0] : t.docKind}</div>
-            <h1 className="font-display text-3xl sm:text-4xl">
-              <span className="text-gradient-name">{titleText}</span>
-            </h1>
-            <div className="text-sm text-paper-muted">
-              {t.step1Category}: <span className={genre ? "text-ink2" : ""}>{genre || t.genreNone}</span>
-            </div>
-          </header>
+    <div className={`paper-surface w-full h-full overflow-y-auto px-4 py-6 ${inSheet ? "sm:px-8 sm:py-8" : "sm:px-6 lg:py-12 lg:pl-8 lg:pr-16"}`}>
+      <motion.article
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+        // overflow-wrap is inherited: one long unbroken word anywhere in
+        // the document wraps instead of pushing the sheet wider.
+        className="doc-sheet p-6 sm:p-10 border border-border wrap-anywhere"
+      >
+        <header className="mb-8 space-y-3">
+          <div className="text-sm text-paper-muted">{readOnly ? t.docKind.split(" · ")[0] : t.docKind}</div>
+          <h1 className="font-display text-3xl sm:text-4xl">
+            <span className="text-gradient-name">{titleText}</span>
+          </h1>
+          <div className="text-sm text-paper-muted">
+            {t.step1Category}: <span className={genre ? "text-ink2" : ""}>{genre || t.genreNone}</span>
+          </div>
+        </header>
 
-          <ol className="border-t border-border">
-            {sections.map((s) => {
-              const isActive = s.n === step;
-              const badge = isActive
-                ? <em className="not-italic text-coral">{tr ? "yazılıyor" : "writing"}</em>
-                : s.filled
-                  ? <em className="not-italic text-paper-muted">{tr ? "dolu" : "filled"}</em>
-                  : null;
-              const row = (
-                <>
-                  <span className={`tabular-nums min-w-[2ch] ${isActive ? "text-coral" : ""}`}>{String(s.n).padStart(2, "0")}</span>
-                  <span className={isActive ? "text-paper-foreground font-semibold" : s.filled ? "text-ink2" : ""}>{s.title}</span>
-                  {badge && <span className="ml-auto text-sm font-medium">{badge}</span>}
-                </>
-              );
-              const rowClass = "w-full flex items-baseline gap-4 px-3 py-3 text-left text-[15px]";
-              return (
-                <li
-                  key={s.key}
-                  aria-current={isActive ? "step" : undefined}
-                  className="border-b border-border text-paper-muted"
-                >
-                  {onJump ? (
-                    <button
-                      type="button"
-                      onClick={() => onJump(s.n)}
-                      aria-label={tr ? `${s.title} bölümünü düzenle` : `Edit ${s.title}`}
-                      className={`${rowClass} rounded-md hover:text-paper-foreground hover:bg-secondary/40 transition-colors focus-ring`}
-                    >
-                      {row}
-                    </button>
-                  ) : (
-                    <div className={rowClass}>{row}</div>
-                  )}
-                  {s.filled && s.node && (
-                    <div className="pb-4 pl-[calc(2ch+1.75rem)] pr-3 text-paper-foreground">{s.node}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {!readOnly && (
-            <p className="mt-6 text-sm text-paper-muted leading-relaxed">
-              {step > 0 ? t.docNoteWizard : t.docNoteChat}
-            </p>
-          )}
-        </motion.article>
-      </div>
+        <ol className="border-t border-border">
+          {sections.map((s) => {
+            const isActive = s.n === step;
+            const badge = isActive
+              ? <em className="not-italic text-coral">{tr ? "yazılıyor" : "writing"}</em>
+              : s.filled
+                ? <em className="not-italic text-paper-muted">{tr ? "dolu" : "filled"}</em>
+                : null;
+            const row = (
+              <>
+                <span className={`tabular-nums min-w-[2ch] ${isActive ? "text-coral" : ""}`}>{String(s.n).padStart(2, "0")}</span>
+                <span className={isActive ? "text-paper-foreground font-semibold" : s.filled ? "text-ink2" : ""}>{s.title}</span>
+                {badge && <span className="ml-auto text-sm font-medium">{badge}</span>}
+              </>
+            );
+            const rowClass = "w-full flex items-baseline gap-4 px-3 py-3 text-left text-[15px]";
+            return (
+              <li
+                key={s.key}
+                aria-current={isActive ? "step" : undefined}
+                className="border-b border-border text-paper-muted"
+              >
+                {onJump ? (
+                  <button
+                    type="button"
+                    onClick={() => onJump(s.n)}
+                    aria-label={tr ? `${s.title} bölümünü düzenle` : `Edit ${s.title}`}
+                    className={`${rowClass} rounded-md hover:text-paper-foreground hover:bg-secondary/40 transition-colors focus-ring`}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <div className={rowClass}>{row}</div>
+                )}
+                {s.filled && s.node && (
+                  <div className="pb-4 pl-[calc(2ch+1.75rem)] pr-3 text-paper-foreground">{s.node}</div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {!readOnly && (
+          <p className="mt-6 text-sm text-paper-muted leading-relaxed">
+            {step > 0 ? t.docNoteWizard : t.docNoteChat}
+          </p>
+        )}
+      </motion.article>
     </div>
   );
 };

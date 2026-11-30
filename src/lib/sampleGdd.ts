@@ -9,58 +9,58 @@ export function sampleGdd(lang: Lang): GddState {
   const id = () => crypto.randomUUID();
   if (lang === "tr") {
     return {
-      gameName: "Yağmur Kuryesi",
-      category: "adventure",
+      gameName: "Gelgit Kütüphanesi",
+      category: "puzzle",
       categoryOther: "",
       vision:
-        "Hiç durmayan bir yağmurun altındaki bir liman şehrinde, eski bir teslimat robotu olarak paket taşıyorsun. Hız değil özen ödüllendirilir: paketi kuru ve sağlam teslim etmek, şehrin insanlarını tanımak ve kendi geçmişini parça parça hatırlamak. Yağmur sesiyle dolu, sakin, 4–6 saatlik bir macera.",
+        "Her gece deniz kütüphanenin bir katını alır; hangi kitapların kurtulacağını sen seçersin. Küçük bir adadaki eski kütüphanenin son kütüphanecisisin: gündüz kitapları okur, ayırır ve tepeye taşırsın. Kurtardığın kitaplar ertesi sabahı değiştirir. Neyi saklayacağını seçmek üzerine gergin ama sakin, 5–7 saatlik bir bulmaca oyunu.",
       mechanics:
-        "- Rota planlama: çatılar, kanallar ve tüneller arasında en kuru yolu seç.\n- Paket bakımı: her paketin bir hassasiyeti var (su, sarsıntı, soğuk); taşıma şeklin sonucu değiştirir.\n- Pil ve şemsiye: pil biter, şemsiye yırtılır; durak noktalarında onar ve şarj et.\n- Sohbetler: teslim ettiğin kişilerle konuşmak yeni yollar ve hikâye parçaları açar.",
+        "- Taşıma sınırı: günde taşıyabileceğin ağırlık sınırlı; kalın kitaplar daha çok yol demek.\n- Göz atma: bir kitaba göz atmak neyi değiştireceğini gösterir ama gelgitten önceki zamanı yer.\n- Kitaplar dünyayı değiştirir: harita yeni bir yol açar, yemek kitabı köyü doyurur, mektuplar anıları açar.\n- Gelgit saati: her gece su bir kat yükselir; hangi katın gideceği bellidir, ne zaman gideceği değil.",
       story:
-        "Kurye robot K-7, hafızası silinmiş hâlde bir hurdalıkta uyanır. Şehrin son kurye ofisi onu işe alır. Her teslimat, K-7'nin aslında yıllar önce bu şehri sel felaketinden korumak için yapılmış bir projenin parçası olduğunu biraz daha ortaya çıkarır. Son bölümde K-7, eski görevini mi yoksa kurduğu yeni bağları mı seçeceğine karar verir.",
+        "Mira, adaya yaşlı kütüphaneci Tahsin'in yardımcısı olarak gelir; Tahsin ilk gece ortadan kaybolur. Köylüler kendi kitaplarını kurtarması için Mira'ya gelir. Sayfa kenarlarındaki notlar Tahsin'in adanın batacağını bildiğini ve bunu durdurmanın yolunu tek bir kitaba sakladığını ortaya çıkarır. Sonunda oyuncu adayı mı yoksa son rafı mı kurtaracağına karar verir.",
       characters: [
-        { id: id(), name: "K-7", role: "Oyuncunun yönettiği eski teslimat robotu" },
-        { id: id(), name: "Nermin Usta", role: "Kurye ofisinin sahibi, K-7'yi tamir eden mühendis" },
-        { id: id(), name: "Pırıl", role: "Paketi hep gecikmeli gelen meraklı bir çocuk" },
+        { id: id(), name: "Mira", role: "Oyuncunun yönettiği yeni kütüphaneci" },
+        { id: id(), name: "Tahsin", role: "İlk gece kaybolan, kenarlara not bırakan yaşlı kütüphaneci" },
+        { id: id(), name: "Lale", role: "Haritaları ödünç alan balıkçı kız; tepeye giden yolları bilir" },
       ],
       scenes: [
-        { id: id(), name: "Hurdalıkta uyanış" },
-        { id: id(), name: "Kanal pazarı" },
-        { id: id(), name: "Su altında kalmış eski istasyon" },
-        { id: id(), name: "Fener kulesinde son teslimat" },
+        { id: id(), name: "İlk gece: zemin kat sular altında" },
+        { id: id(), name: "Harita odası" },
+        { id: id(), name: "Tepenin altındaki köy" },
+        { id: id(), name: "Şafakta son raf" },
       ],
       ui:
-        "Ekranda neredeyse hiç arayüz yok: pil seviyesi K-7'nin göğsündeki ışıktan, paketin durumu taşıma sesinden anlaşılır. Harita, K-7'nin ekranında açılan sade bir çizgi çizimidir.",
+        "Köşedeki gelgit saati suyun yükselmesine kaç saat kaldığını gösterir. Köyde birine önemli olan kitaplar hafifçe parlar. Taşınan ağırlık bir çubukla değil, Mira'nın duruşuyla anlaşılır.",
       goals:
-        "Her teslimattan sonra oyuncu sakin ve meraklı hissetmeli. Hedef: ilk saatte üç farklı rota türünü öğretmek, oyunu acele ettirmeden bitirilebilir tutmak.",
-      tech: { engine: "Unity", platforms: ["PC", "Console"], audience: "Mixed" },
+        "Her gece zor ama adil bir seçimle bitmeli. Hedef: oyuncu gelgit kuralını ilk 10 dakikada anlamalı, ilk haftayı bir saatten kısa sürede bitirebilmeli.",
+      tech: { engine: "Custom", platforms: ["PC", "Mobile"], audience: "Mixed" },
     };
   }
   return {
-    gameName: "Rain Courier",
-    category: "adventure",
+    gameName: "Low Tide Library",
+    category: "puzzle",
     categoryOther: "",
     vision:
-      "In a harbor city where the rain never stops, you carry parcels as an old delivery robot. Care is rewarded, not speed: deliver each parcel dry and whole, get to know the people of the city and piece your own past back together. A calm, rain-soaked adventure of 4–6 hours.",
+      "Every night the sea takes one floor of the library, and you choose which books survive. You are the last librarian of an old library on a small island: by day you read, sort and carry books up the hill. The books you save change the next morning. A tense but quiet puzzle game about choosing what to keep, 5–7 hours long.",
     mechanics:
-      "- Route planning: pick the driest way across roofs, canals and tunnels.\n- Parcel care: every parcel has a weakness (water, shaking, cold); how you carry it changes the outcome.\n- Battery and umbrella: the battery runs down, the umbrella tears; repair and recharge at stops.\n- Conversations: talking to the people you deliver to opens new routes and pieces of the story.",
+      "- Carry limit: you can only carry so much each day; thick books mean more trips.\n- Skimming: a quick look shows what a book will change, but it costs time before the tide.\n- Books change the world: a map opens a new path, a cookbook feeds the village, letters unlock memories.\n- Tide clock: every night the water rises one floor; you know which floor goes next, not when.",
     story:
-      "Courier robot K-7 wakes up in a scrapyard with its memory wiped. The city's last courier office takes it on. Each delivery reveals a little more: K-7 was part of a project built years ago to protect the city from a flood. In the final chapter K-7 chooses between its old mission and the bonds it has made since.",
+      "Mira comes to the island as assistant to the old librarian, Tobin, who vanishes on the first night. The villagers bring her their own books to save. Notes in the margins reveal that Tobin knew the island would sink and hid the way to stop it in a single book. In the end the player decides whether to save the island or the last shelf.",
     characters: [
-      { id: id(), name: "K-7", role: "The old delivery robot the player controls" },
-      { id: id(), name: "Nora", role: "Owner of the courier office, the engineer who repairs K-7" },
-      { id: id(), name: "Pip", role: "A curious kid who is always waiting for a late parcel" },
+      { id: id(), name: "Mira", role: "The new librarian the player controls" },
+      { id: id(), name: "Tobin", role: "The old librarian who vanishes on night one, leaving notes in the margins" },
+      { id: id(), name: "Lark", role: "A fisher girl who borrows maps and knows the paths up the hill" },
     ],
     scenes: [
-      { id: id(), name: "Waking up in the scrapyard" },
-      { id: id(), name: "The canal market" },
-      { id: id(), name: "The flooded old station" },
-      { id: id(), name: "Last delivery at the lighthouse" },
+      { id: id(), name: "First night: the ground floor floods" },
+      { id: id(), name: "The map room" },
+      { id: id(), name: "The village below the hill" },
+      { id: id(), name: "The last shelf at dawn" },
     ],
     ui:
-      "Almost no interface on screen: the battery shows as the light on K-7's chest, and the parcel's state as the sound it makes. The map is a plain line drawing that opens on K-7's display.",
+      "A tide clock in the corner shows how many hours are left before the water rises. Books glow faintly when they matter to someone in the village. The weight you carry shows in Mira's posture, not in a bar.",
     goals:
-      "After every delivery the player should feel calm and curious. Goal: teach three kinds of route in the first hour and keep the game finishable without rushing.",
-    tech: { engine: "Unity", platforms: ["PC", "Console"], audience: "Mixed" },
+      "Every night should end with a hard but fair choice. Goal: the player understands the tide rule in the first 10 minutes and can finish the first week in under an hour.",
+    tech: { engine: "Custom", platforms: ["PC", "Mobile"], audience: "Mixed" },
   };
 }

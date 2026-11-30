@@ -336,7 +336,7 @@ const Index = () => {
         >
           <SheetTitle className="sr-only">{t.previewTitle}</SheetTitle>
           <div className="flex-1 min-h-0 overflow-hidden">
-            <GddPreview gdd={gdd} step={mode === "wizard" ? step : 0} lang={lang} onJump={jumpFromDoc} />
+            <GddPreview gdd={gdd} step={mode === "wizard" ? step : 0} lang={lang} onJump={jumpFromDoc} inSheet />
           </div>
         </SheetContent>
       </Sheet>
@@ -358,7 +358,7 @@ const Index = () => {
             </p>
           </div>
           <div className="flex-1 min-h-0 overflow-hidden">
-            <GddPreview gdd={sample} step={0} lang={lang} readOnly />
+            <GddPreview gdd={sample} step={0} lang={lang} readOnly inSheet />
           </div>
         </SheetContent>
       </Sheet>

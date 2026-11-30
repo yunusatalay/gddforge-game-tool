@@ -95,7 +95,7 @@
     /* Document page (right column) */
     --paper: 17.5% 0.022 255;
     --paper-foreground: 91% 0.008 230;
-    --paper-card: 21.5% 0.026 255;
+    --paper-card: 23% 0.028 252;     /* one step above the page so the sheet reads as a surface */
     --paper-muted: 76% 0.014 235;
     --paper-border: 27% 0.025 255;
 
