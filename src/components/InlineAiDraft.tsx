@@ -183,6 +183,7 @@ export const InlineAiDraft = ({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={strings.inputPh}
+                aria-label={strings.title}
                 rows={2}
                 disabled={streaming}
                 className="bg-input border-border resize-none min-h-[40px] max-h-28 text-sm"

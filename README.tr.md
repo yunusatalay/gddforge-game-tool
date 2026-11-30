@@ -10,7 +10,7 @@ GDDForge, **Oyun Tasarım Belgesi (GDD)** hazırlamana yardım eder. Belgeni 9 a
 **Hemen dene:** [gddforge.yunusatalay.com](https://gddforge.yunusatalay.com/)
 
 - **Sunucu ve hesap yok.** GDDForge tamamen tarayıcında çalışan statik bir web sitesidir. Taslağın yalnızca senin tarayıcına kaydedilir.
-- **AI isteğe bağlı.** Her şey AI olmadan da çalışır. Yardım istersen Google Gemini, OpenRouter ya da Groq'tan ücretsiz bir anahtar bağlayabilir veya Ollama ile kendi bilgisayarında bir model çalıştırabilirsin.
+- **AI isteğe bağlı.** Sihirbaz ve tüm dışa aktarmalar AI olmadan da çalışır. AI yardımı (sohbet modu, taslak yazdırma, benzer oyunlar) istersen Google Gemini, OpenRouter ya da Groq'tan ücretsiz bir anahtar bağlayabilir veya Ollama ile kendi bilgisayarında bir model çalıştırabilirsin.
 - **Otomatik geçiş.** Birden fazla sağlayıcı bağlayabilirsin. Biri sınırına ulaştığında sıradaki devreye girer.
 - **Açık kaynak.** [MIT lisansıyla](LICENSE) yayınlanır.
 
@@ -33,7 +33,7 @@ GDDForge, **Oyun Tasarım Belgesi (GDD)** hazırlamana yardım eder. Belgeni 9 a
 
 | | |
 |---|---|
-| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve son inceleme. Her adımda, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
+| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve teknik bilgiler (motor, platform, hedef kitle) ve son inceleme. Her adımda, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
 | **Sohbet modu** | Fikrini kendi cümlelerinle anlat. AI sorular sorar ve konuştukça belgeyi doldurur. Bir değişikliği beğenmedin mi? **Son AI değişikliğini geri al** belgeyi eski hâline döndürür. Sohbet kaydedilir; sayfayı yenilesen de kaybolmaz. |
 | **AI ile yazım** | Herhangi bir metin alanı için taslak yazdır ya da metnini geliştirt. Taslak, sen onaylamadan uygulanmaz. |
 | **Benzer oyunlar** | İlham almak ve oyununu konumlandırmak için benzer fikirdeki oyunları gör. |
@@ -60,7 +60,7 @@ En kısa yol: ana menüde **Sohbet**'i seç. Henüz bağlı bir AI yoksa GDDForg
 
 ![Sohbet başlarken hızlı AI kurulumu](docs/images/quick-connect-tr.png)
 
-Sağ üstteki **AI bağla** (ya da **AI açık**) düğmesine tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model, sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
+Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model, sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
 
 ![Sağlayıcı kartlarıyla AI ayarları](docs/images/ai-settings-tr.png)
 
@@ -72,7 +72,7 @@ Sağ üstteki **AI bağla** (ya da **AI açık**) düğmesine tıklayıp anahtar
 | Ollama | Ücretsiz, kendi bilgisayarında çalışır | Anahtar gerekmez |
 | Özel | OpenAI uyumlu herhangi bir uç nokta | Uç noktaya göre değişir |
 
-Sağlayıcılar **senin belirlediğin sırayla** denenir. Biri sınıra takılırsa, kotası biterse, anahtarı reddedilirse ya da yanıt vermezse bir süre beklemeye alınır ve sıradaki kullanılır. Hiçbiri çalışmazsa GDDForge yerleşik önerilerini gösterir; yani yazmaya her zaman devam edebilirsin.
+Sağlayıcılar **senin belirlediğin sırayla** denenir. Biri sınıra takılırsa, kotası biterse, anahtarı reddedilirse ya da yanıt vermezse bir süre beklemeye alınır ve sıradaki kullanılır. Hiçbiri çalışmazsa sihirbaz yerleşik önerilerine döner, yani yazmaya devam edebilirsin; sohbet modu ise çalışan bir sağlayıcı ister.
 
 ```mermaid
 flowchart LR
@@ -152,9 +152,9 @@ Resmî kopya Cloudflare Pages'te, `https://gddforge.yunusatalay.com` adresinde �
 4. Kaydet ve yayınla. Üretim dalına yapılan her push yeniden yayınlanır.
 5. İsteğe bağlı: **Custom domains** altında `gddforge.example.com` gibi bir alt alan adı ekle. Alan adı Cloudflare'deyse DNS kaydını Cloudflare kendisi oluşturur; değilse gösterdiği CNAME kaydını DNS sağlayıcında ekle.
 
-Derleme, sitenin yanına bir `_headers` dosyası yazar. Cloudflare Pages bu dosyayı okur ve Content-Security-Policy'yi gerçek bir başlık olarak gönderir; `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` başlıkları ve `assets/` içindeki adı hash'li dosyalar için uzun önbellek de buradan gelir. Bilinmeyen adresler `404.html` ile karşılanır; bu dosya uygulamanın kendisidir ve "bulunamadı" sayfasını gösterir.
+Derleme, sitenin yanına bir `_headers` dosyası yazar. Cloudflare Pages bu dosyayı okur ve Content-Security-Policy'yi gerçek bir başlık olarak gönderir; `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` başlıkları ve `assets/` içindeki adı hash'li dosyalar için uzun önbellek de buradan gelir. Bilinmeyen adresler `404.html` ile karşılanır; bu dosya uygulamanın kendisidir ve "bulunamadı" sayfasını gösterir.
 
-[`index.html`](index.html), arama motorlarını ve bağlantı önizlemelerini resmî adrese, `https://gddforge.yunusatalay.com/` adresine yönlendirir. `canonical`, `og:url`, `og:image` ve `twitter:image` etiketlerinde bu adresi kendi adresinle değiştir.
+`index.html`, `robots.txt`, `sitemap.xml` ve dışa aktarılan belgeler resmî adrese, `https://gddforge.yunusatalay.com` adresine yönlendirir. Kendi adresin için [`src/lib/site.ts`](src/lib/site.ts) içindeki `SITE_URL` değerini değiştir (fork'un kendisine bağlansın istiyorsan `GITHUB_URL`'i de).
 
 ### Diğer statik barındırma hizmetleri
 
@@ -194,6 +194,7 @@ src/
 ├── lib/             GDD tipleri, taslak kaydı, öneriler, PDF/DOCX/Markdown çıktısı, çeviriler
 ├── components/      Sohbet modu, AI ayarları, önizleme, ortak arayüz
 ├── components/wizard/  Sihirbaz adımları, gezinme, doğrulama
+├── hooks/           Taslak ve AI ayarları durumu
 └── pages/           Ana sayfa ve 404
 ```
 

@@ -17,7 +17,6 @@ export const CSP = [
   "font-src 'self' data:",
   "img-src 'self' data: blob:",
   ["connect-src 'self'", ...CONNECT_ORIGINS].join(" "),
-  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -51,6 +50,8 @@ export function headersFile(basePath = "/"): string {
       `${basePath}*`,
       [
         `Content-Security-Policy: ${CSP}; frame-ancestors 'none'`,
+        // AI keys live on this origin, so never let a first visit stay on plain http.
+        "Strict-Transport-Security: max-age=31536000",
         "X-Content-Type-Options: nosniff",
         "Referrer-Policy: strict-origin-when-cross-origin",
         "X-Frame-Options: DENY",

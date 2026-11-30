@@ -3,6 +3,8 @@ import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastVi
 
 export function Toaster() {
   const { toasts } = useToast();
+  // Index keeps <html lang> in sync with the interface language.
+  const tr = document.documentElement.lang === "tr";
 
   return (
     <ToastProvider>
@@ -14,11 +16,11 @@ export function Toaster() {
               {description && <ToastDescription>{description}</ToastDescription>}
             </div>
             {action}
-            <ToastClose />
+            <ToastClose aria-label={tr ? "Kapat" : "Close"} />
           </Toast>
         );
       })}
-      <ToastViewport />
+      <ToastViewport label={tr ? "Bildirimler ({hotkey})" : "Notifications ({hotkey})"} />
     </ToastProvider>
   );
 }

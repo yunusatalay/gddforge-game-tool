@@ -19,7 +19,7 @@ const copy = {
   tr: {
     title: "AI bağlantısı",
     subtitle:
-      "GDDForge AI olmadan da eksiksiz çalışır. AI önerileri için kendi anahtarını bağla. Anahtar yalnızca bu tarayıcıda saklanır ve sadece seçtiğin sağlayıcıya gönderilir.",
+      "Sihirbaz ve tüm dışa aktarmalar AI olmadan çalışır. Sohbet modu ve AI önerileri için kendi anahtarını ya da yerel bir modeli bağla. Anahtar yalnızca bu tarayıcıda saklanır ve sadece ait olduğu sağlayıcıya gönderilir.",
     order: "Sırayla denenir: biri sınıra takılırsa ya da yanıt vermezse metnin sıradaki sağlayıcıya gönderilir. Hiçbiri çalışmazsa sihirbaz yerleşik önerilerle devam eder; sohbet modu ise AI olmadan çalışmaz.",
     step1: "Bu sağlayıcılardan birinden ücretsiz bir anahtar al",
     step2: "Anahtarı yapıştır. Hangi sağlayıcıya ait olduğu kendiliğinden anlaşılır ve hemen denenir.",
@@ -76,7 +76,7 @@ const copy = {
   en: {
     title: "AI connection",
     subtitle:
-      "GDDForge works fully without AI. For AI suggestions, connect your own key. The key stays in this browser and is only sent to the provider you pick.",
+      "The Wizard and every export work without AI. For Chat mode and AI suggestions, connect your own key or a local model. The key stays in this browser and is only sent to its own provider.",
     order: "Tried in order: if one hits a limit or doesn't answer, your text is sent to the next provider. If none work, the Wizard falls back to built-in suggestions; Chat mode doesn't work without AI.",
     step1: "Get a free key from one of these providers",
     step2: "Paste the key. The provider is recognized from the key and it's tested right away.",

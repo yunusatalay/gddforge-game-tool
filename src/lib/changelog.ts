@@ -8,12 +8,12 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "2.0",
-    date: "2026-11-22",
+    version: "2.0.0",
+    date: "2026-12-01",
     highlights: [
       {
-        tr: "GDDForge açık kaynak ve sunucusuz: her şey tarayıcında çalışır, taslağın bu tarayıcıda otomatik kaydedilir.",
-        en: "GDDForge is open source and serverless: everything runs in your browser, and your draft is saved automatically in it.",
+        tr: "GDDForge açık kaynaklıdır ve arka uç sunucusu yoktur: her şey tarayıcında çalışır, taslağın bu tarayıcıda otomatik kaydedilir.",
+        en: "GDDForge is open source with no backend: everything runs in your browser, and your draft is saved automatically in it.",
       },
       {
         tr: "İki yazma yolu: 9 adımlı Sihirbaz ya da AI ile sohbet. İstediğin zaman birinden diğerine geçebilirsin.",
@@ -22,6 +22,10 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         tr: "AI isteğe bağlı: kendi ücretsiz anahtarını bağla (Gemini, OpenRouter, Groq) ya da Ollama ile kendi bilgisayarında çalıştır. Anahtarı yapıştırman yeterli, sağlayıcı tanınır ve hemen denenir.",
         en: "AI is optional: connect your own free key (Gemini, OpenRouter, Groq) or run it on your own computer with Ollama. Just paste a key and the provider is recognized and tested right away.",
+      },
+      {
+        tr: "Sohbette AI'nın yaptığı son değişikliği tek tıkla geri alabilirsin.",
+        en: "Undo the AI's last change in chat with one click.",
       },
       {
         tr: "Birden çok sağlayıcı bağlayabilirsin: biri sınıra takılırsa sıradaki devreye girer.",

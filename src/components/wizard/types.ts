@@ -28,6 +28,5 @@ export type StepRendererProps = {
   lang: Lang;
   showError: boolean;
   restart: () => void;
-  onImport: (gdd: GddState) => void;
 };
 export type SR = StepRendererProps;

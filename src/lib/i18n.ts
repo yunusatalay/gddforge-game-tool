@@ -50,7 +50,6 @@ export const detectTextLang = (text: string): Lang | null => {
 };
 
 type Dict = {
-  appName: string;
   tagline: string;
   step: string;
   of: string;
@@ -90,7 +89,6 @@ type Dict = {
   step1GameName: string;
   step1GameNamePh: string;
   step1Category: string;
-  step1CategoryPh: string;
   step1Lead: string;
   step1OtherLabel: string;
   step1OtherPh: string;
@@ -98,7 +96,6 @@ type Dict = {
   /** "Devam: Vizyon" */
   continueTo: string;
   similarGames: string;
-  noReferences: string;
 
   step2Title: string;
   step2Q: string;
@@ -119,13 +116,11 @@ type Dict = {
   charRole: string;
   addCharacter: string;
   remove: string;
-  charLimit: string;
 
   step6Title: string;
   step6Q: string;
   scenePh: string;
   addScene: string;
-  sceneLimit: string;
 
   step7Title: string;
   step7Q: string;
@@ -141,8 +136,6 @@ type Dict = {
   step9Title: string;
   preview: string;
   downloadPdf: string;
-  downloadDocx: string;
-  downloadMd: string;
   chatUndo: string;
   chatUndone: string;
   chatChanged: (count: number, sections: string) => string;
@@ -247,8 +240,7 @@ type Dict = {
 };
 
 const tr: Dict = {
-  appName: "GDDForge",
-  tagline: "Fikirden GDD taslağına, dakikalar içinde.",
+  tagline: "Oyun fikrinden tasarım belgesine.",
   step: "Adım",
   of: "/",
   back: "Geri",
@@ -256,7 +248,7 @@ const tr: Dict = {
   restart: "Baştan başla",
   required: "Bu alan gerekli.",
   skip: "Atla",
-  skipHint: "Bu adımı boş geçebilirsin; sonra dönersin.",
+  skipHint: "Bu adımı boş geçebilirsin; sonra geri dönersin.",
   untitled: "Adsız oyun",
   techLabels: {
     Unity: "Unity",
@@ -298,14 +290,12 @@ const tr: Dict = {
   step1GameName: "Oyun adı",
   step1GameNamePh: "Örn. Neon Drift",
   step1Category: "Tür",
-  step1CategoryPh: "Bir tür seç",
   step1Lead: "Kafanda net değilse bir çalışma adı yeter. İkisini de sonra değiştirebilirsin.",
   step1OtherLabel: "Kendi türünü yaz",
   step1OtherPh: "Örn. ritim platform",
   genreNone: "Henüz seçilmedi",
   continueTo: "Devam",
   similarGames: "Benzer oyunlar",
-  noReferences: "Bu tür için referans listesi yok. Kendi vizyonunu özgürce yaz.",
 
   step2Title: "Vizyon",
   step2Q: "Oyununun ana vizyonu nedir?",
@@ -326,13 +316,11 @@ const tr: Dict = {
   charRole: "Rolü",
   addCharacter: "Karakter ekle",
   remove: "Sil",
-  charLimit: "En fazla 5 karakter ekleyebilirsin.",
 
   step6Title: "Sahneler",
   step6Q: "Oyununun ana sahneleri ya da bölümleri nelerdir? (1–10)",
   scenePh: "Sahne / bölüm adı",
   addScene: "Sahne ekle",
-  sceneLimit: "En fazla 10 sahne ekleyebilirsin.",
 
   step7Title: "Arayüz",
   step7Q: "Oyununun arayüz elemanları nelerdir?",
@@ -348,8 +336,6 @@ const tr: Dict = {
   step9Title: "İnceleme",
   preview: "Önizleme",
   downloadPdf: "PDF indir",
-  downloadDocx: "DOCX indir",
-  downloadMd: "Markdown indir",
   chatUndo: "Son AI değişikliğini geri al",
   chatUndone: "Son AI değişikliği geri alındı",
   chatChanged: (count, sections) => `AI ${count} bölümü değiştirdi: ${sections}.`,
@@ -360,7 +346,7 @@ const tr: Dict = {
     rpg: "RPG",
     puzzle: "Bulmaca",
     strategy: "Strateji",
-    casual: "Casual",
+    casual: "Gündelik",
     adventure: "Macera",
     horror: "Korku",
     simulation: "Simülasyon",
@@ -384,7 +370,7 @@ const tr: Dict = {
   aiInlineThinking: "AI düşünüyor…",
   aiInlineErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   aiInlineErrRate: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
-  aiInlineErrCredits: "AI bağlı değil. Kendi ücretsiz anahtarınla birkaç saniyede bağlayabilirsin.",
+  aiInlineErrCredits: "AI bağlı değil. Gemini, Groq ya da OpenRouter'dan ücretsiz bir anahtarla bağlayabilirsin.",
   aiInlineErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
   aiConnectCta: "AI bağla",
   guideTitle: "Şunları yanıtlamaya çalış",
@@ -433,7 +419,7 @@ const tr: Dict = {
   modePickerTitleMark: "tasarım belgesine",
   modePickerTitleB: " dönüştür",
   modePickerSubtitle: "Sana kısa sorular soruyor, cevaplarından oyununun fikrini, mekaniklerini ve hikâyesini tek yerde toplayan bir belge kuruyor. Sonunda PDF ya da Word olarak indiriyorsun.",
-  modePickerSteps: ["Soruları cevapla", "Belge kendiliğinden dolsun", "PDF ya da Word olarak indir"],
+  modePickerSteps: ["Soruları cevapla", "Belgenin dolduğunu izle", "PDF ya da Word olarak indir"],
   modeWizardTitle: "Adım adım",
   modeWizardDesc: "Dokuz kısa adım. Ne yapmak istediğini biliyorsan en hızlı yol.",
   modeWizardCta: "Sihirbazla başla",
@@ -461,13 +447,12 @@ const tr: Dict = {
   chatFinishMsg: "Bu kadarı yeter, lütfen elimizdekileri toparla ve bitir.",
   chatErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   chatErrRate: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
-  chatErrCredits: "Sohbet modu için AI bağlaman gerekiyor. Kendi ücretsiz anahtarınla birkaç saniyede bağlayabilirsin.",
+  chatErrCredits: "Sohbet modu için AI bağlaman gerekiyor. Ücretsiz bir anahtar yeterli.",
   chatErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
 };
 
 const en: Dict = {
-  appName: "GDDForge",
-  tagline: "From idea to GDD draft in minutes.",
+  tagline: "From game idea to design document.",
   step: "Step",
   of: "/",
   back: "Back",
@@ -517,14 +502,12 @@ const en: Dict = {
   step1GameName: "Game name",
   step1GameNamePh: "e.g. Neon Drift",
   step1Category: "Genre",
-  step1CategoryPh: "Pick a genre",
   step1Lead: "A working title is enough if you're not sure yet. You can change both later.",
   step1OtherLabel: "Name your genre",
   step1OtherPh: "e.g. rhythm platformer",
   genreNone: "Not chosen yet",
   continueTo: "Next",
   similarGames: "Similar games",
-  noReferences: "No reference list for this genre. Write your own vision freely.",
 
   step2Title: "Vision",
   step2Q: "What is the core vision of your game?",
@@ -545,13 +528,11 @@ const en: Dict = {
   charRole: "Role",
   addCharacter: "Add character",
   remove: "Remove",
-  charLimit: "You can add up to 5 characters.",
 
   step6Title: "Scenes",
   step6Q: "What are the main scenes or levels? (1–10)",
   scenePh: "Scene / level name",
   addScene: "Add scene",
-  sceneLimit: "You can add up to 10 scenes.",
 
   step7Title: "Interface",
   step7Q: "What UI elements does the game have?",
@@ -567,8 +548,6 @@ const en: Dict = {
   step9Title: "Review",
   preview: "Preview",
   downloadPdf: "Download PDF",
-  downloadDocx: "Download DOCX",
-  downloadMd: "Download Markdown",
   chatUndo: "Undo last AI change",
   chatUndone: "Last AI change undone",
   chatChanged: (count, sections) => `AI changed ${count} ${count === 1 ? "section" : "sections"}: ${sections}.`,
@@ -603,7 +582,7 @@ const en: Dict = {
   aiInlineThinking: "AI is thinking…",
   aiInlineErrOffline: "Looks like you're offline. Try again when you're back.",
   aiInlineErrRate: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
-  aiInlineErrCredits: "AI isn't connected. You can connect your own free key in a few seconds.",
+  aiInlineErrCredits: "AI isn't connected. You can connect it with a free key from Gemini, Groq or OpenRouter.",
   aiInlineErrUnknown: "Something went wrong. Please try again.",
   aiConnectCta: "Connect AI",
   guideTitle: "Try to answer",
@@ -645,7 +624,7 @@ const en: Dict = {
   docContents: "Contents",
   pdfFontFallbackTitle: "The PDF used a fallback font",
   pdfFontFallbackDesc: "The font didn't load, so letters such as ı, ş or ğ may look wrong. Check your connection and download again, or export as DOCX.",
-  docFooter: "Generated with GDDForge",
+  docFooter: "Made with GDDForge",
   notProvided: "Not provided",
 
   modePickerTitleA: "Turn your game idea into a clear ",
@@ -671,7 +650,7 @@ const en: Dict = {
   chatFinish: "Finish now",
   chatThinking: "AI is thinking…",
   chatStop: "Stop",
-  chatDoneTitle: "Your GDD is ready",
+  chatDoneTitle: "Your GDD has taken shape",
   chatDoneSubtitle: "Download your document, polish it in the Wizard, or keep chatting.",
   chatPolishInWizard: "Polish in the Wizard",
   chatStartOver: "Start over",
@@ -680,7 +659,7 @@ const en: Dict = {
   chatFinishMsg: "That's enough. Please wrap up what we have and finish.",
   chatErrOffline: "Looks like you're offline. Try again when you're back.",
   chatErrRate: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
-  chatErrCredits: "Chat mode needs an AI connection. You can connect your own free key in a few seconds.",
+  chatErrCredits: "Chat mode needs an AI connection. A free key is enough.",
   chatErrUnknown: "Something went wrong. Please try again.",
 };
 

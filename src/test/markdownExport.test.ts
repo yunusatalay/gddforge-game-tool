@@ -86,7 +86,7 @@ describe("chip markup in exports", () => {
 describe("Markdown link and escaping", () => {
   it("links GDDForge in the closing line", () => {
     expect(gddToMarkdown(sample, "tr").trimEnd().endsWith("_[GDDForge](https://gddforge.yunusatalay.com) ile oluşturuldu_")).toBe(true);
-    expect(gddToMarkdown(sample, "en").trimEnd().endsWith("_Generated with [GDDForge](https://gddforge.yunusatalay.com)_")).toBe(true);
+    expect(gddToMarkdown(sample, "en").trimEnd().endsWith("_Made with [GDDForge](https://gddforge.yunusatalay.com)_")).toBe(true);
   });
 
   it("prints names, genres and scenes literally, without breaking the bold and italics around them", () => {

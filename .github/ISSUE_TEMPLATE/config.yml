@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Security issue / Güvenlik açığı
+    url: https://github.com/yunusatalay/gddforge-game-tool/security/advisories/new
+    about: Please report it privately, not as a public issue. / Lütfen herkese açık bir issue yerine gizli olarak bildir.

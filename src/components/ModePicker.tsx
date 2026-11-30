@@ -116,8 +116,8 @@ export const ModePicker = ({ lang, draft, onContinue, onNew, onPickWizard, onPic
       <footer className="pt-6 text-sm text-muted-foreground flex flex-col items-center text-center gap-3 sm:flex-row sm:flex-wrap sm:justify-between sm:text-left sm:gap-x-6 sm:gap-y-2">
         <p>
           {tr
-            ? "Hesap yok. Belgen de AI anahtarın da yalnızca bu tarayıcıda kalır."
-            : "No account. Your document and your AI key stay in this browser only."}
+            ? "Hesap yok. Belgen ve AI anahtarın bu tarayıcıda saklanır; AI kullanırsan metin yalnızca bağladığın sağlayıcılara gider."
+            : "No account. Your document and AI key are stored in this browser; with AI, text goes only to the providers you connected."}
         </p>
         <nav aria-label={tr ? "Bağlantılar" : "Links"} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <PrivacyFooterLink lang={lang} className={quietLink}>

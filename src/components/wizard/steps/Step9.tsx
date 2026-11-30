@@ -29,8 +29,8 @@ export const Step9 = ({
       <StepHeader label={t.step9Title} question={tr ? "Belgen hazır." : "Your document is ready."} />
       <p className="text-base text-muted-foreground -mt-4">
         {tr
-          ? "PDF olarak indirip ekibinle paylaş. Düzenlemeye devam etmek için JSON yedeği de alabilirsin."
-          : "Download it as a PDF to share with your team. Keep a JSON backup so you can keep editing later."}
+          ? "PDF olarak indirip ekibinle paylaş. Başka bir cihazda ya da tarayıcı verilerini sildikten sonra devam etmek için JSON yedeği al."
+          : "Download it as a PDF to share with your team. Save a JSON backup to keep editing on another device or after clearing browser data."}
       </p>
 
       <div className="flex flex-wrap items-center gap-3">

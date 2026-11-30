@@ -113,6 +113,15 @@ describe("saving", () => {
     });
     expect(saveDraft(g, 1, base())).toBe("storage");
   });
+
+  it("reports a full storage after a new document as a failed save, not a conflict", () => {
+    saveDraft({ ...blankGdd(), gameName: "Old" }, 1, base());
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    const docId = newDocId();
+    expect(saveDraft({ ...blankGdd(), gameName: "New" }, 1, { docId, rev: draftRevision() })).toBe("storage");
+  });
 });
 
 describe("document id", () => {

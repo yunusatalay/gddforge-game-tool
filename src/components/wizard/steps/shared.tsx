@@ -78,6 +78,7 @@ export const FieldStep = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
+          ariaLabel={question}
           suggestionsLabel={t.suggestionsTitle}
           language={lang}
           gameName={gameName}
@@ -89,6 +90,7 @@ export const FieldStep = ({
           value={value}
           onChange={(e) => onChange(e.target.value.slice(0, 4000))}
           placeholder={placeholder}
+          aria-label={question}
           rows={8}
           className="bg-input border-border resize-y min-h-[180px]"
         />

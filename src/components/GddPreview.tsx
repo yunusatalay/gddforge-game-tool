@@ -109,13 +109,12 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
         <div className="space-y-3">
           <Prose text={gdd.goals} lang={lang} />
           <div className="grid grid-cols-3 gap-3 pt-2">
-            <KV label={t.engine} value={gdd.tech.engine ? techLabel(t, gdd.tech.engine) : ""} lang={lang} />
+            <KV label={t.engine} value={gdd.tech.engine ? techLabel(t, gdd.tech.engine) : ""} />
             <KV
               label={t.platform}
               value={gdd.tech.platforms.length ? gdd.tech.platforms.map((p) => techLabel(t, p)).join(", ") : ""}
-              lang={lang}
             />
-            <KV label={t.audience} value={gdd.tech.audience ? techLabel(t, gdd.tech.audience) : ""} lang={lang} />
+            <KV label={t.audience} value={gdd.tech.audience ? techLabel(t, gdd.tech.audience) : ""} />
           </div>
         </div>
       ),
@@ -202,7 +201,7 @@ const Prose = ({ text, lang }: { text: string; lang: Lang }) => {
   );
 };
 
-const KV = ({ label, value, lang }: { label: string; value: string; lang: Lang }) => (
+const KV = ({ label, value }: { label: string; value: string }) => (
   <div className="border border-border rounded-xl px-3 py-2">
     <div className="text-xs text-paper-muted">{label}</div>
     <div className="text-xs font-medium mt-0.5 text-paper-foreground">

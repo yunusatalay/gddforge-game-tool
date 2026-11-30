@@ -47,6 +47,7 @@ export const ChatMode = ({
   // The conversation survives a reload or a trip to the wizard. The greeting
   // and error notes are not part of it: they are drawn from the UI language.
   const [saved] = useState(() => loadChat(docId));
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>(() => withoutUiNotes(saved?.messages ?? []));
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -276,7 +277,13 @@ export const ChatMode = ({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                onClick={() => exportGdd("pdf", gdd, lang).catch(() => toast({ title: t.errorMsg, variant: "destructive" }))}
+                disabled={pdfBusy}
+                onClick={() => {
+                  setPdfBusy(true);
+                  exportGdd("pdf", gdd, lang)
+                    .catch(() => toast({ title: t.errorMsg, variant: "destructive" }))
+                    .finally(() => setPdfBusy(false));
+                }}
                 className="h-10 btn-cat-primary text-sm font-medium"
               >
                 <Download className="h-4 w-4" />
@@ -358,6 +365,7 @@ export const ChatMode = ({
               }
             }}
             placeholder={t.chatPlaceholder}
+            aria-label={t.chatPlaceholder}
             rows={2}
             disabled={thinking}
             className="bg-background/80 border-border hover:border-muted-foreground/60 rounded-[20px] px-4 py-3 text-[15px] resize-none min-h-[60px] transition-colors"

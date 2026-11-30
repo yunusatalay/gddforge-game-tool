@@ -275,7 +275,6 @@ const Index = () => {
                       lang={lang}
                       showError={showError && step === 1}
                       restart={restart}
-                      onImport={importGdd}
                     />
                     {step < TOTAL_STEPS && t.tips[step - 1] && (
                       <p className="mt-10 flex gap-2 text-[13px] text-muted-foreground leading-relaxed">
@@ -396,8 +395,8 @@ const Index = () => {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {lang === "tr"
-                ? "Bütün adımlarda girdiğin veriler silinecek. Bu işlem geri alınamaz."
-                : "All the data you entered will be cleared. This action cannot be undone."}
+                ? "Bütün adımlarda girdiğin veriler ve sohbet geçmişin silinecek; AI ayarların kalır. Bu işlem geri alınamaz."
+                : "Everything you entered and your chat history will be cleared; your AI settings stay. This can't be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

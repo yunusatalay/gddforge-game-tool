@@ -29,11 +29,11 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
     strategy: [
       "derin taktik", "asimetrik fraksiyonlar", "uzun vadeli planlama", "makro ve mikro",
       "anlamlı seçimler", "geri dönüş şansı", "yüksek tekrar değeri", "kendiliğinden doğan stratejiler",
-      "taş-kağıt-makas dengesi", "kaynak kıtlığı", "diplomatik derinlik", "savaş sisi gerilimi",
+      "taş-kâğıt-makas dengesi", "kaynak kıtlığı", "diplomatik derinlik", "savaş sisi gerilimi",
     ],
     casual: [
       "aç-oyna", "5 dakikalık oturumlar", "keyifli döngü", "sosyal kancalar",
-      "düşük bağlılık", "anında eğlence", "günlük rutin", "sevimli estetik", "sıcak atmosfer",
+      "az zaman isteyen", "anında eğlence", "günlük rutin", "sevimli estetik", "sıcak atmosfer",
       "tek elle oynanır", "tutorial gerektirmez", "paylaşılabilir zaferler",
     ],
     adventure: [
@@ -144,7 +144,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
       "gökyüzü krallığı", "sualtı diyarı", "paralel dünya",
     ],
     horror: [
-      "perili mekan", "okült ritüel", "kaybolan bir yakın", "amnezi", "sinsi yozlaşma",
+      "perili mekân", "okült ritüel", "kaybolan bir yakın", "amnezi", "sinsi yozlaşma",
       "lanetli nesne", "uyku felci", "doppelgänger", "kozmik kayıtsızlık",
       "kasabanın sırrı", "terk edilmiş tesis", "şeytanla anlaşma",
     ],

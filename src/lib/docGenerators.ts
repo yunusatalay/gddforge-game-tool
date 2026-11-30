@@ -193,8 +193,7 @@ async function loadFonts(): Promise<PdfFonts> {
       // Valid TTF/OTF magic: 0x00010000, "OTTO", "true", "typ1"
       const isTtf =
         (head[0] === 0x00 && head[1] === 0x01 && head[2] === 0x00 && head[3] === 0x00) ||
-        head[0] === 0x4f /* O */ ||
-        head[0] === 0x74; /* t */
+        ["OTTO", "true", "typ1"].includes(String.fromCharCode(...head));
       if (!isTtf) throw new Error(`Font ${url} is not a valid TTF`);
       return buf;
     };

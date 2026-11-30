@@ -8,14 +8,14 @@ import { GITHUB_URL } from "@/lib/site";
 const copy = {
   tr: {
     title: "Verilerin ve gizlilik",
-    subtitle: "Kısaca: belgen bu tarayıcıda kalır; AI'yı açarsan metin yalnızca seçtiğin sağlayıcıya gider.",
+    subtitle: "Kısaca: belgen bu tarayıcıda kalır; AI bağlarsan metin yalnızca bağladığın sağlayıcılara gider.",
     sections: [
       {
         icon: FileText,
         heading: "GDD içeriklerin",
         items: [
           "GDDForge'da oluşturduğun tüm içerikler yalnızca sana aittir.",
-          "Hesap yok. Yazdıkların hiçbir sunucuya yüklenmez, bu yüzden başka kimse göremez.",
+          "Hesap yok. Yazdıkların GDDForge'a ait bir sunucuya yüklenmez; AI kullanmadığın sürece tarayıcından çıkmaz.",
           "PDF, DOCX, Markdown ve JSON dosyaları tarayıcında oluşturulur, hiçbir yere yüklenmez.",
         ],
       },
@@ -24,7 +24,7 @@ const copy = {
         heading: "AI ve harici hizmetler",
         items: [
           "GDDForge'un hesap sistemi, veritabanı ya da arka uç sunucusu yok. Sayfa dosyaları Cloudflare Pages üzerinden sunulur. Cloudflare, her sitede olduğu gibi IP adresi ve tarayıcı bilgisi içeren standart istek kayıtlarını görür. Uygulama çerez kullanmaz, analiz ya da izleme aracı içermez.",
-          "AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını bağlarsan çalışır. AI kullandığında, isteğe göre belgenin ilgili bölümleri ya da tamamı ve sohbet mesajların tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini o sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
+          "AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını ya da kendi bilgisayarındaki Ollama'yı bağlarsan çalışır. AI kullandığında, isteğe göre belgenin ilgili bölümleri ya da tamamı ve sohbet mesajların tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini o sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
           "Öneri isteği yalnızca sen istediğinde gider. AI ayarlarında \"Yazarken AI önerileri getir\" açıksa, yazmaya her ara verdiğinde metnin sağlayıcıya gönderilir.",
           "Birden fazla sağlayıcı bağladıysan, biri yanıt vermezse metnin sıradakine gönderilir. Metnin bilgisayarından hiç çıkmasın istiyorsan AI ayarlarında \"Yalnızca bu bilgisayarda çalışan AI'yı kullan\" seçeneğini aç.",
           "API anahtarın yalnızca bu tarayıcıda, şifrelenmeden saklanır ve yalnızca kendi sağlayıcısına gönderilir. Bu tarayıcı profilini kullanan biri ya da bir tarayıcı eklentisi onu okuyabilir. Ortak bir bilgisayardaysan işin bitince AI ayarlarındaki \"Tüm AI ayarlarını sil\" düğmesini kullan.",
@@ -34,7 +34,7 @@ const copy = {
     ],
     dontTitle: "GDDForge neler yapmaz?",
     donts: [
-      "GDDForge senin verilerini kimseyle paylaşmaz; AI açıksa metin yalnızca senin seçtiğin sağlayıcıya gider",
+      "GDDForge senin verilerini kimseyle paylaşmaz; AI bağlıysa metin yalnızca bağladığın sağlayıcılara gider",
       "GDD içeriklerin hiçbir sunucuda saklanmaz",
       "GDDForge senin GDD içeriklerini okumaz ya da analiz etmez",
       "GDDForge senin verilerini AI eğitimi için kullanmaz",
@@ -51,14 +51,14 @@ const copy = {
   },
   en: {
     title: "Your data and privacy",
-    subtitle: "In short: your document stays in this browser; with AI on, text only goes to the provider you picked.",
+    subtitle: "In short: your document stays in this browser; if you connect AI, text only goes to the providers you connected.",
     sections: [
       {
         icon: FileText,
         heading: "Your GDD content",
         items: [
           "Everything you create in GDDForge belongs only to you.",
-          "There are no accounts. Nothing you write is uploaded to a server, so nobody else can see it.",
+          "There are no accounts. Nothing you write goes to a GDDForge server; unless you use AI, it never leaves your browser.",
           "PDF, DOCX, Markdown and JSON files are made in your browser and are not uploaded anywhere.",
         ],
       },
@@ -67,7 +67,7 @@ const copy = {
         heading: "AI and external services",
         items: [
           "GDDForge has no accounts, no database and no backend server. The page files are served by Cloudflare Pages, which, like any host, sees standard request logs such as IP address and browser. The app sets no cookies and has no analytics or tracking.",
-          "AI features are optional and only work if you connect your own key. When you use AI, the relevant parts of your document (or all of it) and your chat messages go straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
+          "AI features are optional and only work if you connect your own key or Ollama on your own computer. When you use AI, the relevant parts of your document (or all of it) and your chat messages go straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
           "A suggestion request only goes out when you ask. If \"Get AI suggestions while typing\" is on in the AI settings, your text is sent each time you pause typing.",
           "If you connect several providers and one doesn't answer, your text is sent to the next one. To keep your text on your computer, turn on \"Only use AI running on this computer\" in the AI settings.",
           "Your API key is stored unencrypted in this browser only and is only sent to its own provider. Anyone using this browser profile, or a browser extension, can read it. On a shared computer, use \"Delete all AI settings\" in the AI settings when you're done.",
@@ -77,7 +77,7 @@ const copy = {
     ],
     dontTitle: "What GDDForge doesn't do",
     donts: [
-      "GDDForge doesn't share your data with anyone; with AI on, text only goes to the provider you picked",
+      "GDDForge doesn't share your data with anyone; with AI connected, text only goes to the providers you connected",
       "Your GDD content is never stored on a server",
       "GDDForge doesn't read or analyze your GDD content",
       "GDDForge doesn't use your data for AI training",

@@ -230,7 +230,12 @@ export function currentDocId(): string {
 /** Starts a new document id (after "start over" or an import). */
 export function newDocId(): string {
   const v = crypto.randomUUID();
-  try { storage()?.setItem(DOC_ID_KEY, v); } catch { /* ignore */ }
+  try {
+    storage()?.setItem(DOC_ID_KEY, v);
+  } catch {
+    // A full storage must surface as a failed save, not as "changed in another tab".
+    try { storage()?.removeItem(DOC_ID_KEY); } catch { /* ignore */ }
+  }
   return v;
 }
 

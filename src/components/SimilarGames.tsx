@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "motion/react";
-import { RefreshCw, Sparkles, CircleExclamationPoint, LoaderCircle } from "lucide-react";
+import { RefreshCw, Sparkles, CircleExclamationPoint } from "lucide-react";
 import { GddState } from "@/lib/gddTypes";
 import { Lang } from "@/lib/i18n";
 import { SimilarGame, fetchSimilarGames } from "@/lib/similarGames";
@@ -31,11 +31,14 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
   const tr = lang === "tr";
 
   const fetchGames = useCallback(
-    () =>
-      fetchSimilarGames(gdd, lang)
+    (signal?: AbortSignal) =>
+      fetchSimilarGames(gdd, lang, signal)
         .then(
-          (list) => setGames(list),
+          (list) => {
+            if (!signal?.aborted) setGames(list);
+          },
           (e) => {
+            if (signal?.aborted) return;
             console.error(e);
             const kind = e instanceof AiError ? e.kind : "unknown";
             setError(
@@ -49,18 +52,30 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
             );
           },
         )
-        .finally(() => setLoading(false)),
+        .finally(() => {
+          if (!signal?.aborted) setLoading(false);
+        }),
     [gdd, lang, tr],
   );
+
+  // Leaving step 9 cancels the request, so it can't pause the connection after the fact.
+  const ctrlRef = useRef<AbortController | null>(null);
+  const start = () => {
+    ctrlRef.current?.abort();
+    ctrlRef.current = new AbortController();
+    fetchGames(ctrlRef.current.signal);
+  };
 
   const refresh = () => {
     setLoading(true);
     setError(null);
-    fetchGames();
+    start();
   };
 
   useEffect(() => {
-    if (aiOn) fetchGames();
+    if (!aiOn) return;
+    start();
+    return () => ctrlRef.current?.abort();
     // Fetch once when AI becomes available, not on every GDD edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiOn]);

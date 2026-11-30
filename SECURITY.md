@@ -18,7 +18,7 @@ GDDForge is a static site with no backend.
 - AI requests go directly from the browser to the provider the user set up. A key is sent only to its own provider, as a Bearer token.
 - Model output is treated as untrusted. It is shown as text (never as HTML), and structured output is filtered to known fields with length caps before it touches the document.
 - Imported JSON files are size-limited and validated the same way.
-- Production builds include a Content-Security-Policy that blocks inline and third-party scripts and limits network access to the page itself, the built-in AI providers and Ollama on localhost. The official copy on Cloudflare Pages also sends it as an HTTP header that forbids framing, together with `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
+- Production builds include a Content-Security-Policy that blocks inline and third-party scripts and limits network access to the page itself, the built-in AI providers and Ollama on localhost. The official copy on Cloudflare Pages also sends it as an HTTP header that forbids framing, together with `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 
 ## Scope
 
@@ -59,7 +59,7 @@ GDDForge, sunucu tarafı olmayan statik bir sitedir.
 - AI istekleri tarayıcıdan doğrudan kullanıcının ayarladığı sağlayıcıya gider. Bir anahtar yalnızca kendi sağlayıcısına, Bearer token olarak gönderilir.
 - Model çıktısı güvenilmez kabul edilir. Metin olarak gösterilir (asla HTML olarak değil); yapılandırılmış çıktı, belgeye dokunmadan önce uzunluk sınırıyla yalnızca bilinen alanlara süzülür.
 - İçe aktarılan JSON dosyaları boyutla sınırlanır ve aynı şekilde doğrulanır.
-- Üretim derlemeleri, satır içi ve üçüncü taraf betikleri engelleyen ve ağ erişimini sayfanın kendisi, yerleşik AI sağlayıcıları ve localhost'taki Ollama ile sınırlayan bir Content-Security-Policy içerir. Cloudflare Pages'teki resmî kopya bunu ayrıca çerçeve içinde açılmayı yasaklayan bir HTTP başlığı olarak gönderir; yanında `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` ve `Cross-Origin-Opener-Policy` başlıkları da vardır.
+- Üretim derlemeleri, satır içi ve üçüncü taraf betikleri engelleyen ve ağ erişimini sayfanın kendisi, yerleşik AI sağlayıcıları ve localhost'taki Ollama ile sınırlayan bir Content-Security-Policy içerir. Cloudflare Pages'teki resmî kopya bunu ayrıca çerçeve içinde açılmayı yasaklayan bir HTTP başlığı olarak gönderir; yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` ve `Cross-Origin-Opener-Policy` başlıkları da vardır.
 
 ## Kapsam
 

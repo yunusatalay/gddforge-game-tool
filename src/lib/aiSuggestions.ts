@@ -86,7 +86,8 @@ function writeCache(key: string, items: string[]): void {
     ls.setItem(key, JSON.stringify({ items, ts: Date.now() } satisfies CacheEntry));
     let index: string[] = [];
     try {
-      index = JSON.parse(ls.getItem(CACHE_INDEX_KEY) || "[]");
+      const parsed: unknown = JSON.parse(ls.getItem(CACHE_INDEX_KEY) || "[]");
+      index = Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string") : [];
     } catch {
       index = [];
     }

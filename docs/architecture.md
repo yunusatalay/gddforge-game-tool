@@ -13,13 +13,13 @@ flowchart TB
     subgraph UI["UI (src/components, src/pages)"]
         Index[pages/Index.tsx]
         Wizard[components/wizard/*]
-        Brain[ChatMode]
+        ChatUI[ChatMode]
         Settings[AiSettingsDialog]
     end
     subgraph Tasks["AI tasks (src/lib)"]
         Sugg[aiSuggestions.ts]
         Chat[aiChat.ts]
-        BChat[chatMode.ts]
+        ChatTask[chatMode.ts]
         Similar[similarGames.ts]
     end
     subgraph AI["AI layer (src/lib/ai)"]
@@ -31,15 +31,15 @@ flowchart TB
     Docs[docGenerators.ts<br/>PDF, DOCX]
     Offline[suggestions.ts<br/>built-in lists]
 
-    Index --> Wizard & Brain
+    Index --> Wizard & ChatUI
     Wizard --> Sugg & Chat & Similar
-    Brain --> BChat
+    ChatUI --> ChatTask
     Settings --> Store & Client
-    Sugg & Chat & BChat & Similar --> Client
+    Sugg & Chat & ChatTask & Similar --> Client
     Sugg --> Offline
     Client --> Store --> Presets
     Index --> Data
-    Wizard --> Docs
+    Wizard & ChatUI --> Docs
 ```
 
 ## Folders
@@ -62,7 +62,11 @@ Everything is stored in the browser. Keys are namespaced with `gddforge:`.
 | Storage | Key | Contents |
 |---|---|---|
 | localStorage | `gddforge:draft:v1` | The GDD draft |
-| localStorage | `gddforge:mode` | Wizard or Chat |
+| localStorage | `gddforge:mode` | Wizard, Chat or the start page |
+| localStorage | `gddforge:last-work-mode` | What **Continue** opens |
+| localStorage | `gddforge:doc-id` | Draft identity: ties the saved chat to its draft and keeps open tabs in sync |
+| localStorage | `gddforge:lang` | Interface language |
+| localStorage | `gddforge:preview-hidden` | Whether the wizard preview is hidden |
 | localStorage | `gddforge:ai:v1` | AI connections, **including API keys**, and the "local only" switch |
 | localStorage | `gddforge:sugg:*` | AI suggestion cache (7 days; cleared by "Start over") |
 | localStorage | `gddforge:chat:v1` | Chat conversation (last 60 messages; cleared by "Start over" and by importing JSON) |
@@ -109,8 +113,8 @@ Cooldowns are capped at 60 minutes and kept in sessionStorage, so they reset whe
 
 Other details:
 
-- **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once without them.
-- **`Retry-After` is not readable** from the browser, because providers don't expose it through CORS. For Gemini, the wait time is read from `retryDelay` in the JSON error body instead.
+- **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once with `tool_choice` set to `auto` and without `response_format` and `reasoning_effort`.
+- **`Retry-After` is usually not readable** from the browser, because most providers don't expose it through CORS. The router uses it when it can, and otherwise reads Gemini's `retryDelay` from the JSON error body.
 - **Limits.** Each request times out after 60 seconds by default. Responses are capped at 200,000 characters, and streams at 60,000 characters or 3 minutes.
 - **Logs never contain keys.** Error text is redacted and shortened before it is written to the console.
 - When every connection fails, the router throws an `AiError`. Each task catches it and falls back: suggestions come from `suggestions.ts`, and the UI shows a "Connect AI" button.
@@ -130,7 +134,7 @@ All model output is treated as **untrusted**: it is rendered as text (never as H
 
 - The official copy is built and served by Cloudflare Pages from this repository (`npm run build`, output `dist`).
 - `vite.config.ts` reads `BASE_PATH` (default `/`) for the Vite `base`. It stays `/` on Cloudflare Pages; a fork served from a sub-path, such as `<user>.github.io/<repo>/`, sets it when building. The app compares the address with `import.meta.env.BASE_URL` to tell its one page from "not found", and fonts are fetched relative to it.
-- A small build-only plugin injects the **Content-Security-Policy** meta tag, writes `dist/_headers` and copies `index.html` to `404.html`, which static hosts serve for unknown paths. The CSP is defined once, in `src/lib/securityHeaders.ts`. `_headers` sends it as a header with `frame-ancestors 'none'` added (a meta tag can't carry that directive), plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, a year of immutable caching for `assets/*` and `no-cache` for the page. On hosts that ignore `_headers`, `src/main.tsx` still refuses to run inside another site's frame.
+- A small build-only plugin injects the **Content-Security-Policy** meta tag, writes `dist/_headers` and copies `index.html` to `404.html`, which static hosts serve for unknown paths. The CSP is defined once, in `src/lib/securityHeaders.ts`. `_headers` sends it as a header with `frame-ancestors 'none'` added (a meta tag can't carry that directive), plus `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, a year of immutable caching for `assets/*` and `no-cache` for the page. On hosts that ignore `_headers`, `src/main.tsx` still refuses to run inside another site's frame.
 - `docGenerators.ts` (PDF and DOCX) is loaded lazily, so it doesn't weigh down the first page load.
 - CI (`.github/workflows/ci.yml`) runs lint, type check, tests, build and `npm audit` on pushes to `main` and on every pull request.
 - Actions are pinned to commit SHAs, and the workflow can only read the repository.

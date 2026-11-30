@@ -13,13 +13,13 @@ flowchart TB
     subgraph UI["Arayüz (src/components, src/pages)"]
         Index[pages/Index.tsx]
         Wizard[components/wizard/*]
-        Brain[ChatMode]
+        ChatUI[ChatMode]
         Settings[AiSettingsDialog]
     end
     subgraph Tasks["AI görevleri (src/lib)"]
         Sugg[aiSuggestions.ts]
         Chat[aiChat.ts]
-        BChat[chatMode.ts]
+        ChatTask[chatMode.ts]
         Similar[similarGames.ts]
     end
     subgraph AI["AI katmanı (src/lib/ai)"]
@@ -31,15 +31,15 @@ flowchart TB
     Docs[docGenerators.ts<br/>PDF, DOCX]
     Offline[suggestions.ts<br/>yerleşik listeler]
 
-    Index --> Wizard & Brain
+    Index --> Wizard & ChatUI
     Wizard --> Sugg & Chat & Similar
-    Brain --> BChat
+    ChatUI --> ChatTask
     Settings --> Store & Client
-    Sugg & Chat & BChat & Similar --> Client
+    Sugg & Chat & ChatTask & Similar --> Client
     Sugg --> Offline
     Client --> Store --> Presets
     Index --> Data
-    Wizard --> Docs
+    Wizard & ChatUI --> Docs
 ```
 
 ## Klasörler
@@ -62,7 +62,11 @@ Her şey tarayıcıda saklanır. Anahtar adları `gddforge:` ile başlar.
 | Depolama | Anahtar | İçerik |
 |---|---|---|
 | localStorage | `gddforge:draft:v1` | GDD taslağı |
-| localStorage | `gddforge:mode` | Sihirbaz ya da Sohbet |
+| localStorage | `gddforge:mode` | Sihirbaz, Sohbet ya da başlangıç sayfası |
+| localStorage | `gddforge:last-work-mode` | **Devam et**'in neyi açacağı |
+| localStorage | `gddforge:doc-id` | Taslak kimliği: kayıtlı sohbeti taslağına bağlar, açık sekmelerin aynı taslakta kalmasını sağlar |
+| localStorage | `gddforge:lang` | Arayüz dili |
+| localStorage | `gddforge:preview-hidden` | Sihirbaz önizlemesinin gizli olup olmadığı |
 | localStorage | `gddforge:ai:v1` | AI bağlantıları, **API anahtarları dahil**, ve "yalnızca yerel" anahtarı |
 | localStorage | `gddforge:sugg:*` | AI öneri önbelleği (7 gün; "Baştan başla" ile silinir) |
 | localStorage | `gddforge:chat:v1` | Sohbet geçmişi (son 60 mesaj; "Baştan başla" ve JSON içe aktarma ile silinir) |
@@ -109,8 +113,8 @@ Bekleme süreleri en fazla 60 dakikadır ve sessionStorage'da tutulur; sekme kap
 
 Diğer ayrıntılar:
 
-- **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici bu özellikler olmadan bir kez daha dener.
-- **`Retry-After` tarayıcıdan okunamaz**, çünkü sağlayıcılar bu başlığı CORS ile açmaz. Gemini için bekleme süresi bunun yerine JSON hata gövdesindeki `retryDelay` alanından okunur.
+- **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici `tool_choice`'ı `auto` yapıp `response_format` ve `reasoning_effort` olmadan bir kez daha dener.
+- **`Retry-After` tarayıcıdan çoğu zaman okunamaz**, çünkü sağlayıcıların çoğu bu başlığı CORS ile açmaz. Yönlendirici okuyabildiğinde onu kullanır, okuyamazsa Gemini'nin JSON hata gövdesindeki `retryDelay` alanına bakar.
 - **Sınırlar.** Her istek varsayılan olarak 60 saniyede zaman aşımına uğrar. Yanıtlar 200.000 karakterle, akışlar 60.000 karakter ya da 3 dakikayla sınırlıdır.
 - **Günlüklerde anahtar olmaz.** Hata metni konsola yazılmadan önce maskelenir ve kısaltılır.
 - Hiçbir bağlantı çalışmazsa yönlendirici bir `AiError` fırlatır. Her görev bunu yakalar ve geri çekilir: öneriler `suggestions.ts`'ten gelir, arayüzde "AI bağla" düğmesi görünür.
@@ -130,7 +134,7 @@ Modelden gelen her çıktı **güvenilmez** kabul edilir: metin olarak gösteril
 
 - Resmî kopyayı Cloudflare Pages bu repodan derler ve sunar (`npm run build`, çıktı `dist`).
 - `vite.config.ts`, Vite `base` değeri için `BASE_PATH` değişkenini okur (varsayılan `/`). Cloudflare Pages'te `/` kalır; `<kullanıcı>.github.io/<repo>/` gibi bir alt klasörden sunulan bir fork bunu derlerken ayarlar. Uygulama tek sayfasını "bulunamadı" sayfasından ayırmak için adresi `import.meta.env.BASE_URL` ile karşılaştırır; yazı tipleri de buna göre yüklenir.
-- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache` de vardır. `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
+- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache` de vardır. `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
 - `docGenerators.ts` (PDF ve DOCX) gerektiğinde yüklenir; ilk açılışı yavaşlatmaz.
 - CI (`.github/workflows/ci.yml`), `main`'e her push'ta ve her pull request'te lint, tip denetimi, testler, derleme ve `npm audit` çalıştırır.
 - Action'lar commit SHA'larına sabitlenmiştir ve iş akışı repoyu yalnızca okuyabilir.

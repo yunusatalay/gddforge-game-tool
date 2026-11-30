@@ -31,6 +31,8 @@ interface SmartTextareaProps {
   /** The genre for AI prompts (the user's own words for "Other"). */
   genre?: string;
   id?: string;
+  /** Accessible name; the placeholder alone is not a label. */
+  ariaLabel?: string;
 }
 
 /**
@@ -53,6 +55,7 @@ export const SmartTextarea = ({
   context = "",
   genre,
   id,
+  ariaLabel,
 }: SmartTextareaProps) => {
   const t = dicts[language];
   const [aiOpen, setAiOpen] = useState(false);
@@ -164,6 +167,7 @@ export const SmartTextarea = ({
       <Textarea
         ref={areaRef}
         id={id}
+        aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(cleanText(e.target.value).slice(0, maxLength))}
         placeholder={placeholder}

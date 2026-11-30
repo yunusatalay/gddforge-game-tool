@@ -4,6 +4,11 @@
   "version": "2.0.0",
   "description": "Browser-only Game Design Document builder with optional bring-your-own-key AI",
   "license": "MIT",
+  "homepage": "https://gddforge.yunusatalay.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yunusatalay/gddforge-game-tool.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=24.15.0"
@@ -11,7 +16,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
@@ -26,7 +30,6 @@
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-radio-group": "^1.5.1",
     "@radix-ui/react-scroll-area": "^1.4.0",
-    "@radix-ui/react-select": "^2.4.1",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-toast": "^1.3.1",

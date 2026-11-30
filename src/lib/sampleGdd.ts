@@ -22,7 +22,7 @@ export function sampleGdd(lang: Lang): GddState {
         { id: id(), name: "Mira", role: "Oyuncunun yönettiği yeni kütüphaneci" },
         { id: id(), name: "Tahsin", role: "İlk gece kaybolan, kenarlara not bırakan yaşlı kütüphaneci" },
         { id: id(), name: "Lale", role: "Haritaları ödünç alan balıkçı kız; tepeye giden yolları bilir" },
-        { id: id(), name: "Ferit Kaptan", role: "Kitap karşılığında karaya yolcu taşıyan kayıkçı" },
+        { id: id(), name: "Ferit Kaptan", role: "Denizle ilgili kitaplar karşılığında karaya yolcu taşıyan kayıkçı" },
         { id: id(), name: "Nur", role: "Tahsin'in kız kardeşi, deniz feneri bekçisi; tek bir kitabı istiyor" },
       ],
       scenes: [
@@ -34,9 +34,9 @@ export function sampleGdd(lang: Lang): GddState {
         { id: id(), name: "Şafakta son raf" },
       ],
       ui:
-        "- Gelgit saati: köşedeki küçük kadran suyun yükselmesine kaç saat kaldığını gösterir.\n- Parıltı: köyde birine önemli olan kitaplar hafifçe parlar.\n- Ağırlık: taşınan yük bir çubukla değil, Mira'nın duruşu ve adımlarıyla anlaşılır.\n- Kenar notları: göz atılan sayfanın köşesinde Tahsin'in el yazısı belirir; dokununca not saklanır.",
+        "- Gelgit saati: köşedeki küçük kadran suyun yükselmesine kaç saat kaldığını gösterir.\n- Parıltı: köyde birine önemli olan kitaplar hafifçe parlar.\n- Ağırlık: taşınan yük bir çubukla değil, Mira'nın duruşu ve adımlarıyla anlaşılır.\n- Kenar notları: göz atılan sayfanın köşesinde Tahsin'in el yazısı belirir; dokununca not deftere kaydedilir.",
       goals:
-        "Her gece zor ama adil bir seçimle bitmeli.\n- Oyuncu gelgit kuralını ilk 10 dakikada anlamalı.\n- İlk hafta bir saatten kısa sürmeli; tam bir oyun 5–7 saat.\n- İlk sürüm: PC ve mobil, Türkçe ve İngilizce. İlk sürümde yok: çok oyunculu mod, rastgele üretilen kütüphaneler.",
+        "Her gece zor ama adil bir seçimle bitmeli.\n- Oyuncu gelgit kuralını ilk 10 dakikada anlamalı.\n- İlk gece bir saatten kısa sürmeli; tam bir oyun 5–7 saat.\n- İlk sürüm: PC ve mobil, Türkçe ve İngilizce. İlk sürümde yok: çok oyunculu mod, rastgele üretilen kütüphaneler.",
       tech: { engine: "Custom", platforms: ["PC", "Mobile"], audience: "Mixed" },
     };
   }
@@ -68,7 +68,7 @@ export function sampleGdd(lang: Lang): GddState {
     ui:
       "- Tide clock: a small dial in the corner shows how many hours are left before the water rises.\n- Glow: books glow faintly when they matter to someone in the village.\n- Weight: the load you carry shows in Mira's posture and pace, not in a bar.\n- Margin notes: Tobin's handwriting appears in the corner of a page you skim; tap it to keep the note.",
     goals:
-      "Every night should end with a hard but fair choice.\n- The player understands the tide rule in the first 10 minutes.\n- The first week takes under an hour; a full run takes 5–7 hours.\n- First release: PC and mobile, English and Turkish. Not in it: multiplayer, generated libraries.",
+      "Every night should end with a hard but fair choice.\n- The player understands the tide rule in the first 10 minutes.\n- The first night takes under an hour; a full run takes 5–7 hours.\n- First release: PC and mobile, English and Turkish. Not in it: multiplayer, generated libraries.",
     tech: { engine: "Custom", platforms: ["PC", "Mobile"], audience: "Mixed" },
   };
 }

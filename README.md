@@ -10,7 +10,7 @@ GDDForge helps you write a **Game Design Document (GDD)**. Fill it in with a 9-s
 **Try it:** [gddforge.yunusatalay.com](https://gddforge.yunusatalay.com/)
 
 - **No server, no account.** GDDForge is a static website that runs entirely in your browser. Your draft is saved only in your browser.
-- **AI is optional.** Everything works without AI. If you want AI help, connect a free key from Google Gemini, OpenRouter or Groq, or run a model on your own computer with Ollama.
+- **AI is optional.** The wizard and every export work without AI. If you want AI help (chat mode, drafting, similar games), connect a free key from Google Gemini, OpenRouter or Groq, or run a model on your own computer with Ollama.
 - **Automatic failover.** You can connect several AI providers. When one hits its limit, the next one takes over.
 - **Open source** under the [MIT license](LICENSE).
 
@@ -33,7 +33,7 @@ GDDForge helps you write a **Game Design Document (GDD)**. Fill it in with a 9-s
 
 | | |
 |---|---|
-| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals, and a final review. Each step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
+| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals and tech (engine, platforms, audience), and a final review. Each step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
 | **Chat mode** | Describe your idea in your own words. The AI asks follow-up questions and fills in the document as you talk. Didn't like a change? **Undo last AI change** puts the document back. The conversation is saved, so a reload doesn't lose it. |
 | **AI co-writer** | Ask the AI to draft or improve any text field. You review the draft before it is applied. |
 | **Similar games** | See existing games with a similar idea, for inspiration and positioning. |
@@ -60,7 +60,7 @@ The quickest way: pick **Chat** on the main menu. If no AI is connected yet, GDD
 
 ![Quick AI setup when starting Chat](docs/images/quick-connect-en.png)
 
-You can also click **Connect AI** (or **AI on**) at the top right and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
+You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
 
 ![AI settings with provider cards](docs/images/ai-settings-en.png)
 
@@ -72,7 +72,7 @@ You can also click **Connect AI** (or **AI on**) at the top right and paste a ke
 | Ollama | Free, runs on your own computer | No key needed |
 | Custom | Any OpenAI-compatible endpoint | Depends on the endpoint |
 
-Providers are tried **in the order you set**. If one is rate limited, out of quota, rejects its key or doesn't answer, it is paused for a while and the next one is used. If none of them work, GDDForge shows its built-in suggestions instead, so you can always keep writing.
+Providers are tried **in the order you set**. If one is rate limited, out of quota, rejects its key or doesn't answer, it is paused for a while and the next one is used. If none of them work, the wizard falls back to its built-in suggestions, so you can keep writing; chat mode needs a working provider.
 
 ```mermaid
 flowchart LR
@@ -152,9 +152,9 @@ The official copy runs on Cloudflare Pages at `https://gddforge.yunusatalay.com`
 4. Save and deploy. Every push to the production branch deploys again.
 5. Optional: under **Custom domains**, add a subdomain such as `gddforge.example.com`. Cloudflare creates the DNS record when the domain is on Cloudflare; otherwise add the CNAME record it shows you.
 
-The build writes a `_headers` file next to the site. Cloudflare Pages reads it and sends the Content-Security-Policy as a real header, along with `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and long caching for the hashed files in `assets/`. Unknown paths get `404.html`, which is the app itself showing its "not found" page.
+The build writes a `_headers` file next to the site. Cloudflare Pages reads it and sends the Content-Security-Policy as a real header, along with `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and long caching for the hashed files in `assets/`. Unknown paths get `404.html`, which is the app itself showing its "not found" page.
 
-[`index.html`](index.html) points search engines and link previews to the official address, `https://gddforge.yunusatalay.com/`. Replace it with your own address in the `canonical`, `og:url`, `og:image` and `twitter:image` tags.
+`index.html`, `robots.txt`, `sitemap.xml` and the exported documents point to the official address, `https://gddforge.yunusatalay.com`. To use your own, change `SITE_URL` in [`src/lib/site.ts`](src/lib/site.ts) (and `GITHUB_URL` if your fork should link to itself).
 
 ### Other static hosts
 
@@ -194,6 +194,7 @@ src/
 ├── lib/             GDD types, draft storage, suggestions, PDF/DOCX/Markdown export, translations
 ├── components/      Chat mode, AI settings, preview, shared UI
 ├── components/wizard/  Wizard steps, navigation, validation
+├── hooks/           Draft and AI settings state
 └── pages/           Main page and 404
 ```
 

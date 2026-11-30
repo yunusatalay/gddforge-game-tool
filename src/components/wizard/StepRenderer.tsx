@@ -9,7 +9,7 @@ import { Step5, Step6 } from "./steps/ListSteps";
 import { Step8 } from "./steps/Step8";
 import { Step9 } from "./steps/Step9";
 
-export const StepRenderer = ({ step, gdd, update, setGdd, t, lang, showError, restart, onImport }: StepRendererProps) => {
+export const StepRenderer = ({ step, gdd, update, setGdd, t, lang, showError, restart }: StepRendererProps) => {
   switch (step) {
     case 1:
       return <Step1 gdd={gdd} update={update} t={t} lang={lang} showError={showError} />;

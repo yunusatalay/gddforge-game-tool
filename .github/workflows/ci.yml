@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run lint -- --quiet
       - run: npx tsc -p tsconfig.app.json --noEmit
+      - run: npx tsc -p tsconfig.node.json --noEmit
       - run: npm test
       - run: npm run build
 
