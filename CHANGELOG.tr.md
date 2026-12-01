@@ -10,6 +10,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.0] - 2026-12-01
+
 ### Eklendi
 
 - Açık tema. Üst çubuktaki güneş/ay düğmesiyle seçene kadar sistem ayarını izler.
@@ -76,6 +78,7 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/yunusatalay/gddforge-game-tool/releases/tag/v2.0.0

@@ -9,6 +9,20 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.0",
+    date: "2026-12-01",
+    highlights: [
+      {
+        tr: "Açık tema. Üst çubuktaki güneş/ay düğmesiyle seçene kadar bilgisayarının ayarını izler.",
+        en: "A light theme. It follows your computer's setting until you pick one with the sun/moon button in the top bar.",
+      },
+      {
+        tr: "Belge önizlemesinde karakter adları ve etiketler artık kelimenin ortasından bölünmüyor.",
+        en: "Character names and labels in the document preview no longer break mid-word.",
+      },
+    ],
+  },
+  {
     version: "2.0.1",
     date: "2026-12-01",
     highlights: [

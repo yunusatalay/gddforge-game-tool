@@ -10,6 +10,8 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-01
+
 ### Added
 
 - A light theme. It follows the system setting until you pick one with the sun/moon button in the top bar.
@@ -76,6 +78,7 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/yunusatalay/gddforge-game-tool/releases/tag/v2.0.0
