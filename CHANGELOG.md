@@ -10,6 +10,10 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Changed
+
+- The light theme has more contrast between surfaces: a slightly darker page, clearer borders and fields, darker text and fainter background blooms.
+
 ### Security
 
 - Updated cross-spawn, a build-time dependency, to 7.1.2 to fix a command injection issue on Windows. The published site is not affected.

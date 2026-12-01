@@ -10,6 +10,10 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+### Değişti
+
+- Açık temada yüzeyler birbirinden daha net ayrılıyor: sayfa biraz daha koyu, kenarlıklar ve alanlar belirgin, metin daha koyu, arka plandaki renk lekeleri daha soluk.
+
 ### Güvenlik
 
 - Derleme sırasında kullanılan cross-spawn bağımlılığı, Windows'taki bir komut enjeksiyonu açığı için 7.1.2'ye güncellendi. Yayındaki site bundan etkilenmiyor.

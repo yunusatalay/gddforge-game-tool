@@ -17,7 +17,7 @@ describe("theme", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(currentTheme()).toBe("light");
     expect(localStorage.getItem("gddforge:theme")).toBe("light");
-    expect(meta.content).toBe("#f7f5f0");
+    expect(meta.content).toBe("#f4f1eb");
     setTheme("dark");
     expect(currentTheme()).toBe("dark");
     expect(meta.content).toBe("#0d131c");
@@ -30,6 +30,6 @@ describe("theme", () => {
 
   it("public/theme.js uses the same storage key and colours", () => {
     const early = readFileSync(resolve(process.cwd(), "public/theme.js"), "utf-8");
-    for (const s of ['"gddforge:theme"', '"#f7f5f0"', '"#0d131c"']) expect(early).toContain(s);
+    for (const s of ['"gddforge:theme"', '"#f4f1eb"', '"#0d131c"']) expect(early).toContain(s);
   });
 });

@@ -2,7 +2,7 @@
 export type Theme = "light" | "dark";
 
 const THEME_KEY = "gddforge:theme";
-const THEME_COLOR: Record<Theme, string> = { light: "#f7f5f0", dark: "#0d131c" };
+const THEME_COLOR: Record<Theme, string> = { light: "#f4f1eb", dark: "#0d131c" };
 
 export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
