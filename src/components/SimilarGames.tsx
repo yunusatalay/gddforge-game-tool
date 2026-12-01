@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "motion/react";
 import { RefreshCw, Sparkles, CircleExclamationPoint } from "lucide-react";
 import { GddState } from "@/lib/gddTypes";
-import { Lang } from "@/lib/i18n";
+import { Lang, dicts } from "@/lib/i18n";
 import { SimilarGame, fetchSimilarGames } from "@/lib/similarGames";
 import { AiError } from "@/lib/ai/client";
 import { useHasAi } from "@/hooks/use-ai-settings";
@@ -46,7 +46,9 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
                 ? tr
                   ? "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene."
                   : "Every connected AI provider is at its limit. Try again shortly."
-                : tr
+                : kind === "unreachable"
+                  ? dicts[lang].aiErrUnreachable
+                  : tr
                   ? "Benzer oyunlar şu an alınamadı. Birazdan tekrar dene."
                   : "Couldn't fetch similar games right now. Try again shortly.",
             );

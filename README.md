@@ -109,6 +109,8 @@ OLLAMA_ORIGINS="https://gddforge.yunusatalay.com" ollama serve
 
 For a copy hosted elsewhere, use its address instead. On a `https://<user>.github.io` or `https://<group>.gitlab.io` copy, every Pages site of that account or group shares the address, so only allow it while you are using GDDForge, or run GDDForge locally.
 
+The first time a hosted copy talks to Ollama, Chrome and Edge ask whether the site may access devices on your local network. Choose **Allow**; if you block it, GDDForge can't reach Ollama until you allow it again in the site settings.
+
 ## Privacy
 
 - There is **no GDDForge server**. Nothing you write is sent to us.

@@ -141,6 +141,7 @@ export const ChatMode = ({
   const errorText =
     error === "offline" ? t.chatErrOffline
     : error === "exhausted" ? t.chatErrRate
+    : error === "unreachable" ? t.aiErrUnreachable
     : error === "not_configured" ? t.chatErrCredits
     : error ? t.chatErrUnknown
     : "";
@@ -252,7 +253,7 @@ export const ChatMode = ({
               >
                 {lang === "tr" ? "Tekrar dene" : "Try again"}
               </button>
-              {(error === "not_configured" || error === "exhausted") && (
+              {(error === "not_configured" || error === "exhausted" || error === "unreachable") && (
                 <button
                   type="button"
                   onClick={openAiSettings}
@@ -418,7 +419,7 @@ export const ChatMode = ({
 /** Greetings and error notes are UI text, not conversation, so they are never kept as messages. */
 const UI_NOTES = new Set(
   Object.values(dicts).flatMap((d) => [
-    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown,
+    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown, d.aiErrUnreachable,
   ]),
 );
 function withoutUiNotes(msgs: ChatMsg[]): ChatMsg[] {

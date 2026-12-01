@@ -278,6 +278,7 @@ export const SmartTextarea = ({
             thinking: t.aiInlineThinking,
             offline: t.aiInlineErrOffline,
             rate: t.aiInlineErrRate,
+            unreachable: t.aiErrUnreachable,
             credits: t.aiInlineErrCredits,
             unknown: t.aiInlineErrUnknown,
             connect: t.aiConnectCta,

@@ -144,6 +144,23 @@ describe("fallback and cooldowns", () => {
     expect(getCooldown("a")?.reason).toBe("network");
   });
 
+  it("no provider reachable is 'unreachable', not 'exhausted'", async () => {
+    setProviders([custom("a"), custom("b")]);
+    mockFetch(() => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "unreachable" });
+  });
+
+  it("one unreachable and one rate-limited is still 'exhausted'", async () => {
+    setProviders([custom("a"), custom("b")]);
+    mockFetch((url) => {
+      if (url.startsWith("https://a.test")) throw new TypeError("Failed to fetch");
+      return json("slow down", 429);
+    });
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "exhausted" });
+  });
+
   it("clearCooldown removes one or all cooldowns", async () => {
     setProviders([custom("a"), custom("b")]);
     mockFetch(() => json({}, 500));

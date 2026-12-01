@@ -15,6 +15,7 @@ export type AiErrorKind =
   | "not_configured" // no usable connection in settings
   | "offline"        // the browser says it is offline
   | "exhausted"      // every connection failed or is cooling down
+  | "unreachable"    // no connection could be reached at all (down, blocked, CORS)
   | "aborted"        // the caller cancelled
   | "bad_response";  // a provider answered, but not with anything usable
 
@@ -326,6 +327,7 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
   if (all.length === 0) throw new AiError("not_configured");
 
   let sawResponse = false;
+  let sawNetworkFail = false;
   for (const p of all) {
     if (signal?.aborted) throw new AiError("aborted");
     if (!ignoreCooldown && getCooldown(p.id)) continue;
@@ -349,6 +351,7 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
       if (signal?.aborted) throw new AiError("aborted");
       // Unreachable, CORS refusal, DNS, or our own timeout.
       pause(p.id, "network");
+      sawNetworkFail = true;
       continue;
     }
 
@@ -377,6 +380,12 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
     console.warn(`AI provider ${p.id} answered ${s}`, shown.slice(0, 200));
   }
 
+  // A provider that can't be reached isn't "at its limit"; say so only when one really is.
+  const limited = all.some((p) => {
+    const cd = getCooldown(p.id);
+    return cd && cd.reason !== "network";
+  });
+  if (!sawResponse && !limited && sawNetworkFail) throw new AiError("unreachable", "no provider could be reached");
   const soonest = all
     .map((p) => getCooldown(p.id)?.until)
     .filter((t): t is number => typeof t === "number")

@@ -109,6 +109,8 @@ OLLAMA_ORIGINS="https://gddforge.yunusatalay.com" ollama serve
 
 Başka bir yerde yayınlanan bir kopya için onun adresini yaz. `https://<kullanıcı>.github.io` ya da `https://<grup>.gitlab.io` üzerindeki bir kopyada o hesabın ya da grubun tüm Pages siteleri bu adresi paylaşır; bu yüzden izni yalnızca GDDForge'u kullanırken aç ya da GDDForge'u yerelde çalıştır.
 
+Yayındaki bir kopya Ollama'ya ilk kez bağlandığında Chrome ve Edge, sitenin yerel ağındaki cihazlara erişip erişemeyeceğini sorar. **İzin ver**'i seç; engellersen GDDForge, site ayarlarından yeniden izin verene kadar Ollama'ya ulaşamaz.
+
 ## Gizlilik
 
 - **GDDForge sunucusu yoktur.** Yazdığın hiçbir şey bize gönderilmez.

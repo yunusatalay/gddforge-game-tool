@@ -20,6 +20,7 @@ export type ChatErrorKind =
   | "not_configured"
   | "offline"
   | "exhausted"
+  | "unreachable"
   | "network"
   | "unknown";
 
@@ -123,7 +124,7 @@ export async function streamCoWriter(
   } catch (e) {
     if (e instanceof AiError) {
       if (e.kind === "aborted") throw new DOMException("aborted", "AbortError");
-      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted") {
+      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted" || e.kind === "unreachable") {
         throw new ChatError(e.kind);
       }
     }

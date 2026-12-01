@@ -28,6 +28,7 @@ export interface InlineAiStrings {
   thinking: string;
   offline: string;
   rate: string;
+  unreachable: string;
   credits: string;
   unknown: string;
   connect: string;
@@ -142,12 +143,14 @@ export const InlineAiDraft = ({
       ? strings.offline
       : errKind === "exhausted"
         ? strings.rate
-        : errKind === "not_configured"
-          ? strings.credits
-          : errKind
-            ? strings.unknown
-            : null;
-  const showConnect = errKind === "not_configured" || errKind === "exhausted";
+        : errKind === "unreachable"
+          ? strings.unreachable
+          : errKind === "not_configured"
+            ? strings.credits
+            : errKind
+              ? strings.unknown
+              : null;
+  const showConnect = errKind === "not_configured" || errKind === "exhausted" || errKind === "unreachable";
 
   return (
     <AnimatePresence initial={false}>
