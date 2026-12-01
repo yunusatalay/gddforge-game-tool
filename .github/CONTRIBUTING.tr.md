@@ -38,6 +38,23 @@ npm run build
 
 Kodun nasıl bir araya geldiği [docs/architecture.tr.md](../docs/architecture.tr.md) belgesinde anlatılıyor.
 
+## Sürümler ve yayınlar
+
+GDDForge [Anlamsal Sürümleme](https://semver.org/lang/tr/) kullanır:
+
+- **MAJOR:** kayıtlı çalışmayı ya da kullanımı bozan değişiklikler.
+- **MINOR:** yeni özellikler.
+- **PATCH:** düzeltmeler ve metin değişiklikleri.
+
+Değişikliğin için [CHANGELOG.md](../CHANGELOG.md) ve [CHANGELOG.tr.md](../CHANGELOG.tr.md) dosyalarında **Yayınlanmadı** başlığının altına bir satır ekle.
+
+Yayın sırasında bu satırlar yeni bir sürüm başlığının altına taşınır. Aynı sürüm ve tarih iki yere daha yazılır:
+
+- `package.json` (`npm version <x.y.z> --no-git-tag-version`)
+- `src/lib/changelog.ts`: en üste yeni bir kayıt olarak. Uygulama sürüm notlarını buradan gösterir.
+
+Bir test bu üçünün tutarlı olduğunu denetler. Etiket `main` üzerinde `v<x.y.z>` olur.
+
 ## Hata ve fikir bildirme
 
 Issue şablonlarını kullan. Güvenlik sorunları için herkese açık issue açmak yerine [SECURITY.tr.md](SECURITY.tr.md) dosyasındaki adımları izle.

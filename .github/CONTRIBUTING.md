@@ -38,6 +38,12 @@ npm run build
 
 [docs/architecture.md](../docs/architecture.md) explains how the code fits together.
 
+## Versions and releases
+
+GDDForge uses [Semantic Versioning](https://semver.org): MAJOR for changes that break saved work or how the app is used, MINOR for new features, PATCH for fixes and wording. Add a line for your change under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md) and [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+
+A release moves those lines under a new version heading. The same version and date also go in `package.json` (`npm version <x.y.z> --no-git-tag-version`) and as a new entry at the top of `src/lib/changelog.ts`, which the app shows. A test checks that they agree. The tag is `v<x.y.z>` on `main`.
+
 ## Reporting bugs and ideas
 
 Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.

@@ -1,0 +1,71 @@
+# Changelog
+
+**English** · [Türkçe](CHANGELOG.tr.md)
+
+Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+
+- **MAJOR** for changes that break saved work or how the app is used, such as a JSON format that older copies can't import, or a removed feature.
+- **MINOR** for new features that keep everything else working.
+- **PATCH** for fixes, wording and docs.
+
+## [Unreleased]
+
+## [2.0.1] - 2026-12-01
+
+### Fixed
+
+- When no AI provider can be reached, the app now says so and names the likely causes, instead of saying every provider is at its limit. This covers Ollama when it isn't running, was started without `OLLAMA_ORIGINS`, or the browser's local network permission wasn't given.
+- The Ollama card in the AI settings explains `OLLAMA_ORIGINS` and the browser's local network prompt.
+- The last wizard step no longer says "at the last step you can download it".
+
+### Changed
+
+- The README names the start page buttons as the app shows them, and explains the local network prompt for Ollama.
+- The README images and the share image show the current text.
+
+## [2.0.0] - 2026-12-01
+
+The first open-source release, rewritten as a static site that runs entirely in the browser, with no account and no backend.
+
+### Added
+
+- Two ways to write: the nine-step wizard, or a chat in which the AI asks the questions and fills in the document.
+- Optional AI with your own key (Google Gemini, OpenRouter, Groq) or a local model through Ollama. Several providers can be chained, so the next one takes over when one hits its limit.
+- Undo for the AI's last change in chat.
+- Export to PDF (with a cover, a linked contents page and page numbers), Word, Markdown and JSON. JSON can be imported again.
+- A finished sample document on the start page.
+
+### Changed
+
+- The draft and the AI keys are stored only in the browser. No cookies, no analytics.
+
+### Removed
+
+- The server-side AI and the newsletter signup of the 1.x hosted app.
+
+## 1.x: the hosted app (retired)
+
+Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when 2.0.0 shipped, and its code is not part of this repository. These versions were first published as 1.0, 1.1 and 1.2; they are listed here with full version numbers.
+
+### 1.2.0 - 2026-11-03
+
+- The draft was saved automatically in the browser.
+- AI features showed a message when they were unavailable, and paused briefly instead of for an hour when requests came too fast.
+- Usage limits and input size checks for AI requests.
+
+### 1.1.0 - 2026-06-23
+
+- Brainstorm mode: a chat with AI while the document filled in live.
+- Switching between wizard and brainstorm at any time.
+- Release notes and a privacy notice inside the app.
+
+### 1.0.0 - 2026-06-01
+
+- The nine-step wizard with a live preview.
+- Export to PDF and Word.
+- AI suggestions and an inline AI helper.
+- Turkish and English interface.
+
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/yunusatalay/gddforge-game-tool/releases/tag/v2.0.0

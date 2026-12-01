@@ -204,7 +204,7 @@ src/
 
 ## Roadmap
 
-Ideas for what comes next. Suggestions and pull requests are welcome.
+Ideas for what comes next. Suggestions and pull requests are welcome. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 - [ ] Richer document: per-scene descriptions, design pillars, core loop, scope and milestones
 - [ ] Several projects side by side instead of a single draft

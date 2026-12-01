@@ -6,7 +6,22 @@ export type ChangelogEntry = {
   highlights: { tr: string; en: string }[];
 };
 
+/** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2.0.1",
+    date: "2026-12-01",
+    highlights: [
+      {
+        tr: "Hiçbir AI sağlayıcısına ulaşılamadığında artık \"sınıra takıldı\" yerine ulaşılamadığı ve olası sebepleri yazıyor.",
+        en: "When no AI provider can be reached, the app now says so and names the likely causes, instead of \"at its limit\".",
+      },
+      {
+        tr: "Ollama kartı, yayındaki siteden bağlanmak için gereken OLLAMA_ORIGINS ayarını ve tarayıcının yerel ağ izni sorusunu anlatıyor.",
+        en: "The Ollama card explains OLLAMA_ORIGINS and the browser's local network prompt, which the hosted site needs.",
+      },
+    ],
+  },
   {
     version: "2.0.0",
     date: "2026-12-01",

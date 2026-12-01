@@ -204,7 +204,7 @@ src/
 
 ## Yol haritası
 
-Sırada olabilecek fikirler. Öneri ve pull request'ler memnuniyetle karşılanır.
+Sırada olabilecek fikirler. Öneri ve pull request'ler memnuniyetle karşılanır. Her sürümde nelerin değiştiği [CHANGELOG.tr.md](CHANGELOG.tr.md) dosyasında.
 
 - [ ] Daha zengin belge: sahne açıklamaları, tasarım ilkeleri, temel oyun döngüsü, kapsam ve kilometre taşları
 - [ ] Tek taslak yerine yan yana birden fazla proje

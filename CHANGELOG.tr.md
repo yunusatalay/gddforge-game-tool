@@ -1,0 +1,71 @@
+# Değişiklik günlüğü
+
+[English](CHANGELOG.md) · **Türkçe**
+
+GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) kurallarına, sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/)'ye uyar:
+
+- **MAJOR**: kayıtlı çalışmayı ya da uygulamanın kullanımını bozan değişiklikler. Örneğin eski kopyaların içe aktaramadığı bir JSON biçimi ya da kaldırılan bir özellik.
+- **MINOR**: geri kalan her şeyi çalışır bırakan yeni özellikler.
+- **PATCH**: düzeltmeler, metin ve belge değişiklikleri.
+
+## [Yayınlanmadı]
+
+## [2.0.1] - 2026-12-01
+
+### Düzeltildi
+
+- Hiçbir AI sağlayıcısına ulaşılamadığında uygulama artık "hepsi sınıra takıldı" demiyor; ulaşılamadığını söylüyor ve olası sebepleri sayıyor. Bu, Ollama çalışmıyorsa, `OLLAMA_ORIGINS` olmadan başlatıldıysa ya da tarayıcının yerel ağ iznine izin verilmediyse geçerli.
+- AI ayarlarındaki Ollama kartı `OLLAMA_ORIGINS`'i ve tarayıcının yerel ağ izni sorusunu anlatıyor.
+- Sihirbazın son adımında artık "son adımda indirirsin" notu çıkmıyor.
+
+### Değişti
+
+- README, başlangıç sayfasındaki düğmeleri uygulamadaki adlarıyla anıyor ve Ollama için yerel ağ izni sorusunu anlatıyor.
+- README görselleri ve paylaşım görseli güncel metni gösteriyor.
+
+## [2.0.0] - 2026-12-01
+
+İlk açık kaynak sürüm. Tamamen tarayıcıda çalışan, hesap ve arka uç sunucusu gerektirmeyen statik bir site olarak baştan yazıldı.
+
+### Eklendi
+
+- İki yazma yolu: dokuz adımlı sihirbaz ya da AI'nın soruları sorup belgeyi doldurduğu sohbet.
+- Kendi anahtarınla (Google Gemini, OpenRouter, Groq) ya da Ollama ile yerel bir modelle isteğe bağlı AI. Birden çok sağlayıcı sıralanabilir; biri sınıra takılırsa sıradaki devreye girer.
+- Sohbette AI'nın son değişikliğini geri alma.
+- PDF (kapak, bağlantılı içindekiler sayfası ve sayfa numaralarıyla), Word, Markdown ve JSON olarak dışa aktarma. JSON yeniden içe aktarılabilir.
+- Başlangıç sayfasında hazır bir örnek belge.
+
+### Değişti
+
+- Taslak ve AI anahtarları yalnızca tarayıcıda saklanıyor. Çerez yok, analiz aracı yok.
+
+### Kaldırıldı
+
+- 1.x sürümlerindeki sunucu tarafı AI ve bülten kaydı.
+
+## 1.x: barındırılan uygulama (kullanımdan kalktı)
+
+2.0.0'dan önce GDDForge, AI'sı sunucuda çalışan barındırılan bir uygulamaydı. 2.0.0 yayınlanınca kullanımdan kalktı; kodu bu repoda yok. Bu sürümler ilk yayınlandığında 1.0, 1.1 ve 1.2 olarak adlandırılmıştı; burada tam sürüm numaralarıyla yazılıyor.
+
+### 1.2.0 - 2026-11-03
+
+- Taslak tarayıcıda otomatik kaydediliyordu.
+- AI özellikleri kullanılamadığında bir mesaj gösteriyor, istekler çok hızlı geldiğinde bir saat yerine kısa bir süre bekliyordu.
+- AI istekleri için kullanım sınırları ve girdi boyutu denetimleri.
+
+### 1.1.0 - 2026-06-23
+
+- Beyin fırtınası modu: belge canlı dolarken AI ile sohbet.
+- Sihirbaz ile beyin fırtınası arasında istenen an geçiş.
+- Uygulama içinde sürüm notları ve gizlilik bildirimi.
+
+### 1.0.0 - 2026-06-01
+
+- Canlı önizlemeli dokuz adımlı sihirbaz.
+- PDF ve Word olarak dışa aktarma.
+- AI önerileri ve satır içi AI yardımcısı.
+- Türkçe ve İngilizce arayüz.
+
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/yunusatalay/gddforge-game-tool/releases/tag/v2.0.0
