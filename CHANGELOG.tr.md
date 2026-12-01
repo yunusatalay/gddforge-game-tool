@@ -10,6 +10,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.1] - 2026-12-01
+
 ### Değişti
 
 - Açık temada yüzeyler birbirinden daha net ayrılıyor: sayfa biraz daha koyu, kenarlıklar ve alanlar belirgin, metin daha koyu, arka plandaki renk lekeleri daha soluk.
@@ -86,7 +88,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/yunusatalay/gddforge-game-tool/releases/tag/v2.0.0
