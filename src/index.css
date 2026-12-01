@@ -50,6 +50,8 @@
  * GDDForge design system: "Mercan". A calm dark ground, one teal accent for
  * actions, coral for "happening now", gradients only as thin accents.
  * Colours are oklch components, so plain CSS can add alpha: oklch(var(--x) / a).
+ * Dark is the default; [data-theme="light"] on <html> swaps in the light set.
+ * public/theme.js picks the theme before the page paints.
  */
 
 @layer base {
@@ -113,7 +115,74 @@
     --sidebar-border: 31% 0.025 255;
     --sidebar-ring: 87% 0.12 198;
 
+    --glow-top: 40% 0.08 215 / 0.7;
+    --glow-corner: 42% 0.1 35 / 0.45;
+    --overlay: 0% 0 0 / 0.8;
+
     color-scheme: dark;
+  }
+
+  /* Light: warm paper ground, the same teal and coral made deep enough to read on it. */
+  :root[data-theme="light"] {
+    --background: 97.6% 0.006 85;
+    --foreground: 25% 0.03 255;
+    --ink-2: 35% 0.03 255;
+
+    --card: 99.6% 0.003 85;
+    --card-foreground: 25% 0.03 255;
+    --popover: 99.6% 0.003 85;
+    --popover-foreground: 25% 0.03 255;
+
+    --primary: 50% 0.1 200;
+    --primary-foreground: 99% 0.005 200;
+
+    --secondary: 94.5% 0.01 230;
+    --secondary-foreground: 25% 0.03 255;
+
+    --muted: 95% 0.008 230;
+    --muted-foreground: 46% 0.025 250;
+
+    --accent: 94.5% 0.01 230;
+    --accent-foreground: 25% 0.03 255;
+
+    --destructive: 54% 0.19 25;
+    --destructive-foreground: 99% 0.005 25;
+
+    --border: 89.5% 0.012 240;
+    --border-soft: 92.5% 0.01 240;
+    --border-strong: 70% 0.02 245;
+    --input: 99.6% 0.003 85;
+    --ring: 52% 0.11 200;
+
+    --teal-soft: 92% 0.04 200;
+    --coral: 55% 0.15 35;
+    --coral-soft: 93% 0.04 35;
+    --ok: 50% 0.12 165;
+    --ok-soft: 93% 0.04 165;
+
+    --paper: 97.6% 0.006 85;
+    --paper-foreground: 25% 0.03 255;
+    --paper-card: 99.8% 0.002 85;
+    --paper-muted: 46% 0.025 250;
+    --paper-border: 90% 0.01 240;
+
+    --grad-name: linear-gradient(100deg, oklch(50% 0.1 200), oklch(57% 0.15 35));
+    --shadow-paper: 0 1px 0 oklch(25% 0.03 255 / 0.05), 0 24px 48px -20px oklch(30% 0.04 255 / 0.2);
+
+    --sidebar-background: 97.6% 0.006 85;
+    --sidebar-foreground: 25% 0.03 255;
+    --sidebar-primary: 50% 0.1 200;
+    --sidebar-primary-foreground: 99% 0.005 200;
+    --sidebar-accent: 94.5% 0.01 230;
+    --sidebar-accent-foreground: 25% 0.03 255;
+    --sidebar-border: 89.5% 0.012 240;
+    --sidebar-ring: 52% 0.11 200;
+
+    --glow-top: 90% 0.05 205 / 0.75;
+    --glow-corner: 92% 0.05 40 / 0.6;
+    --overlay: 25% 0.03 255 / 0.4;
+
+    color-scheme: light;
   }
 }
 
@@ -135,8 +204,8 @@
   body {
     @apply text-foreground antialiased;
     background:
-      radial-gradient(70rem 30rem at 50% -10%, oklch(40% 0.08 215 / 0.7), transparent 72%) fixed,
-      radial-gradient(44rem 30rem at 100% 100%, oklch(42% 0.1 35 / 0.45), transparent 72%) fixed,
+      radial-gradient(70rem 30rem at 50% -10%, oklch(var(--glow-top)), transparent 72%) fixed,
+      radial-gradient(44rem 30rem at 100% 100%, oklch(var(--glow-corner)), transparent 72%) fixed,
       oklch(var(--background));
     font-family: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 1.0625rem;

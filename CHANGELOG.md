@@ -10,6 +10,10 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+
+- A light theme. It follows the system setting until you pick one with the sun/moon button in the top bar.
+
 ### Fixed
 
 - Character names in the document preview no longer break letter by letter.

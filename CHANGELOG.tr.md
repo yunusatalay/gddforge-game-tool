@@ -10,6 +10,10 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+### Eklendi
+
+- Açık tema. Üst çubuktaki güneş/ay düğmesiyle seçene kadar sistem ayarını izler.
+
 ### Düzeltildi
 
 - Belge önizlemesindeki karakter adları artık harf harf bölünmüyor.

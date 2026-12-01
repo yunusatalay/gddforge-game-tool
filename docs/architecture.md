@@ -66,6 +66,7 @@ Everything is stored in the browser. Keys are namespaced with `gddforge:`.
 | localStorage | `gddforge:last-work-mode` | What **Continue** opens |
 | localStorage | `gddforge:doc-id` | Draft identity: ties the saved chat to its draft and keeps open tabs in sync |
 | localStorage | `gddforge:lang` | Interface language |
+| localStorage | `gddforge:theme` | Light or dark theme, once chosen (until then the system setting decides) |
 | localStorage | `gddforge:preview-hidden` | Whether the wizard preview is hidden |
 | localStorage | `gddforge:ai:v1` | AI connections, **including API keys**, and the "local only" switch |
 | localStorage | `gddforge:sugg:*` | AI suggestion cache (7 days; cleared by "Start over") |

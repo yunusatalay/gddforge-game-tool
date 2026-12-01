@@ -66,6 +66,7 @@ Her şey tarayıcıda saklanır. Anahtar adları `gddforge:` ile başlar.
 | localStorage | `gddforge:last-work-mode` | **Devam et**'in neyi açacağı |
 | localStorage | `gddforge:doc-id` | Taslak kimliği: kayıtlı sohbeti taslağına bağlar, açık sekmelerin aynı taslakta kalmasını sağlar |
 | localStorage | `gddforge:lang` | Arayüz dili |
+| localStorage | `gddforge:theme` | Seçildiyse açık ya da koyu tema (seçilene kadar sistem ayarı belirler) |
 | localStorage | `gddforge:preview-hidden` | Sihirbaz önizlemesinin gizli olup olmadığı |
 | localStorage | `gddforge:ai:v1` | AI bağlantıları, **API anahtarları dahil**, ve "yalnızca yerel" anahtarı |
 | localStorage | `gddforge:sugg:*` | AI öneri önbelleği (7 gün; "Baştan başla" ile silinir) |

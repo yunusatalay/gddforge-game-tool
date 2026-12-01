@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
-import { Link2, Link2Off } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Link2, Link2Off, Moon, Sun } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { useActiveProviderLabel } from "@/hooks/use-ai-settings";
 import { openAiSettings } from "@/lib/ai/events";
+import { currentTheme, setTheme } from "@/lib/theme";
 
 interface Props {
   lang: Lang;
@@ -17,7 +18,7 @@ interface Props {
   progress?: number;
 }
 
-/** The one top bar, the same in every mode: wordmark | where you are | AI and language. */
+/** The one top bar, the same in every mode: wordmark | where you are | AI, theme and language. */
 export const AppBar = ({ lang, setLang, onHome, center, centerShort, progress }: Props) => {
   const tr = lang === "tr";
   return (
@@ -40,6 +41,7 @@ export const AppBar = ({ lang, setLang, onHome, center, centerShort, progress }:
 
         <div className="justify-self-end flex items-center gap-2">
           <AiPill lang={lang} />
+          <ThemeToggle lang={lang} />
           <LangSwitch lang={lang} setLang={setLang} />
         </div>
       </div>
@@ -77,11 +79,33 @@ const AiPill = ({ lang }: { lang: Lang }) => {
   );
 };
 
+/** Shows what a click switches to: a moon in light mode, a sun in dark mode. */
+const ThemeToggle = ({ lang }: { lang: Lang }) => {
+  const [theme, set] = useState(currentTheme);
+  const next = theme === "light" ? "dark" : "light";
+  const tr = lang === "tr";
+  const label = next === "light" ? (tr ? "Açık temaya geç" : "Switch to light theme") : tr ? "Koyu temaya geç" : "Switch to dark theme";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setTheme(next);
+        set(next);
+      }}
+      aria-label={label}
+      title={label}
+      className="inline-flex items-center justify-center h-9 w-9 rounded-full border border-border text-ink2 hover:text-foreground hover:border-border-strong transition-colors focus-ring"
+    >
+      {next === "light" ? <Sun aria-hidden="true" className="h-4 w-4" /> : <Moon aria-hidden="true" className="h-4 w-4" />}
+    </button>
+  );
+};
+
 const LangSwitch = ({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) => (
   <span
     role="radiogroup"
     aria-label={lang === "tr" ? "Dil" : "Language"}
-    className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-card text-sm"
+    className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-muted text-sm"
   >
     {(["tr", "en"] as const).map((l) => (
       <button
