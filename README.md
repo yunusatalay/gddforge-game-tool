@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 | | |
 |---|---|
-| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals and tech (engine, platforms, audience), and a final review. Each step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
+| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals and tech (engine, platforms, audience), and a final review. Each question step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
 | **Chat mode** | Describe your idea in your own words. The AI asks follow-up questions and fills in the document as you talk. Didn't like a change? **Undo last AI change** puts the document back. The conversation is saved, so a reload doesn't lose it. |
 | **AI co-writer** | Ask the AI to draft or improve any text field. You review the draft before it is applied. |
 | **Similar games** | See existing games with a similar idea, for inspiration and positioning. |
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 ## Getting started
 
-1. Open the app and choose **Wizard** to go step by step, or **Chat** to talk it through with AI.
+1. Open the app and choose **Step by step** to go through the wizard, or **By chatting** to talk it through with AI.
 2. Your progress is saved automatically in your browser. Click the **GDDForge** logo any time to go back to the main menu; your draft stays, and **Continue** picks up where you left off.
 3. On the last step, download your document.
 
@@ -58,11 +58,11 @@ No sign-up is needed. To use AI features, connect a provider first (below).
 
 ## Connecting AI
 
-The quickest way: pick **Chat** on the main menu. If no AI is connected yet, GDDForge asks for one right away: open the Google AI Studio key page, create a free key, paste it and press **Connect and start**. The key is tested before it is saved.
+The quickest way: pick **By chatting** on the main menu. If no AI is connected yet, GDDForge asks for one right away: open the Google AI Studio key page, create a free key, paste it and press **Connect and start**. The key is tested before it is saved.
 
 ![Quick AI setup when starting Chat](docs/images/quick-connect-en.png)
 
-You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
+You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, use **Add Ollama** below the key field. For several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
 
 ![AI settings with provider cards](docs/images/ai-settings-en.png)
 

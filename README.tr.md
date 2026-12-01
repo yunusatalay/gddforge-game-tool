@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 | | |
 |---|---|
-| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve teknik bilgiler (motor, platform, hedef kitle) ve son inceleme. Her adımda, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
+| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve teknik bilgiler (motor, platform, hedef kitle) ve son inceleme. Soru içeren her adımda, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
 | **Sohbet modu** | Fikrini kendi cümlelerinle anlat. AI sorular sorar ve konuştukça belgeyi doldurur. Bir değişikliği beğenmedin mi? **Son AI değişikliğini geri al** belgeyi eski hâline döndürür. Sohbet kaydedilir; sayfayı yenilesen de kaybolmaz. |
 | **AI ile yazım** | Herhangi bir metin alanı için taslak yazdır ya da metnini geliştirt. Taslak, sen onaylamadan uygulanmaz. |
 | **Benzer oyunlar** | İlham almak ve oyununu konumlandırmak için benzer fikirdeki oyunları gör. |
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 ## Başlarken
 
-1. Uygulamayı aç; adım adım ilerlemek için **Sihirbaz**'ı, AI ile konuşarak ilerlemek için **Sohbet**'i seç.
+1. Uygulamayı aç; sihirbazla ilerlemek için **Adım adım**'ı, AI ile konuşarak ilerlemek için **Sohbet ederek**'i seç.
 2. İlerlemen tarayıcına otomatik olarak kaydedilir. **GDDForge** logosuna tıklayınca istediğin an ana menüye dönersin; taslağın silinmez, **Devam et** kaldığın yerden açar.
 3. Son adımda belgeni indir.
 
@@ -58,11 +58,11 @@ Kayıt olman gerekmez. AI özelliklerini kullanmak için önce bir sağlayıcı 
 
 ## AI bağlama
 
-En kısa yol: ana menüde **Sohbet**'i seç. Henüz bağlı bir AI yoksa GDDForge hemen sorar: Google AI Studio'nun anahtar sayfasını aç, ücretsiz bir anahtar oluştur, yapıştır ve **Bağla ve başla**'ya bas. Anahtar kaydedilmeden önce denenir.
+En kısa yol: ana menüde **Sohbet ederek**'i seç. Henüz bağlı bir AI yoksa GDDForge hemen sorar: Google AI Studio'nun anahtar sayfasını aç, ücretsiz bir anahtar oluştur, yapıştır ve **Bağla ve başla**'ya bas. Anahtar kaydedilmeden önce denenir.
 
 ![Sohbet başlarken hızlı AI kurulumu](docs/images/quick-connect-tr.png)
 
-Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model, sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
+Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model için anahtar alanının altındaki **Ollama'yı ekle** düğmesini kullan. Sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
 
 ![Sağlayıcı kartlarıyla AI ayarları](docs/images/ai-settings-tr.png)
 

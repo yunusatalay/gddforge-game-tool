@@ -2,6 +2,7 @@ import { GddState } from "@/lib/gddTypes";
 import { Lang, dicts, techLabel } from "@/lib/i18n";
 import { genreLabel } from "@/lib/genre";
 import { motion } from "motion/react";
+import { TOTAL_STEPS } from "@/components/wizard/types";
 
 import { cleanTags as cleanBody } from "@/lib/textClean";
 
@@ -183,7 +184,7 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
             );
           })}
         </ol>
-        {!readOnly && (
+        {!readOnly && step < TOTAL_STEPS && (
           <p className="mt-6 text-sm text-paper-muted leading-relaxed">
             {step > 0 ? t.docNoteWizard : t.docNoteChat}
           </p>
