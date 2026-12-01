@@ -10,6 +10,10 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Security
+
+- Updated cross-spawn, a build-time dependency, to 7.1.2 to fix a command injection issue on Windows. The published site is not affected.
+
 ## [2.1.0] - 2026-12-01
 
 ### Added

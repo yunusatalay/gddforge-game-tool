@@ -10,6 +10,10 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+### Güvenlik
+
+- Derleme sırasında kullanılan cross-spawn bağımlılığı, Windows'taki bir komut enjeksiyonu açığı için 7.1.2'ye güncellendi. Yayındaki site bundan etkilenmiyor.
+
 ## [2.1.0] - 2026-12-01
 
 ### Eklendi
