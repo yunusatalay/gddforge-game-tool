@@ -319,7 +319,7 @@ const tr: Dict = {
   remove: "Sil",
 
   step6Title: "Sahneler",
-  step6Q: "Oyununun ana sahneleri ya da bölümleri nelerdir? (1–10)",
+  step6Q: "Oyununun ana sahneleri ya da bölümleri nelerdir? (1–\u206010)",
   scenePh: "Sahne / bölüm adı",
   addScene: "Sahne ekle",
 
@@ -532,7 +532,7 @@ const en: Dict = {
   remove: "Remove",
 
   step6Title: "Scenes",
-  step6Q: "What are the main scenes or levels? (1–10)",
+  step6Q: "What are the main scenes or levels? (1–\u206010)",
   scenePh: "Scene / level name",
   addScene: "Add scene",
 

@@ -10,6 +10,12 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+### Düzeltildi
+
+- Belge önizlemesindeki karakter adları artık harf harf bölünmüyor.
+- Önizlemedeki motor, platform ve kitle etiketleri dar ekranlarda bütün olarak alt satıra geçiyor.
+- Sahneler sorusundaki "(1–10)" tek satırda kalıyor.
+
 ## [2.0.1] - 2026-12-01
 
 ### Düzeltildi

@@ -10,6 +10,12 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Fixed
+
+- Character names in the document preview no longer break letter by letter.
+- The engine, platform and audience labels in the preview wrap as a whole on narrow screens.
+- "(1–10)" in the scenes question stays on one line.
+
 ## [2.0.1] - 2026-12-01
 
 ### Fixed

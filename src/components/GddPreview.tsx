@@ -67,8 +67,10 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
           {gdd.characters
             .filter((c) => c.name.trim() || c.role.trim())
             .map((c) => (
-              <li key={c.id} className="flex gap-2">
-                <span className="font-medium">{c.name || "—"}</span>
+              // Plain text flow, not flex: with wrap-anywhere a flex item's
+              // min width drops to one letter, so names broke mid-word.
+              <li key={c.id}>
+                <span className="font-medium">{c.name || "—"}</span>{" "}
                 <span className="text-paper-muted">— {c.role || "—"}</span>
               </li>
             ))}
@@ -109,7 +111,7 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
       node: (
         <div className="space-y-3">
           <Prose text={gdd.goals} lang={lang} />
-          <div className="grid grid-cols-3 gap-3 pt-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-3 pt-2">
             <KV label={t.engine} value={gdd.tech.engine ? techLabel(t, gdd.tech.engine) : ""} />
             <KV
               label={t.platform}
