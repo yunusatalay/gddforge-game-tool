@@ -28,7 +28,7 @@ describe("Markdown export", () => {
   it("has every section, in order, with the user's text kept", () => {
     const md = gddToMarkdown(sample, "en", new Date("2026-01-02T12:00:00Z"));
     expect(md.startsWith("# Lantern Keeper\n")).toBe(true);
-    const order = ["## Game Info", "## Vision", "## Core Mechanics", "## Story", "## Characters", "## Scenes", "## Interface", "## Goals", "## Technical Specification"];
+    const order = ["## Game Info", "## Vision", "## Core Mechanics", "## Story", "## Characters", "## Scenes", "## Interface", "## Goals", "## Technical Specifications"];
     const positions = order.map((h) => md.indexOf(h));
     expect(positions.every((p) => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);

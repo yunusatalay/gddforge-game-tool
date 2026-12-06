@@ -213,6 +213,7 @@ Sırada olabilecek fikirler. Öneri ve pull request'ler memnuniyetle karşılan�
 
 - Katkılar memnuniyetle karşılanır. Ayrıntılar [CONTRIBUTING.tr.md](.github/CONTRIBUTING.tr.md) dosyasında.
 - Güvenlik açıklarını lütfen [SECURITY.tr.md](.github/SECURITY.tr.md) dosyasında anlatıldığı gibi gizli olarak bildir.
+- Katılan herkes [davranış kurallarına](.github/CODE_OF_CONDUCT.tr.md) uyar.
 
 ## Lisans
 

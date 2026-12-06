@@ -10,6 +10,20 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-06
+
+### Changed
+
+- Exports no longer list the example games of the chosen genre under "Similar games". The wizard still shows them, now labelled "Examples of the genre", as a hint only.
+- The English name of the last section is "Technical Specifications", matching the Turkish one.
+- The privacy dialog says the hosting service depends on where the copy runs, with Cloudflare Pages named for gddforge.yunusatalay.com.
+- `Strict-Transport-Security` now includes `includeSubDomains`.
+- New README screenshots and tour, showing the current interface.
+
+### Added
+
+- A code of conduct, in English and Turkish.
+
 ## [2.1.2] - 2026-12-06
 
 ### Fixed
@@ -106,7 +120,8 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0

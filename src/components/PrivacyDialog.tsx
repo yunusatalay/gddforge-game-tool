@@ -23,7 +23,7 @@ const copy = {
         icon: Bot,
         heading: "AI ve harici hizmetler",
         items: [
-          "GDDForge'un hesap sistemi, veritabanı ya da arka uç sunucusu yok. Sayfa dosyaları Cloudflare Pages üzerinden sunulur. Cloudflare, her sitede olduğu gibi IP adresi ve tarayıcı bilgisi içeren standart istek kayıtlarını görür. Uygulama çerez kullanmaz, analiz ya da izleme aracı içermez.",
+          "GDDForge'un hesap sistemi, veritabanı ya da arka uç sunucusu yok. Sayfa dosyalarını bir barındırma hizmeti sunar (gddforge.yunusatalay.com için Cloudflare Pages). Bu hizmet, her sitede olduğu gibi IP adresi ve tarayıcı bilgisi içeren standart istek kayıtlarını görür. Uygulama çerez kullanmaz, analiz ya da izleme aracı içermez.",
           "AI özellikleri isteğe bağlıdır ve yalnızca kendi anahtarını ya da kendi bilgisayarındaki Ollama'yı bağlarsan çalışır. AI kullandığında, isteğe göre belgenin ilgili bölümleri ya da tamamı ve sohbet mesajların tarayıcından doğrudan seçtiğin sağlayıcıya (Google Gemini, OpenRouter, Groq, kendi bilgisayarındaki Ollama ya da senin girdiğin özel bir uç nokta) gider. Bu verinin nasıl işleneceğini o sağlayıcının kendi koşulları belirler; örneğin Gemini'nin ücretsiz katmanında Google, gönderilen metni ürünlerini geliştirmek için kullanabilir.",
           "Öneri isteği yalnızca sen istediğinde gider. AI ayarlarında \"Yazarken AI önerileri getir\" açıksa, yazmaya her ara verdiğinde metnin sağlayıcıya gönderilir.",
           "Birden fazla sağlayıcı bağladıysan, biri yanıt vermezse metnin sıradakine gönderilir. Metnin bilgisayarından hiç çıkmasın istiyorsan AI ayarlarında \"Yalnızca bu bilgisayarda çalışan AI'yı kullan\" seçeneğini aç.",
@@ -67,7 +67,7 @@ const copy = {
         icon: Bot,
         heading: "AI and external services",
         items: [
-          "GDDForge has no accounts, no database and no backend server. The page files are served by Cloudflare Pages, which, like any host, sees standard request logs such as IP address and browser. The app sets no cookies and has no analytics or tracking.",
+          "GDDForge has no accounts, no database and no backend server. The page files come from a web host (Cloudflare Pages for gddforge.yunusatalay.com), which, like any host, sees standard request logs such as IP address and browser. The app sets no cookies and has no analytics or tracking.",
           "AI features are optional and only work if you connect your own key or Ollama on your own computer. When you use AI, the relevant parts of your document (or all of it) and your chat messages go straight from your browser to the provider you picked (Google Gemini, OpenRouter, Groq, Ollama on your own computer, or a custom endpoint you entered). That provider's own terms decide how it is handled; on Gemini's free tier, for example, Google may use what you send to improve its products.",
           "A suggestion request only goes out when you ask. If \"Get AI suggestions while typing\" is on in the AI settings, your text is sent each time you pause typing.",
           "If you connect several providers and one doesn't answer, your text is sent to the next one. To keep your text on your computer, turn on \"Only use AI running on this computer\" in the AI settings.",

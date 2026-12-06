@@ -59,6 +59,6 @@ Bir test bu üçünün tutarlı olduğunu denetler. Etiket `main` üzerinde `v<x
 
 ## Hata ve fikir bildirme
 
-Issue şablonlarını kullan. Güvenlik sorunları için herkese açık issue açmak yerine [SECURITY.tr.md](SECURITY.tr.md) dosyasındaki adımları izle.
+Issue şablonlarını kullan ve [davranış kurallarına](CODE_OF_CONDUCT.tr.md) uy. Güvenlik sorunları için herkese açık issue açmak yerine [SECURITY.tr.md](SECURITY.tr.md) dosyasındaki adımları izle.
 
 Katkı vererek katkının [MIT lisansı](../LICENSE) ile lisanslanmasını kabul etmiş olursun.

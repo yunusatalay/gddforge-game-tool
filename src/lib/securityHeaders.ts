@@ -51,7 +51,7 @@ export function headersFile(basePath = "/"): string {
       [
         `Content-Security-Policy: ${CSP}; frame-ancestors 'none'`,
         // AI keys live on this origin, so never let a first visit stay on plain http.
-        "Strict-Transport-Security: max-age=31536000",
+        "Strict-Transport-Security: max-age=31536000; includeSubDomains",
         "X-Content-Type-Options: nosniff",
         "Referrer-Policy: strict-origin-when-cross-origin",
         "X-Frame-Options: DENY",

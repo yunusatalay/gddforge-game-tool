@@ -213,6 +213,7 @@ Ideas for what comes next. Suggestions and pull requests are welcome. What chang
 
 - Contributions are welcome. See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - Please report security issues privately, as described in [SECURITY.md](.github/SECURITY.md).
+- Everyone taking part follows the [code of conduct](.github/CODE_OF_CONDUCT.md).
 
 ## License
 

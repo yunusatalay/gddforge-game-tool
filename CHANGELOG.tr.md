@@ -10,6 +10,20 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.3] - 2026-12-06
+
+### Değişti
+
+- Dışa aktarılan belgeler, seçilen türün örnek oyunlarını artık "Benzer oyunlar" başlığıyla listelemiyor. Sihirbaz bunları "Bu türden örnekler" adıyla, yalnızca ipucu olarak göstermeye devam ediyor.
+- Son bölümün İngilizce adı, Türkçesiyle aynı şekilde çoğul: "Technical Specifications".
+- Gizlilik penceresi, barındırma hizmetinin kopyanın çalıştığı yere bağlı olduğunu söylüyor; gddforge.yunusatalay.com için Cloudflare Pages adını veriyor.
+- `Strict-Transport-Security` başlığına `includeSubDomains` eklendi.
+- README ekran görüntüleri ve tanıtım animasyonu güncel arayüzle yenilendi.
+
+### Eklendi
+
+- İngilizce ve Türkçe davranış kuralları.
+
 ## [2.1.2] - 2026-12-06
 
 ### Düzeltildi
@@ -106,7 +120,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0

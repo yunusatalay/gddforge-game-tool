@@ -1,6 +1,5 @@
 import { fileBase, forExport } from "./textClean";
 import { genreLabel } from "./genre";
-import { CATEGORIES } from "./categories";
 import type { GddState } from "./gddTypes";
 import { dicts, techLabel, type Lang } from "./i18n";
 import { BRAND, SITE_URL } from "./site";
@@ -87,14 +86,12 @@ export function gddToMarkdown(raw: GddState, lang: Lang, now = new Date()): stri
     .filter((c) => c.name.trim() || c.role.trim())
     .map((c) => `**${inline(c.name) || "—"}** — ${inline(c.role) || "—"}`);
   const scenes = state.scenes.map((s) => inline(s.name)).filter(Boolean);
-  const references = state.category ? CATEGORIES[state.category].references : [];
 
   const parts = [
     `# ${title}`,
     `_${t.docCover} · ${category} · ${t.docCreated}: ${created}_`,
     `## ${t.docSection.info}`,
-    `- **${t.step1GameName}:** ${inline(state.gameName) || none}\n- **${t.step1Category}:** ${category}` +
-      (references.length ? `\n- **${t.similarGames}:** ${references.join(", ")}` : ""),
+    `- **${t.step1GameName}:** ${inline(state.gameName) || none}\n- **${t.step1Category}:** ${category}`,
     `## ${t.docSection.vision}`,
     block(state.vision, none),
     `## ${t.docSection.mechanics}`,

@@ -95,7 +95,7 @@ type Dict = {
   genreNone: string;
   /** "Devam: Vizyon" */
   continueTo: string;
-  similarGames: string;
+  genreExamples: string;
 
   step2Title: string;
   step2Q: string;
@@ -301,7 +301,7 @@ const tr: Dict = {
   step1OtherPh: "Örn. ritim platform",
   genreNone: "Henüz seçilmedi",
   continueTo: "Devam",
-  similarGames: "Benzer oyunlar",
+  genreExamples: "Bu türden örnekler",
 
   step2Title: "Vizyon",
   step2Q: "Oyununun ana vizyonu nedir?",
@@ -519,7 +519,7 @@ const en: Dict = {
   step1OtherPh: "e.g. rhythm platformer",
   genreNone: "Not chosen yet",
   continueTo: "Next",
-  similarGames: "Similar games",
+  genreExamples: "Examples of the genre",
 
   step2Title: "Vision",
   step2Q: "What is the core vision of your game?",
@@ -631,7 +631,7 @@ const en: Dict = {
     scenes: "Scenes",
     ui: "Interface",
     goals: "Goals",
-    tech: "Technical Specification",
+    tech: "Technical Specifications",
   },
   docContents: "Contents",
   pdfFontFallbackTitle: "The PDF used a fallback font",

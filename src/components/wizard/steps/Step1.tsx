@@ -138,7 +138,7 @@ export const Step1 = ({
           className="space-y-2"
         >
           <div className="label-quiet">
-            {t.similarGames}
+            {t.genreExamples}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {refs.map((r) => (

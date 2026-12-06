@@ -48,6 +48,6 @@ A release moves those lines under a new version heading. The same version and da
 
 ## Reporting bugs and ideas
 
-Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+Use the issue templates, and keep to the [code of conduct](CODE_OF_CONDUCT.md). For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 By contributing, you agree that your contribution is licensed under the [MIT license](../LICENSE).

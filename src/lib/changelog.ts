@@ -9,6 +9,20 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.3",
+    date: "2026-12-06",
+    highlights: [
+      {
+        tr: "İndirilen belge yalnızca senin yazdıklarını içeriyor: türün örnek oyunları artık belgeye eklenmiyor.",
+        en: "The downloaded document holds only what you wrote: the genre's example games are no longer added to it.",
+      },
+      {
+        tr: "Gizlilik penceresi her kopya için doğru; projeye davranış kuralları eklendi.",
+        en: "The privacy dialog is right for every copy, and the project has a code of conduct.",
+      },
+    ],
+  },
+  {
     version: "2.1.2",
     date: "2026-12-06",
     highlights: [

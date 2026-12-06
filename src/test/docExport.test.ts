@@ -257,3 +257,23 @@ describe("PDF long text and font fallback", () => {
     }
   });
 });
+
+describe("genre examples", () => {
+  // The wizard shows a few known games per genre as a hint. The user never
+  // picked them, so they must not appear in the document as if they had.
+  it("stay out of the PDF, DOCX and Markdown", async () => {
+    const { gddToMarkdown } = await import("@/lib/markdownExport");
+    spyState.on = true;
+    spyState.drawn = [];
+    buildPdf(full, "en", { fonts, now });
+    spyState.on = false;
+    const pdfText = spyState.drawn.map((d) => d.text).join(" ");
+    const docx = unzip(await Packer.toBuffer(buildDocx(full, "en", now))).get("word/document.xml")!;
+    const md = gddToMarkdown(full, "en", now);
+    for (const out of [pdfText, docx, md]) {
+      expect(out).not.toContain("Resident Evil");
+      expect(out).not.toContain("Silent Hill");
+    }
+    expect(pdfText).toContain("Horror");
+  });
+});

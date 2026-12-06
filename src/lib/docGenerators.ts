@@ -23,7 +23,6 @@ import {
   HeadingLevel,
   WidthType,
 } from "docx";
-import { CATEGORIES } from "./categories";
 import { GddState } from "./gddTypes";
 import { dicts, Lang, T as Dict, techLabel } from "./i18n";
 import { fileBase, forExport, withoutEmoji } from "./textClean";
@@ -110,7 +109,6 @@ interface DocModel {
   title: string;
   category: string;
   hasCategory: boolean;
-  references: string[];
   logline: string;
   created: string;
   characters: Array<{ name: string; role: string }>;
@@ -133,7 +131,6 @@ export function buildModel(state: GddState, lang: Lang, now: Date): DocModel {
     title: oneLine(state.gameName) || t.untitled,
     category: genreLabel(state, t.categories) || none,
     hasCategory: !!state.category,
-    references: state.category ? CATEGORIES[state.category].references : [],
     logline: coverLogline(state.vision),
     created: now.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }),
     characters: state.characters
@@ -454,29 +451,6 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
         rows = Math.max(rows, lines.length);
       });
       y += 18 + (rows - 1) * 16 + 24;
-
-      if (m.references.length) {
-        ensure(46);
-        label(t.similarGames, MX, y);
-        y += 12;
-        font("normal", 9.5, BODY);
-        let x = MX;
-        const chipH = 19;
-        for (const full of m.references) {
-          const ref = fitWidth(full, CW - 16);
-          const w = doc.getTextWidth(ref) + 16;
-          if (x + w > MX + CW) {
-            x = MX;
-            y += chipH + 6;
-          }
-          doc.setDrawColor(RULE[0], RULE[1], RULE[2]);
-          doc.setLineWidth(0.8);
-          doc.roundedRect(x, y, w, chipH, 9.5, 9.5, "S");
-          doc.text(ref, x + 8, y + 13);
-          x += w + 6;
-        }
-        y += chipH + 4;
-      }
     } else if (s.id === "characters") {
       if (!m.characters.length) {
         empty();
@@ -735,12 +709,6 @@ export function buildDocx(raw: GddState, lang: Lang, now: Date = new Date()): Do
           ],
         }),
       ];
-      if (m.references.length) {
-        out.push(
-          new Paragraph({ spacing: { before: 200 }, children: [labelRun(t.similarGames)] }),
-          new Paragraph({ spacing: { after: 160 }, children: [new TextRun(m.references.join("  ·  "))] }),
-        );
-      }
       return out;
     }
     if (id === "characters") {
