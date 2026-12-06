@@ -26,7 +26,7 @@ import {
 import { CATEGORIES } from "./categories";
 import { GddState } from "./gddTypes";
 import { dicts, Lang, T as Dict, techLabel } from "./i18n";
-import { forExport } from "./textClean";
+import { fileBase, forExport, withoutEmoji } from "./textClean";
 import { downloadBlob } from "./download";
 import { BRAND, SITE_URL, aroundBrand } from "./site";
 
@@ -154,11 +154,7 @@ export function buildModel(state: GddState, lang: Lang, now: Date): DocModel {
 
 /** File name for a downloaded document, e.g. `Son-Fener.pdf`. Keeps non-English letters. */
 export function docFilename(gdd: GddState, ext: "pdf" | "docx"): string {
-  const base = gdd.gameName
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+  const base = fileBase(gdd.gameName);
   return `${base || "gdd"}.${ext}`;
 }
 
@@ -224,7 +220,7 @@ function registerFonts(doc: jsPDF, fonts: PdfFonts) {
  * Pure apart from jsPDF, so tests and scripts can call it without a browser.
  */
 export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | null; now?: Date } = {}): jsPDF {
-  const state = forExport(raw);
+  const state = withoutEmoji(forExport(raw));
   const m = buildModel(state, lang, opts.now ?? new Date());
   const { t } = m;
   const upper = (s: string) => s.toLocaleUpperCase(m.locale);

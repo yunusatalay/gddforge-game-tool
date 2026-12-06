@@ -1,7 +1,7 @@
 import { CATEGORIES, CategoryId } from "./categories";
 import { GddState, MAX_CHARACTERS, MAX_SCENES, TechSpec } from "./gddTypes";
 import { cleanCategoryOther } from "./genre";
-import { cleanText } from "./textClean";
+import { cleanText, fileBase } from "./textClean";
 
 /**
  * Local draft autosave. The GDD never leaves the browser: it is written to
@@ -314,10 +314,6 @@ export function readGddJson(text: string): { gdd: GddState; trimmed: number } | 
 }
 
 export function gddJsonFilename(gdd: GddState): string {
-  const base = gdd.gameName
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+  const base = fileBase(gdd.gameName);
   return `${base || "gdd"}.gddforge.json`;
 }

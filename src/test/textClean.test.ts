@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, forExport } from "@/lib/textClean";
+import { cleanText, fileBase, forExport, withoutEmoji } from "@/lib/textClean";
 import { blankGdd, readGddJson, sanitizeGdd } from "@/lib/gddStorage";
 import { cleanSuggestions } from "@/lib/aiSuggestions";
 import { extractDraft } from "@/lib/aiChat";
@@ -76,5 +76,23 @@ describe("every way text comes in is cleaned", () => {
     expect(g.vision).toBe("xy");
     expect(g.characters[0]).toMatchObject({ name: "n", role: "r " });
     expect(g.scenes[0].name).toBe("s");
+  });
+});
+
+describe("decomposed text and emoji", () => {
+  const nfd = "Şehir"; // "Şehir" as macOS often pastes it
+
+  it("joins decomposed letters back into one character", () => {
+    expect(cleanText(nfd)).toBe("Şehir");
+  });
+
+  it("keeps a decomposed name as one word in file names", () => {
+    expect(fileBase(`${nfd} Fener`)).toBe("Şehir-Fener");
+  });
+
+  it("drops emoji for the PDF but keeps the © ® ™ marks", () => {
+    const g = withoutEmoji({ ...blankGdd(), gameName: "Space 🚀 Run™", vision: "👍🏽 fun © 2026 ❤️" });
+    expect(g.gameName).toBe("Space Run™");
+    expect(g.vision).toBe("fun © 2026");
   });
 });

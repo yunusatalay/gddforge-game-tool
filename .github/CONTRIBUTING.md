@@ -13,7 +13,7 @@ npm install
 npm run dev        # http://localhost:8080
 ```
 
-No environment variables or secrets are needed. To try AI features, connect a free key in the app's **AI** settings.
+No environment variables or secrets are needed. To try AI features, connect a free key with the app's **Connect AI** button.
 
 ## Before you open a pull request
 
@@ -22,8 +22,10 @@ Make sure these pass. CI runs the same checks.
 ```bash
 npm run lint
 npx tsc -p tsconfig.app.json --noEmit
+npx tsc -p tsconfig.node.json --noEmit
 npm test
 npm run build
+npm audit --omit=dev --audit-level=high
 ```
 
 ## Guidelines

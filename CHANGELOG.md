@@ -10,6 +10,24 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-06
+
+### Fixed
+
+- Typing into a field that is already full no longer cuts characters off its end; the field simply takes no more.
+- In chat mode, a reply no longer duplicates a character or scene when the list has an empty row.
+- The quick replies in chat (skip, clarify, finish) no longer clear what you were typing.
+- Pressing Enter to confirm a word in a Japanese, Chinese or Korean input method no longer sends the chat message.
+- A tab left open across an update now says to reload when PDF or Word download fails, instead of showing a generic error.
+- If the page hits an unexpected error, it shows a reload button and says the draft is saved, instead of going blank.
+- Letters pasted in decomposed form (common on macOS) are joined, so "Şehir" no longer becomes `S-ehir.pdf`.
+- Emoji no longer print as empty boxes in the PDF; they are left out there and kept in Word and Markdown.
+- The privacy dialog now lists every setting kept in the browser, including the theme and the draft id.
+
+### Security
+
+- Updated DOMPurify, a dependency of the PDF library, to 3.5.1. GDDForge never used the affected option, so the site was not exposed.
+
 ## [2.1.1] - 2026-12-01
 
 ### Changed
@@ -88,7 +106,8 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1

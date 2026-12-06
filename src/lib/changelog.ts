@@ -9,6 +9,24 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.2",
+    date: "2026-12-06",
+    highlights: [
+      {
+        tr: "Dolu bir alana yazınca metnin sonu artık silinmiyor; sohbetteki hızlı cevaplar yazdığını koruyor.",
+        en: "Typing into a full field no longer cuts off its end, and chat quick replies keep what you typed.",
+      },
+      {
+        tr: "Beklenmedik bir hatada sayfa boş kalmıyor; güncellemeden sonra indirme için yenileme uyarısı çıkıyor.",
+        en: "An unexpected error no longer leaves a blank page, and after an update you're told to reload before downloading.",
+      },
+      {
+        tr: "PDF'te emojiler boş kutu olarak çıkmıyor; macOS'tan yapıştırılan Türkçe harfler dosya adını bozmuyor.",
+        en: "Emoji no longer print as boxes in the PDF, and Turkish letters pasted from macOS keep file names intact.",
+      },
+    ],
+  },
+  {
     version: "2.1.1",
     date: "2026-12-01",
     highlights: [

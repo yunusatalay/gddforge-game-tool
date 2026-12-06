@@ -120,6 +120,7 @@ export const Step5 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
               value={c.name}
               data-row={i}
               data-col="name"
+              maxLength={80}
               onChange={(e) => upd(c.id, "name", e.target.value)}
               onKeyDown={(e) => onKey(e, i, "name")}
               onPaste={(e) => onPaste(e, i)}
@@ -132,6 +133,7 @@ export const Step5 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
               value={c.role}
               data-row={i}
               data-col="role"
+              maxLength={80}
               onChange={(e) => upd(c.id, "role", e.target.value)}
               onKeyDown={(e) => onKey(e, i, "role")}
               onPaste={(e) => onPaste(e, i)}
@@ -231,6 +233,7 @@ export const Step6 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
               value={s.name}
               data-row={i}
               data-col="name"
+              maxLength={100}
               onChange={(e) => upd(s.id, e.target.value)}
               onKeyDown={(e) => onKey(e, i)}
               onPaste={(e) => onPaste(e, i)}

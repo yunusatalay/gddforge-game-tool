@@ -191,7 +191,7 @@ export const InlineAiDraft = ({
                 disabled={streaming}
                 className="bg-input border-border resize-none min-h-[40px] max-h-28 text-sm"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
                     ask(input);
                   }

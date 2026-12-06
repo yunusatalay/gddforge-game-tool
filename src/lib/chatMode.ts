@@ -52,15 +52,19 @@ export function sanitizeUpdates(raw: unknown): ChatResponse["updates"] {
   const r = raw as Record<string, unknown>;
   const out: ChatResponse["updates"] = {};
 
-  if (typeof r.gameName === "string" && r.gameName.trim()) out.gameName = s(r.gameName, 80, true);
+  // A value that cleans down to nothing (only invisible characters) never blanks a field.
+  const name = s(r.gameName, 80, true);
+  if (name) out.gameName = name;
   if (typeof r.category === "string" && VALID_CATEGORIES.has(r.category)) {
     out.category = r.category as GddState["category"];
   }
-  if (typeof r.categoryOther === "string" && r.categoryOther.trim()) {
-    out.categoryOther = cleanCategoryOther(r.categoryOther).trim();
+  if (typeof r.categoryOther === "string") {
+    const other = cleanCategoryOther(r.categoryOther).trim();
+    if (other) out.categoryOther = other;
   }
   for (const k of ["vision", "mechanics", "story", "ui", "goals"] as const) {
-    if (typeof r[k] === "string" && (r[k] as string).trim()) out[k] = s(r[k], 4000);
+    const text = s(r[k], 4000);
+    if (text) out[k] = text;
   }
   if (Array.isArray(r.characters)) {
     const chars = r.characters
@@ -241,20 +245,26 @@ export function applyUpdates(prev: GddState, updates: ChatResponse["updates"]): 
 
   // Lists merge row by row: a reply with fewer rows than the document never
   // deletes the rest, whether the model forgot them or was told to.
+  // The snapshot the model sees leaves out empty rows, so its reply lines up
+  // with the filled rows only; empty rows move to the end.
   if (updates.characters && updates.characters.length) {
-    next.characters = mergeRows(prev.characters, updates.characters, MAX_CHARACTERS, (old, c) => ({
+    next.characters = mergeRows(filledFirst(prev.characters, (c) => !!(c.name || c.role)), updates.characters, MAX_CHARACTERS, (old, c) => ({
       id: old?.id ?? crypto.randomUUID(),
       name: c.name || "",
       role: c.role || "",
     }));
   }
   if (updates.scenes && updates.scenes.length) {
-    next.scenes = mergeRows(prev.scenes, updates.scenes, MAX_SCENES, (old, s) => ({
+    next.scenes = mergeRows(filledFirst(prev.scenes, (x) => !!x.name), updates.scenes, MAX_SCENES, (old, s) => ({
       id: old?.id ?? crypto.randomUUID(),
       name: s.name || "",
     }));
   }
   return next;
+}
+
+function filledFirst<Row>(rows: Row[], filled: (r: Row) => boolean): Row[] {
+  return [...rows.filter(filled), ...rows.filter((r) => !filled(r))];
 }
 
 function mergeRows<Row, Upd>(prev: Row[], upd: Upd[], max: number, make: (old: Row | undefined, u: Upd) => Row): Row[] {

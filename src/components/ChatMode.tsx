@@ -85,13 +85,14 @@ export const ChatMode = ({
     inputRef.current?.focus();
   }, [done]);
 
-  const handleSend = async (raw: string) => {
+  // Quick replies (skip, clarify, finish) leave the user's half-typed text in the box.
+  const handleSend = async (raw: string, quick = false) => {
     const text = raw.trim();
     if (!text || thinking) return;
     const userMsg: ChatMsg = { role: "user", content: text };
     const history = messages;
     setMessages([...history, userMsg]);
-    setInput("");
+    if (!quick) setInput("");
     setError(null);
     setThinking(true);
     const ctrl = new AbortController();
@@ -123,7 +124,7 @@ export const ChatMode = ({
       // The failed message comes off the chat and back into the box, so the
       // history never holds an error or two user turns in a row.
       setMessages(history);
-      setInput(text);
+      if (!quick) setInput(text);
       setError(kind);
       if (kind === "not_configured") openAiSettings();
     } finally {
@@ -358,9 +359,10 @@ export const ChatMode = ({
           <Textarea
             ref={inputRef}
             value={input}
+            maxLength={2000}
             onChange={(e) => setInput(e.target.value.slice(0, 2000))}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 handleSend(input);
               }
@@ -376,7 +378,7 @@ export const ChatMode = ({
               <button
                 type="button"
                 disabled={thinking}
-                onClick={() => handleSend(t.chatSkipMsg)}
+                onClick={() => handleSend(t.chatSkipMsg, true)}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
               >
                 {t.chatSkip}
@@ -385,7 +387,7 @@ export const ChatMode = ({
               <button
                 type="button"
                 disabled={thinking}
-                onClick={() => handleSend(t.chatClarifyMsg)}
+                onClick={() => handleSend(t.chatClarifyMsg, true)}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
               >
                 {t.chatClarify}
@@ -394,7 +396,7 @@ export const ChatMode = ({
               <button
                 type="button"
                 disabled={thinking}
-                onClick={() => handleSend(t.chatFinishMsg)}
+                onClick={() => handleSend(t.chatFinishMsg, true)}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-full focus-ring disabled:opacity-40"
               >
                 {t.chatFinish}

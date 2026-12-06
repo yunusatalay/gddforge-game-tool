@@ -1,7 +1,7 @@
 {
   "name": "gddforge",
   "private": true,
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Browser-only Game Design Document builder with optional bring-your-own-key AI",
   "license": "MIT",
   "homepage": "https://gddforge.yunusatalay.com",
@@ -66,6 +66,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "dompurify": "^3.4.11"
+    "dompurify": "^3.5.1"
   }
 }

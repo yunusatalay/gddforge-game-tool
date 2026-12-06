@@ -10,6 +10,24 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.2] - 2026-12-06
+
+### Düzeltildi
+
+- Dolu bir alana yazınca metnin sonundan karakter silinmiyor; alan yalnızca daha fazlasını kabul etmiyor.
+- Sohbet modunda listede boş bir satır varken gelen cevap artık bir karakteri ya da sahneyi ikilemiyor.
+- Sohbetteki hızlı cevaplar (atla, açıkla, bitir) yazmakta olduğun metni artık silmiyor.
+- Japonca, Çince ya da Korece giriş yönteminde bir kelimeyi onaylamak için Enter'a basmak artık sohbet mesajını göndermiyor.
+- Güncellemeden önce açılmış bir sekmede PDF ya da Word indirilemezse artık genel bir hata yerine sayfayı yenilemen söyleniyor.
+- Sayfa beklenmedik bir hatayla karşılaşırsa boş kalmak yerine taslağın kayıtlı olduğunu söyleyip bir yenileme düğmesi gösteriyor.
+- Ayrışmış biçimde yapıştırılan harfler (macOS'ta sık görülür) birleştiriliyor; "Şehir" artık `S-ehir.pdf` olmuyor.
+- Emojiler PDF'te boş kutu olarak çıkmıyor; PDF'te yer almıyor, Word ve Markdown'da duruyor.
+- Gizlilik penceresi artık tema ve taslak kimliği dahil tarayıcıda tutulan her ayarı listeliyor.
+
+### Güvenlik
+
+- PDF kütüphanesinin bağımlılığı olan DOMPurify 3.5.1'e güncellendi. GDDForge etkilenen seçeneği hiç kullanmadığı için site açıkta değildi.
+
 ## [2.1.1] - 2026-12-01
 
 ### Değişti
@@ -88,7 +106,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.0.0...v2.0.1

@@ -198,6 +198,11 @@ type Dict = {
   docContents: string;
   pdfFontFallbackTitle: string;
   pdfFontFallbackDesc: string;
+  staleBuildTitle: string;
+  staleBuildDesc: string;
+  crashTitle: string;
+  crashDesc: string;
+  crashReload: string;
   docFooter: string;
   notProvided: string;
 
@@ -413,6 +418,11 @@ const tr: Dict = {
   docContents: "İçindekiler",
   pdfFontFallbackTitle: "PDF yedek yazı tipiyle oluşturuldu",
   pdfFontFallbackDesc: "Yazı tipi yüklenemedi; ı, ş, ğ gibi harfler düzgün görünmeyebilir. Bağlantını kontrol edip yeniden indir ya da DOCX olarak al.",
+  staleBuildTitle: "GDDForge güncellendi",
+  staleBuildDesc: "İndirmek için sayfayı yenile. Taslağın kayıtlı.",
+  crashTitle: "Bir şey bozuldu",
+  crashDesc: "Sayfa beklenmedik bir hatayla durdu. Taslağın tarayıcında kayıtlı; yenileyince kaldığın yerden devam edersin.",
+  crashReload: "Sayfayı yenile",
   docFooter: "GDDForge ile oluşturuldu",
   notProvided: "Belirtilmedi",
 
@@ -626,6 +636,11 @@ const en: Dict = {
   docContents: "Contents",
   pdfFontFallbackTitle: "The PDF used a fallback font",
   pdfFontFallbackDesc: "The font didn't load, so letters such as ı, ş or ğ may look wrong. Check your connection and download again, or export as DOCX.",
+  staleBuildTitle: "GDDForge was updated",
+  staleBuildDesc: "Reload the page to download. Your draft is saved.",
+  crashTitle: "Something broke",
+  crashDesc: "The page stopped on an unexpected error. Your draft is saved in this browser; reload to pick up where you left off.",
+  crashReload: "Reload the page",
   docFooter: "Made with GDDForge",
   notProvided: "Not provided",
 

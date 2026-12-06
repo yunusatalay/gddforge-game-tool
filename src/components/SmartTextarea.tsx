@@ -169,6 +169,7 @@ export const SmartTextarea = ({
         id={id}
         aria-label={ariaLabel}
         value={value}
+        maxLength={maxLength}
         onChange={(e) => onChange(cleanText(e.target.value).slice(0, maxLength))}
         placeholder={placeholder}
         rows={rows}

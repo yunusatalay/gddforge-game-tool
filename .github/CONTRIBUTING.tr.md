@@ -13,7 +13,7 @@ npm install
 npm run dev        # http://localhost:8080
 ```
 
-Ortam değişkeni ya da gizli anahtar gerekmez. AI özelliklerini denemek için uygulamanın **AI** ayarlarından ücretsiz bir anahtar bağla.
+Ortam değişkeni ya da gizli anahtar gerekmez. AI özelliklerini denemek için uygulamadaki **AI bağla** düğmesinden ücretsiz bir anahtar bağla.
 
 ## Pull request açmadan önce
 
@@ -22,8 +22,10 @@ Ortam değişkeni ya da gizli anahtar gerekmez. AI özelliklerini denemek için 
 ```bash
 npm run lint
 npx tsc -p tsconfig.app.json --noEmit
+npx tsc -p tsconfig.node.json --noEmit
 npm test
 npm run build
+npm audit --omit=dev --audit-level=high
 ```
 
 ## İlkeler

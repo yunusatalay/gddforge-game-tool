@@ -1,4 +1,4 @@
-import { forExport } from "./textClean";
+import { fileBase, forExport } from "./textClean";
 import { genreLabel } from "./genre";
 import { CATEGORIES } from "./categories";
 import type { GddState } from "./gddTypes";
@@ -123,10 +123,6 @@ export function gddToMarkdown(raw: GddState, lang: Lang, now = new Date()): stri
 }
 
 export function gddMarkdownFilename(gdd: GddState): string {
-  const base = gdd.gameName
-    .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+  const base = fileBase(gdd.gameName);
   return `${base || "gdd"}.md`;
 }

@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 - **Otomatik geçiş.** Birden fazla sağlayıcı bağlayabilirsin. Biri sınırına ulaştığında sıradaki devreye girer.
 - **Açık kaynak.** [MIT lisansıyla](LICENSE) yayınlanır.
 
-![Kısa bir tur: sihirbazı başlat, oyuna ad ver ve türünü seç, vizyonu yazıp bir öneri ekle, sonra inceleme adımında PDF'i indir](docs/images/tour-tr.gif)
+![Kısa bir tur: sihirbazı başlat, oyuna ad ver ve türünü seç, vizyonu yazıp bir öneri ekle, sonra inceleme adımında PDF'yi indir](docs/images/tour-tr.gif)
 
 ## İçindekiler
 

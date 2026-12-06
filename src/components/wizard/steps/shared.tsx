@@ -88,6 +88,7 @@ export const FieldStep = ({
       ) : (
         <Textarea
           value={value}
+          maxLength={4000}
           onChange={(e) => onChange(e.target.value.slice(0, 4000))}
           placeholder={placeholder}
           aria-label={question}

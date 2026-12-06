@@ -69,6 +69,15 @@ describe("chat turns", () => {
     expect(setGdd).not.toHaveBeenCalled();
   });
 
+  it("a quick reply keeps the text the user was typing", async () => {
+    send.mockResolvedValue({ reply: "ok", updates: {}, done: false });
+    const { box } = setup();
+    fireEvent.change(box, { target: { value: "half a thought" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: t.chatSkip })); });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(box.value).toBe("half a thought");
+  });
+
   it("an error isn't saved as a chat message and the text goes back into the box", async () => {
     send.mockRejectedValue(new ChatModeError("exhausted"));
     const { box, say } = setup();
