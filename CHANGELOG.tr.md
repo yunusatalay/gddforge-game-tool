@@ -10,6 +10,23 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.4] - 2026-12-24
+
+### Düzeltildi
+
+- Ücretsiz AI anahtarı bağlamak yeniden çalışıyor. Google'ın yeni anahtarları (`AQ.…`) tanınıyor; Groq ve OpenRouter, eskileri kapatıldığı için güncel varsayılan modelleri kullanıyor. Kayıtlı ayarlar yeni modellere kendiliğinden geçiyor.
+- Reddedilen bir anahtar ya da kaldırılmış bir model artık "sınıra takıldı" diye gösterilmiyor; varsayılan model yoksa suç anahtara atılmıyor.
+- AI yardımcısı alanda yazılı olanı artık görüyor; "bunu kısalt" demek işe yarıyor.
+- Sohbette hızlı bir cevabı durdurmak yazdığın metni silmiyor; "Tekrar dene" de hızlı cevabı yeniden gönderiyor.
+- AI önerileri ve benzer oyunlar, bazı Ollama modelleri gibi araç çağıramayan modellerle de çalışıyor.
+- "Yalnızca bu bilgisayarda çalışan AI'yı kullan" açıkken bulut anahtarı bağlanırsa anahtarın kullanılmadığı söyleniyor.
+- Ekran okuyucular düğmeleri üzerlerinde yazan sözlerle okuyor; telefonda sihirbazın sayfa başlığı var.
+
+### Değişti
+
+- Sayfa `no-transform` ile gönderiliyor; Cloudflare artık kendi analiz betiğini eklemiyor. Güvenlik politikası betiğin çalışmasını zaten engelliyordu.
+- Bağımlılıklar güncellendi, Motion 15 dahil.
+
 ## [2.1.3] - 2026-12-06
 
 ### Değişti
@@ -120,7 +137,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1

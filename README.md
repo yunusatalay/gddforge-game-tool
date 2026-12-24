@@ -62,14 +62,14 @@ The quickest way: pick **By chatting** on the main menu. If no AI is connected y
 
 ![Quick AI setup when starting Chat](docs/images/quick-connect-en.png)
 
-You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AIza…`), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, use **Add Ollama** below the key field. For several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
+You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AQ.…`, or `AIza…` for older keys), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, use **Add Ollama** below the key field. For several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
 
 ![AI settings with provider cards](docs/images/ai-settings-en.png)
 
 | Provider | Cost | Where to get a key |
 |---|---|---|
 | Google Gemini | Free tier available | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| OpenRouter | Models ending in `:free` are free, with daily limits | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| OpenRouter | Free models with daily limits; the default picks one for you | [openrouter.ai/keys](https://openrouter.ai/keys) |
 | Groq | Free tier available | [console.groq.com/keys](https://console.groq.com/keys) |
 | Ollama | Free, runs on your own computer | No key needed |
 | Custom | Any OpenAI-compatible endpoint | Depends on the endpoint |

@@ -114,11 +114,11 @@ Bekleme süreleri en fazla 60 dakikadır ve sessionStorage'da tutulur; sekme kap
 
 Diğer ayrıntılar:
 
-- **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici `tool_choice`'ı `auto` yapıp `response_format` ve `reasoning_effort` olmadan bir kez daha dener.
+- **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici `tool_choice`'ı `auto` yapıp `response_format` ve `reasoning_effort` olmadan bir kez daha dener. Hata, modelin araç çağıramadığını söylüyorsa `tools` da çıkarılır; istemler zaten düz JSON da ister.
 - **`Retry-After` tarayıcıdan çoğu zaman okunamaz**, çünkü sağlayıcıların çoğu bu başlığı CORS ile açmaz. Yönlendirici okuyabildiğinde onu kullanır, okuyamazsa Gemini'nin JSON hata gövdesindeki `retryDelay` alanına bakar.
 - **Sınırlar.** Her istek varsayılan olarak 60 saniyede zaman aşımına uğrar. Yanıtlar 200.000 karakterle, akışlar 60.000 karakter ya da 3 dakikayla sınırlıdır.
 - **Günlüklerde anahtar olmaz.** Hata metni konsola yazılmadan önce maskelenir ve kısaltılır.
-- Hiçbir bağlantı çalışmazsa yönlendirici bir `AiError` fırlatır. Her görev bunu yakalar ve geri çekilir: öneriler `suggestions.ts`'ten gelir, arayüzde "AI bağla" düğmesi görünür.
+- Hiçbir bağlantı çalışmazsa yönlendirici bir `AiError` fırlatır. Türü, sınırı (`exhausted`: bekle), reddedilen anahtarı ya da kaldırılmış modeli (`rejected`: ayarları değiştir) ve ulaşılamayan sunucuyu (`unreachable`) birbirinden ayırır. Her görev bunu yakalar ve geri çekilir: öneriler `suggestions.ts`'ten gelir, arayüzde "AI bağla" düğmesi görünür.
 
 ### Görevler
 
@@ -135,7 +135,7 @@ Modelden gelen her çıktı **güvenilmez** kabul edilir: metin olarak gösteril
 
 - Resmî kopyayı Cloudflare Pages bu repodan derler ve sunar (`npm run build`, çıktı `dist`).
 - `vite.config.ts`, Vite `base` değeri için `BASE_PATH` değişkenini okur (varsayılan `/`). Cloudflare Pages'te `/` kalır; `<kullanıcı>.github.io/<repo>/` gibi bir alt klasörden sunulan bir fork bunu derlerken ayarlar. Uygulama tek sayfasını "bulunamadı" sayfasından ayırmak için adresi `import.meta.env.BASE_URL` ile karşılaştırır; yazı tipleri de buna göre yüklenir.
-- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache` de vardır. `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
+- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache, no-transform` de vardır (`no-transform`, Cloudflare'ın kendi analiz betiğini eklemesini önler). `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
 - `docGenerators.ts` (PDF ve DOCX) gerektiğinde yüklenir; ilk açılışı yavaşlatmaz.
 - CI (`.github/workflows/ci.yml`), `main`'e her push'ta ve her pull request'te lint, tip denetimi, testler, derleme ve `npm audit` çalıştırır.
 - Action'lar commit SHA'larına sabitlenmiştir ve iş akışı repoyu yalnızca okuyabilir.
@@ -147,7 +147,7 @@ Modelden gelen her çıktı **güvenilmez** kabul edilir: metin olarak gösteril
 - **Otomatik geçiş ve gizlilik.** Otomatik geçiş aynı metni listedeki sıradaki sağlayıcıya gönderir. "Yalnızca yerel" anahtarı (`settings.ts` içindeki `localOnly`), `usableProviders`'ı localhost adresleriyle sınırlar; böylece metin hiçbir bulut sağlayıcısına ulaşmaz.
 - **Özel uç noktalar ve CSP.** Yayındaki derleme yalnızca yerleşik sağlayıcılara ve localhost'taki Ollama'ya izin verir. Özel uç noktalar için kökeni `src/lib/ai/csp.ts` dosyasına eklenmiş, kendi barındırdığın bir derleme gerekir; `src/lib/securityHeaders.ts` bu listeden `connect-src` üretir.
 - **Yayındaki kopyadan Ollama** kullanmak `OLLAMA_ORIGINS` gerektirir. GitHub Pages'te bu adres (`https://<kullanıcı>.github.io`), o kullanıcının tüm Pages siteleri tarafından paylaşılır.
-- **Model adları değişir.** Ücretsiz model adları, özellikle OpenRouter'da, zaman zaman kaldırılır. Kullanıcılar ayarlarda "Modelleri getir" ile başka bir model seçebilir.
+- **Model adları değişir.** Ücretsiz model adları, özellikle OpenRouter'da, zaman zaman kaldırılır. OpenRouter'ın varsayılanı bu yüzden kendi ücretsiz yönlendiricisidir. Başka bir varsayılan kaldırılırsa `providers.ts` içinde `model`'i değiştir ve eski adı `retiredModels`'a ekle; kayıtlı ayarlar da yenisine geçer. Kullanıcılar ayarlarda "Modelleri getir" ile başka bir model seçebilir.
 - **Sağlayıcıların desteklediği seçenekler farklıdır.** Gemini'nin OpenAI uyumlu uç noktası her seçeneği desteklemez. Gevşetilmiş yeniden deneme bunu bir ek istek pahasına çözer.
 
 ## Testler

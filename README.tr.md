@@ -62,14 +62,14 @@ En kısa yol: ana menüde **Sohbet ederek**'i seç. Henüz bağlı bir AI yoksa 
 
 ![Sohbet başlarken hızlı AI kurulumu](docs/images/quick-connect-tr.png)
 
-Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model için anahtar alanının altındaki **Ollama'yı ekle** düğmesini kullan. Sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
+Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AQ.…`, eski anahtarlarda `AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model için anahtar alanının altındaki **Ollama'yı ekle** düğmesini kullan. Sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
 
 ![Sağlayıcı kartlarıyla AI ayarları](docs/images/ai-settings-tr.png)
 
 | Sağlayıcı | Ücret | Anahtarı nereden alırım? |
 |---|---|---|
 | Google Gemini | Ücretsiz katmanı var | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| OpenRouter | Adı `:free` ile biten modeller ücretsiz, günlük sınırlı | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| OpenRouter | Ücretsiz modeller var, günlük sınırlı; varsayılan ayar birini kendisi seçer | [openrouter.ai/keys](https://openrouter.ai/keys) |
 | Groq | Ücretsiz katmanı var | [console.groq.com/keys](https://console.groq.com/keys) |
 | Ollama | Ücretsiz, kendi bilgisayarında çalışır | Anahtar gerekmez |
 | Özel | OpenAI uyumlu herhangi bir uç nokta | Uç noktaya göre değişir |

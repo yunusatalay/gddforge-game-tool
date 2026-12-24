@@ -10,6 +10,23 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-24
+
+### Fixed
+
+- Connecting a free AI key works again. Google's new keys (`AQ.…`) are recognized, and Groq and OpenRouter use current default models, since the old ones were shut down. Saved settings move to the new models by themselves.
+- A refused key or a missing model is no longer reported as a usage limit, and a missing default model no longer blames the key.
+- The AI co-writer now sees what the field already holds, so "make this shorter" works.
+- In Chat, stopping a quick reply keeps the text you were typing, and "Try again" sends the quick reply again.
+- AI suggestions and similar games work with models that can't call tools, such as some Ollama models.
+- Connecting a cloud key while "Only use AI running on this computer" is on now says that the key isn't in use.
+- Buttons are announced by the words they show, and the wizard has a page heading on phones.
+
+### Changed
+
+- The page is sent with `no-transform`, so Cloudflare no longer adds its analytics script. The security policy already blocked it from running.
+- Dependencies updated, including Motion 15.
+
 ## [2.1.3] - 2026-12-06
 
 ### Changed
@@ -120,7 +137,8 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.0...v2.1.1

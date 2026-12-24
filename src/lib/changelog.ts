@@ -9,6 +9,24 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.4",
+    date: "2026-12-24",
+    highlights: [
+      {
+        tr: "Ücretsiz AI anahtarı bağlamak yeniden çalışıyor: Google'ın yeni anahtarları tanınıyor, Groq ve OpenRouter güncel modelleri kullanıyor.",
+        en: "Connecting a free AI key works again: Google's new keys are recognized, and Groq and OpenRouter use current models.",
+      },
+      {
+        tr: "AI yardımcısı yazdığın metni görüyor; \"bunu kısalt\" gibi istekler artık işe yarıyor.",
+        en: "The AI co-writer sees the text you wrote, so requests like \"make this shorter\" now work.",
+      },
+      {
+        tr: "Sohbette hızlı bir cevabı durdurmak ya da yeniden denemek, yazdığın metne dokunmuyor.",
+        en: "Stopping or retrying a quick reply in Chat leaves the text you were typing alone.",
+      },
+    ],
+  },
+  {
     version: "2.1.3",
     date: "2026-12-06",
     highlights: [

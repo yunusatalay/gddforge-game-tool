@@ -114,11 +114,11 @@ Cooldowns are capped at 60 minutes and kept in sessionStorage, so they reset whe
 
 Other details:
 
-- **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once with `tool_choice` set to `auto` and without `response_format` and `reasoning_effort`.
+- **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once with `tool_choice` set to `auto` and without `response_format` and `reasoning_effort`. If the error says the model can't call tools, `tools` is dropped as well; the prompts also ask for plain JSON.
 - **`Retry-After` is usually not readable** from the browser, because most providers don't expose it through CORS. The router uses it when it can, and otherwise reads Gemini's `retryDelay` from the JSON error body.
 - **Limits.** Each request times out after 60 seconds by default. Responses are capped at 200,000 characters, and streams at 60,000 characters or 3 minutes.
 - **Logs never contain keys.** Error text is redacted and shortened before it is written to the console.
-- When every connection fails, the router throws an `AiError`. Each task catches it and falls back: suggestions come from `suggestions.ts`, and the UI shows a "Connect AI" button.
+- When every connection fails, the router throws an `AiError`. Its kind tells a limit (`exhausted`: wait) from a refused key or missing model (`rejected`: change the settings) and an unreachable server (`unreachable`). Each task catches it and falls back: suggestions come from `suggestions.ts`, and the UI shows a "Connect AI" button.
 
 ### Tasks
 
@@ -135,7 +135,7 @@ All model output is treated as **untrusted**: it is rendered as text (never as H
 
 - The official copy is built and served by Cloudflare Pages from this repository (`npm run build`, output `dist`).
 - `vite.config.ts` reads `BASE_PATH` (default `/`) for the Vite `base`. It stays `/` on Cloudflare Pages; a fork served from a sub-path, such as `<user>.github.io/<repo>/`, sets it when building. The app compares the address with `import.meta.env.BASE_URL` to tell its one page from "not found", and fonts are fetched relative to it.
-- A small build-only plugin injects the **Content-Security-Policy** meta tag, writes `dist/_headers` and copies `index.html` to `404.html`, which static hosts serve for unknown paths. The CSP is defined once, in `src/lib/securityHeaders.ts`. `_headers` sends it as a header with `frame-ancestors 'none'` added (a meta tag can't carry that directive), plus `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, a year of immutable caching for `assets/*` and `no-cache` for the page. On hosts that ignore `_headers`, `src/main.tsx` still refuses to run inside another site's frame.
+- A small build-only plugin injects the **Content-Security-Policy** meta tag, writes `dist/_headers` and copies `index.html` to `404.html`, which static hosts serve for unknown paths. The CSP is defined once, in `src/lib/securityHeaders.ts`. `_headers` sends it as a header with `frame-ancestors 'none'` added (a meta tag can't carry that directive), plus `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, a year of immutable caching for `assets/*` and `no-cache, no-transform` for the page (`no-transform` keeps Cloudflare from adding its analytics script). On hosts that ignore `_headers`, `src/main.tsx` still refuses to run inside another site's frame.
 - `docGenerators.ts` (PDF and DOCX) is loaded lazily, so it doesn't weigh down the first page load.
 - CI (`.github/workflows/ci.yml`) runs lint, type check, tests, build and `npm audit` on pushes to `main` and on every pull request.
 - Actions are pinned to commit SHAs, and the workflow can only read the repository.
@@ -147,7 +147,7 @@ All model output is treated as **untrusted**: it is rendered as text (never as H
 - **Failover and privacy.** Failover sends the same text to the next provider in the list. The "local only" switch (`localOnly` in `settings.ts`) limits `usableProviders` to localhost endpoints, so text never reaches a cloud provider.
 - **Custom endpoints and the CSP.** The hosted build only allows the built-in providers and Ollama on localhost. Custom endpoints need a self-hosted build with the origin added to `src/lib/ai/csp.ts`, which `src/lib/securityHeaders.ts` turns into `connect-src`.
 - **Ollama from a hosted copy** needs `OLLAMA_ORIGINS`. On GitHub Pages that origin (`https://<user>.github.io`) is shared by every Pages site of that user.
-- **Model names change.** Free model names, especially on OpenRouter, are retired from time to time. Users can pick another model in settings with "Load models".
+- **Model names change.** Free model names, especially on OpenRouter, are retired from time to time. OpenRouter's default is its own free router for that reason. When another default goes, change `model` in `providers.ts` and add the old id to `retiredModels`, which moves saved settings along. Users can pick another model in settings with "Load models".
 - **Provider option support varies.** Gemini's OpenAI-compatible endpoint doesn't support every option. The relaxed retry covers this, at the cost of one extra request.
 
 ## Tests
