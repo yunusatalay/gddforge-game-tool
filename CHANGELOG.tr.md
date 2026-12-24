@@ -10,6 +10,41 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.5] - 2026-12-24
+
+### Düzeltildi
+
+**Belgen**
+
+- PDF: Word ya da Excel'den yapıştırılan listelerdeki gibi, sekmeden sonra gelen metin artık kaybolmuyor. Yazı tipinde olmayan işaretler yazıyla veriliyor (`→` yerine `->`), basılamayan karakterler bir bildirimde söyleniyor.
+- Tarayıcı taslağı kaydedemezse JSON indirme düğmeli uyarı kaybolmuyor, ekranda kalıyor.
+- Yapıştırırken ya da içe aktarırken sığmayan metinler ve satırlar bildiriliyor. "2. Bölüm" gibi, adın parçası olan numaralar korunuyor.
+- Markdown çıktısı yalnızca bağlantıya benzeyen metni koruyor; listeleri, alıntıları ve düz satırları birbirine karıştırmıyor.
+- Word'de Shift+Enter ile yapılan satır sonları artık iki kelimeyi birleştirmiyor.
+- Önizleme, hedefler metni boşken de motoru, platformları ve hedef kitleyi gösteriyor.
+
+**AI**
+
+- Bir anahtar denenirken ya da istek sürerken "Yalnızca bu bilgisayarda çalışan AI'yı kullan" açılırsa hemen geçerli oluyor; silinen anahtarlar geri gelmiyor.
+- Ollama'nın kendi bulutunda çalışan modelleri artık bu bilgisayarda çalışıyor sayılmıyor.
+- Her sorunun kendi mesajı var: kullanım sınırı, reddedilen anahtar, olmayan model, fazla uzun metin, sağlayıcı hatası, zamanında gelmeyen cevap, yarıda kalan cevap.
+- Sığmayan AI taslakları kesilmiyor; metnini taslakla değiştirdiğinde geri alabiliyorsun.
+- "Tekrar dene", süren bir hız sınırı yoksa isteği gerçekten yeniden gönderiyor. Bu bilgisayardaki modellerin cevabı beş dakikaya kadar bekleniyor.
+- Sohbette her cevaptan sonra imleç geri geliyor, cevapsız kalan mesaj kutuya dönüyor ve boştaki ikinci bir sekme konuşmanın üzerine yazmıyor.
+- Boş satırlarla dolu bir cevap artık sayfayı donduramıyor.
+
+**Arayüz**
+
+- Pencereler kısa telefon ekranlarında kaydırılabiliyor; ikisi orada kapatılamıyordu.
+- AI anahtarı alanının açık temada görünür bir kenarlığı var.
+- Bir pencere, menü ya da AI yardımcısı kapanınca klavye odağı eski yerine dönüyor; AI cevapları ekran okuyucuya duyuruluyor.
+- Üst çubuk ve indirme menüsü en dar telefonlara sığıyor; 1. adım neyin eksik olduğunu söylüyor.
+
+### Değişti
+
+- Derlemeler, siteye giren paketlerin lisanslarını içeren `licenses.txt` dosyasını barındırıyor.
+- README, çalışan bir Ollama'nın nasıl yeniden başlatılacağını ve yayındaki bir kopyanın https gerektirdiğini anlatıyor.
+
 ## [2.1.4] - 2026-12-24
 
 ### Düzeltildi
@@ -137,7 +172,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2

@@ -9,6 +9,24 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.5",
+    date: "2026-12-24",
+    highlights: [
+      {
+        tr: "PDF'de sekmeden sonra gelen metin artık kaybolmuyor; sığmayan ya da kaydedilemeyen her şey sana söyleniyor.",
+        en: "Text after a tab no longer disappears from the PDF, and anything that doesn't fit or can't be saved is reported.",
+      },
+      {
+        tr: "\"Yalnızca bu bilgisayarda çalışan AI\" ayarı her durumda hemen geçerli; AI sorunları nedenleriyle anlatılıyor.",
+        en: "\"Only use AI running on this computer\" takes effect at once in every case, and AI problems say what went wrong.",
+      },
+      {
+        tr: "Telefonda bazı pencerelerin kapatılamaması düzeldi; klavye ve ekran okuyucuyla kullanım iyileşti.",
+        en: "Dialogs that couldn't be closed on some phones are fixed, and keyboard and screen reader use is better.",
+      },
+    ],
+  },
+  {
     version: "2.1.4",
     date: "2026-12-24",
     highlights: [

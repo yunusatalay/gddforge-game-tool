@@ -163,7 +163,7 @@ function newConfig(preset: PresetId, taken: Set<string>): ProviderConfig {
 }
 
 const ProviderCard = ({
-  cfg, lang, index, total, localOnly, onChange, onMove, onRemove,
+  cfg, lang, index, total, localOnly, onChange, onTested, onMove, onRemove,
 }: {
   cfg: ProviderConfig;
   lang: Lang;
@@ -171,6 +171,8 @@ const ProviderCard = ({
   index: number;
   total: number;
   onChange: (patch: Partial<ProviderConfig>) => void;
+  /** A test may have ended a pause that the list at the top shows. */
+  onTested: () => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
 }) => {
@@ -201,6 +203,7 @@ const ProviderCard = ({
     setResult(null);
     const res = await testProvider(cfg);
     setTesting(false);
+    onTested();
     // Edited while testing: the answer is about settings that are no longer there.
     const now = latest.current;
     if (now.apiKey === cfg.apiKey && now.model === cfg.model && now.baseUrl === cfg.baseUrl) setResult(res);
@@ -537,6 +540,7 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                             total={providers.length}
                             localOnly={settings.localOnly === true}
                             onChange={(patch) => setProvider(p.id, patch)}
+                            onTested={() => setSettings((s) => ({ ...s }))}
                             onMove={(dir) => move(p.id, dir)}
                             onRemove={() => update((s) => ({ ...s, providers: s.providers.filter((x) => x.id !== p.id) }))}
                           />

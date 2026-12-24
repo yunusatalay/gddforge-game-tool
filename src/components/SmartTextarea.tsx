@@ -105,6 +105,9 @@ export const SmartTextarea = ({
 
   const contextRef = useLatest(context);
   const valueRef = useLatest(value);
+  // "Undo" is only safe while this field is on screen and knows its latest text.
+  const undoToast = useRef<ReturnType<typeof toast> | null>(null);
+  useEffect(() => () => undoToast.current?.dismiss(), []);
 
   // AI ideas only: without a provider nothing waits, so there is no spinner.
   // While typing (if the user turned that on) they follow the text after a
@@ -190,7 +193,7 @@ export const SmartTextarea = ({
     setAiOpen(false);
     if (mode === "replace" && value.trim()) {
       const undo = () => { if (valueRef.current === next) onChange(value); };
-      toast({ title: t.aiReplaced, action: <ToastAction altText={t.chatUndoShort} onClick={undo}>{t.chatUndoShort}</ToastAction> });
+      undoToast.current = toast({ title: t.aiReplaced, action: <ToastAction altText={t.chatUndoShort} onClick={undo}>{t.chatUndoShort}</ToastAction> });
     }
   };
 

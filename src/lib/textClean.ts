@@ -22,7 +22,6 @@ const LOOSE_ZWJ_RE = /(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}]\uFE0F?)\
 
 // Every kind of line break: Windows and old Mac ones, Word's Shift+Enter (a
 // vertical tab), form feed, and the Unicode line and paragraph separators.
-// eslint-disable-next-line no-control-regex -- see above
 const LINE_BREAK_RE = /\r\n?|[\v\f\u0085\u2028\u2029]/g;
 
 /**

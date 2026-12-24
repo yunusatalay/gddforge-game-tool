@@ -137,6 +137,19 @@ describe("settings changed while a key is tested", () => {
   });
 });
 
+describe("testing a paused connection", () => {
+  it("clears the pause everywhere it is shown", async () => {
+    store({ providers: [{ ...PRESETS.groq, id: "groq", preset: "groq", enabled: true, apiKey: "k" }] });
+    window.sessionStorage.setItem("gddforge:ai:cooldown", JSON.stringify({ groq: { until: Date.now() + 60_000, reason: "quota" } }));
+    server(() => answer("OK"));
+    render(<AiSettingsDialog lang="en" />);
+    act(() => openAiSettings());
+    expect(screen.getByText(/Added: Groq \(daily quota used up\)/)).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByText("Test connection")); });
+    expect(screen.getByText("Added: Groq")).toBeTruthy();
+  });
+});
+
 describe("storage that refuses to save", () => {
   it("doesn't let the local-only switch claim to be on", () => {
     store({ providers: [custom("a")] });
@@ -282,7 +295,9 @@ describe("co-writer", () => {
       const [v, setV] = useState("my old text");
       return <SmartTextarea field="vision" category="puzzle" value={v} onChange={setV} language="en" ariaLabel="field" />;
     };
-    render(<Host />);
+    const dismiss = vi.fn();
+    toast.mockReturnValue({ dismiss });
+    const view = render(<Host />);
     fireEvent.click(screen.getByText(dicts.en.aiInlineCta));
     const box = screen.getByPlaceholderText(dicts.en.aiInlinePh);
     fireEvent.change(box, { target: { value: "rewrite" } });
@@ -292,6 +307,9 @@ describe("co-writer", () => {
     expect(field.value).toBe("new text");
     act(() => toast.mock.calls[0][0].action.props.onClick());
     expect(field.value).toBe("my old text");
+    // Leaving the step takes the offer away: later it could overwrite newer text.
+    view.unmount();
+    expect(dismiss).toHaveBeenCalled();
   });
   it("a draft that doesn't fit is never cut: Insert and Replace say so", async () => {
     store({ providers: [custom("a")] });

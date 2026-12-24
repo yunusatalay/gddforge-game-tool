@@ -10,6 +10,41 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-24
+
+### Fixed
+
+**Your document**
+
+- PDF: text after a tab, as in lists pasted from Word or Excel, no longer disappears. Signs the font lacks are written out (`→` as `->`), and characters that can't be printed are named in a notice.
+- When the browser can't save the draft, a warning with a JSON download stays on screen instead of vanishing.
+- Texts and list rows that don't fit are reported when you paste or import them. Numbers that belong to a name, as in "2. Bölüm", are kept.
+- Markdown export keeps text that only looks like a link, and no longer runs lists, quotes and plain lines together.
+- Line breaks made with Shift+Enter in Word no longer join two words.
+- The preview shows the engine, platforms and audience even without a goals text.
+
+**AI**
+
+- Turning on "Only use AI running on this computer" while a key is being tested or a request is under way takes effect at once, and deleted keys stay deleted.
+- Ollama models that run in Ollama's cloud no longer count as running on this computer.
+- Each problem has its own message: usage limit, refused key, missing model, text too long, provider fault, no answer in time, answer cut off.
+- AI drafts that don't fit are never cut, and replacing your text with a draft can be undone.
+- "Try again" sends a request again unless a rate limit is running. Models on this computer get up to five minutes to answer.
+- In Chat, the cursor returns after every reply, a message left without an answer goes back into the box, and a second tab no longer overwrites the conversation while idle.
+- An answer full of blank lines can no longer freeze the page.
+
+**Interface**
+
+- Dialogs scroll on short phone screens, where two of them could not be closed.
+- The AI key field has a visible border in the light theme.
+- Keyboard focus returns to where it was when a dialog, menu or the co-writer closes, and AI replies are announced to screen readers.
+- The top bar and the download menu fit the narrowest phones, and step 1 says what is missing.
+
+### Changed
+
+- Builds include `licenses.txt` with the licenses of the bundled packages.
+- The README explains how to restart a running Ollama and that a hosted copy needs https.
+
 ## [2.1.4] - 2026-12-24
 
 ### Fixed
@@ -137,7 +172,8 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.1...v2.1.2
