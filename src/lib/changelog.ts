@@ -53,7 +53,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         en: "An unexpected error no longer leaves a blank page, and after an update you're told to reload before downloading.",
       },
       {
-        tr: "PDF'te emojiler boş kutu olarak çıkmıyor; macOS'tan yapıştırılan Türkçe harfler dosya adını bozmuyor.",
+        tr: "PDF'de emojiler boş kutu olarak çıkmıyor; macOS'tan yapıştırılan Türkçe harfler dosya adını bozmuyor.",
         en: "Emoji no longer print as boxes in the PDF, and Turkish letters pasted from macOS keep file names intact.",
       },
     ],

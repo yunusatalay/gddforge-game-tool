@@ -35,9 +35,9 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 | | |
 |---|---|
-| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve teknik bilgiler (motor, platform, hedef kitle) ve son inceleme. Soru içeren her adımda, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
+| **9 adımlı sihirbaz** | Oyun bilgisi, vizyon, mekanikler, hikâye, karakterler, sahneler, arayüz, hedefler ve teknik bilgiler (motor, platform, hedef kitle) ve son inceleme. Vizyon, mekanik, hikâye, arayüz ve hedef adımlarında, yazdıklarına göre sıralanan Türkçe hazır öneriler var; tıkladığın öneri metnine eklenir, "Başka öner" yenilerini getirir. Yalnızca ad ve tür zorunlu (Diğer'i seçip kendi türünü yazabilirsin); boş bir adımı tek tıkla atlayabilirsin. İmleç her adımda alana gelir, Ctrl+Enter ile ilerlersin; karakter ve sahne listelerinde Enter yeni satır açar, birden çok satır yapıştırınca her biri ayrı satır olur. "Otomatik kaydedildi" işareti taslağın bu tarayıcıda tutulduğunu gösterir. |
 | **Sohbet modu** | Fikrini kendi cümlelerinle anlat. AI sorular sorar ve konuştukça belgeyi doldurur. Bir değişikliği beğenmedin mi? **Son AI değişikliğini geri al** belgeyi eski hâline döndürür. Sohbet kaydedilir; sayfayı yenilesen de kaybolmaz. |
-| **AI ile yazım** | Herhangi bir metin alanı için taslak yazdır ya da metnini geliştirt. Taslak, sen onaylamadan uygulanmaz. |
+| **AI ile yazım** | Uzun metin alanlarının herhangi biri için taslak yazdır ya da metnini geliştirt. Taslak, sen onaylamadan uygulanmaz. |
 | **Benzer oyunlar** | İlham almak ve oyununu konumlandırmak için benzer fikirdeki oyunları gör. |
 | **Dışa ve içe aktarma** | Kapak sayfası, tıklanabilir içindekiler ve sayfa numaralarıyla paylaşmaya hazır bir PDF ya da DOCX, GitHub, Notion ya da Obsidian için Markdown indir. Taslağı JSON olarak kaydet, sonra istediğin cihazda yeniden aç. Başlangıç sayfasından hazır bir örnek belgeye de göz atabilirsin. |
 | **İki dil** | Türkçe ve İngilizce arayüz ve belge çıktısı. |
@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 ![Dışa aktarma seçenekleri: PDF, DOCX, Markdown ve JSON](docs/images/export-tr.png)
 
-![Dışa aktarılan PDF: kapak ve ilk sayfalar](docs/images/pdf-export-tr.png)
+![Dışa aktarılan PDF: kapak ve iki içerik sayfası](docs/images/pdf-export-tr.png)
 
 ## Başlarken
 
@@ -64,7 +64,7 @@ En kısa yol: ana menüde **Sohbet ederek**'i seç. Henüz bağlı bir AI yoksa 
 
 Sağ üstteki **AI bağla** düğmesine (bir sağlayıcı bağlıyken onun adını gösterir) tıklayıp anahtarı orada da yapıştırabilirsin. GDDForge, Gemini (`AQ.…`, eski anahtarlarda `AIza…`), Groq (`gsk_…`) ve OpenRouter (`sk-or-…`) anahtarlarını tanır ve yapıştırır yapıştırmaz dener. Yerel model için anahtar alanının altındaki **Ollama'yı ekle** düğmesini kullan. Sıralı birden fazla sağlayıcı, farklı bir model ya da **Yalnızca bu bilgisayarda çalışan AI'yı kullan** için aynı penceredeki **Gelişmiş** bölümünü aç.
 
-![Sağlayıcı kartlarıyla AI ayarları](docs/images/ai-settings-tr.png)
+![AI ayarları: anahtar alınacak yerler, anahtar alanı ve Ollama](docs/images/ai-settings-tr.png)
 
 | Sağlayıcı | Ücret | Anahtarı nereden alırım? |
 |---|---|---|
@@ -95,7 +95,7 @@ flowchart LR
 ollama pull llama3.2
 ```
 
-GDDForge'u yerelde çalıştırıyorsan (`npm run dev`) hemen çalışır. Yayındaki bir GDDForge kopyasından bağlanacaksan Ollama'nın o sitenin adresinden gelen isteklere izin vermesi gerekir. Resmî kopya için:
+GDDForge'u yerelde çalıştırıyorsan (`npm run dev`) hemen çalışır. Yayındaki bir GDDForge kopyasından bağlanacaksan Ollama'nın o sitenin adresinden gelen isteklere izin vermesi gerekir. Ollama zaten çalışıyorsa önce sistem tepsisindeki ya da menü çubuğundaki simgesinden kapat; yoksa ayar işe yaramaz. Resmî kopya için:
 
 ```powershell
 # Windows (PowerShell)
@@ -107,9 +107,11 @@ $env:OLLAMA_ORIGINS = "https://gddforge.yunusatalay.com"; ollama serve
 OLLAMA_ORIGINS="https://gddforge.yunusatalay.com" ollama serve
 ```
 
+Ollama Linux'ta servis olarak çalışıyorsa bunun yerine `sudo systemctl edit ollama.service` çalıştır, `[Service]` ve `Environment="OLLAMA_ORIGINS=https://gddforge.yunusatalay.com"` satırlarını ekle, sonra `sudo systemctl restart ollama` çalıştır.
+
 Başka bir yerde yayınlanan bir kopya için onun adresini yaz. `https://<kullanıcı>.github.io` ya da `https://<grup>.gitlab.io` üzerindeki bir kopyada o hesabın ya da grubun tüm Pages siteleri bu adresi paylaşır; bu yüzden izni yalnızca GDDForge'u kullanırken aç ya da GDDForge'u yerelde çalıştır.
 
-Yayındaki bir kopya Ollama'ya ilk kez bağlandığında Chrome ve Edge, sitenin yerel ağındaki cihazlara erişip erişemeyeceğini sorar. **İzin ver**'i seç; engellersen GDDForge, site ayarlarından yeniden izin verene kadar Ollama'ya ulaşamaz.
+Yayındaki bir kopya Ollama'ya ilk kez bağlandığında Chrome ve Edge, sitenin bu cihazdaki diğer uygulama ve hizmetlere (eski sürümlerde yerel ağındaki cihazlara) erişip erişemeyeceğini sorar. **İzin ver**'i seç; engellersen GDDForge, site ayarlarından yeniden izin verene kadar Ollama'ya ulaşamaz.
 
 ## Gizlilik
 
@@ -148,7 +150,7 @@ Resmî kopya Cloudflare Pages'te, `https://gddforge.yunusatalay.com` adresinde �
 ### Cloudflare Pages
 
 1. Bu repoyu fork'la.
-2. Cloudflare panelinde **Workers & Pages → Create → Pages → Connect to Git** yolunu izle ve fork'unu seç.
+2. Cloudflare panelinde **Workers & Pages → Create application** yolunu izle, alttaki Pages bölümünde **Get started** düğmesine bas, **Import an existing Git repository** ile fork'unu seç.
 3. Derleme ayarları:
    - Build komutu: `npm run build`
    - Çıktı klasörü: `dist`

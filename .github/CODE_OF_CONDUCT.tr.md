@@ -2,13 +2,13 @@
 
 [English](CODE_OF_CONDUCT.md) · **Türkçe**
 
-GDDForge küçük bir proje. Issue'ları ve pull request'leri, herkesin nasıl karşılanacağını düşünmeden soru sorabildiği ya da değişiklik önerebildiği bir yer olmalı.
+GDDForge küçük bir proje. Issue'ları ve pull request'leri, herkesin nasıl karşılanacağından endişe etmeden soru sorabildiği ya da değişiklik önerebildiği bir yer olmalı.
 
 ## Beklenen
 
 - Nazik ve sabırlı ol; açık kaynağa yeni başlayanlara ve ikinci bir dilde yazanlara özellikle.
 - Kişiyi değil, kodu ve fikri konuş.
-- Bir önerinin kabul edilmeyebileceğini kabul et; bir öneriyi geri çevirirken nedenini söyle.
+- Bir önerinin reddedilebileceğini kabullen; bir öneriyi geri çevirirken nedenini söyle.
 
 ## Kabul edilmeyen
 

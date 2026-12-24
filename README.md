@@ -35,9 +35,9 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 | | |
 |---|---|
-| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals and tech (engine, platforms, audience), and a final review. Each question step offers ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
+| **9-step wizard** | Game info, vision, mechanics, story, characters, scenes, interface, goals and tech (engine, platforms, audience), and a final review. The vision, mechanics, story, interface and goals steps offer ready-made suggestions in your language, ranked by what you have already written; a click adds one to your text, and "Show others" brings new ones. Only the name and genre are required (pick Other to name your own); an empty step skips in one click. The cursor starts in each step's field, Ctrl+Enter moves on, Enter adds a row in the character and scene lists (pasting several lines adds several rows), and a "Saved automatically" mark shows the draft is kept in this browser. |
 | **Chat mode** | Describe your idea in your own words. The AI asks follow-up questions and fills in the document as you talk. Didn't like a change? **Undo last AI change** puts the document back. The conversation is saved, so a reload doesn't lose it. |
-| **AI co-writer** | Ask the AI to draft or improve any text field. You review the draft before it is applied. |
+| **AI co-writer** | Ask the AI to draft or improve any of the long text fields. You review the draft before it is applied. |
 | **Similar games** | See existing games with a similar idea, for inspiration and positioning. |
 | **Export and import** | Download a ready-to-share PDF or DOCX with a cover page, a linked table of contents and page numbers, or Markdown for GitHub, Notion or Obsidian. Save the draft as JSON and open it again later, on any device. The start page also opens a finished sample document to look at. |
 | **Bilingual** | English and Turkish interface and exports. |
@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
 
 ![Export options: PDF, DOCX, Markdown and JSON](docs/images/export-en.png)
 
-![The exported PDF: the cover and the first pages](docs/images/pdf-export-en.png)
+![The exported PDF: the cover and two content pages](docs/images/pdf-export-en.png)
 
 ## Getting started
 
@@ -62,9 +62,9 @@ The quickest way: pick **By chatting** on the main menu. If no AI is connected y
 
 ![Quick AI setup when starting Chat](docs/images/quick-connect-en.png)
 
-You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognises Gemini (`AQ.…`, or `AIza…` for older keys), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, use **Add Ollama** below the key field. For several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
+You can also click **Connect AI** at the top right (it shows the provider's name once one is connected) and paste a key there. GDDForge recognizes Gemini (`AQ.…`, or `AIza…` for older keys), Groq (`gsk_…`) and OpenRouter (`sk-or-…`) keys and tests them as soon as you paste. For a local model, use **Add Ollama** below the key field. For several providers in a row, a different model or **Only use AI running on this computer**, open **Advanced** in the same window.
 
-![AI settings with provider cards](docs/images/ai-settings-en.png)
+![AI settings: where to get a key, the key field and Ollama](docs/images/ai-settings-en.png)
 
 | Provider | Cost | Where to get a key |
 |---|---|---|
@@ -95,7 +95,7 @@ Install [Ollama](https://ollama.com) and download a model:
 ollama pull llama3.2
 ```
 
-If you run GDDForge locally (`npm run dev`), it works right away. To connect from a hosted copy of GDDForge, Ollama must allow requests from that site's address. For the official copy:
+If you run GDDForge locally (`npm run dev`), it works right away. To connect from a hosted copy of GDDForge, Ollama must allow requests from that site's address. If Ollama is already running, quit it first from its icon in the system tray or menu bar; otherwise the setting has no effect. For the official copy:
 
 ```powershell
 # Windows (PowerShell)
@@ -107,9 +107,11 @@ $env:OLLAMA_ORIGINS = "https://gddforge.yunusatalay.com"; ollama serve
 OLLAMA_ORIGINS="https://gddforge.yunusatalay.com" ollama serve
 ```
 
+If Ollama runs as a Linux service, run `sudo systemctl edit ollama.service` instead, add the lines `[Service]` and `Environment="OLLAMA_ORIGINS=https://gddforge.yunusatalay.com"`, then run `sudo systemctl restart ollama`.
+
 For a copy hosted elsewhere, use its address instead. On a `https://<user>.github.io` or `https://<group>.gitlab.io` copy, every Pages site of that account or group shares the address, so only allow it while you are using GDDForge, or run GDDForge locally.
 
-The first time a hosted copy talks to Ollama, Chrome and Edge ask whether the site may access devices on your local network. Choose **Allow**; if you block it, GDDForge can't reach Ollama until you allow it again in the site settings.
+The first time a hosted copy talks to Ollama, Chrome and Edge ask whether the site may access other apps and services on this device (older versions: devices on your local network). Choose **Allow**; if you block it, GDDForge can't reach Ollama until you allow it again in the site settings.
 
 ## Privacy
 
@@ -148,7 +150,7 @@ The official copy runs on Cloudflare Pages at `https://gddforge.yunusatalay.com`
 ### Cloudflare Pages
 
 1. Fork this repository.
-2. In the Cloudflare dashboard, open **Workers & Pages → Create → Pages → Connect to Git** and pick your fork.
+2. In the Cloudflare dashboard, open **Workers & Pages → Create application**, choose **Get started** next to Pages at the bottom, then **Import an existing Git repository**, and pick your fork.
 3. Use these build settings:
    - Build command: `npm run build`
    - Build output directory: `dist`

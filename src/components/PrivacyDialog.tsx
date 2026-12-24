@@ -35,7 +35,7 @@ const copy = {
     dontTitle: "GDDForge neler yapmaz?",
     donts: [
       "GDDForge senin verilerini kimseyle paylaşmaz; AI bağlıysa metin yalnızca bağladığın sağlayıcılara gider",
-      "GDD içeriklerin hiçbir sunucuda saklanmaz",
+      "GDDForge, GDD içeriklerini hiçbir sunucuda saklamaz",
       "GDDForge senin GDD içeriklerini okumaz ya da analiz etmez",
       "GDDForge senin verilerini AI eğitimi için kullanmaz",
       "GDDForge reklam amaçlı profil oluşturmaz",
@@ -79,7 +79,7 @@ const copy = {
     dontTitle: "What GDDForge doesn't do",
     donts: [
       "GDDForge doesn't share your data with anyone; with AI connected, text only goes to the providers you connected",
-      "Your GDD content is never stored on a server",
+      "GDDForge never stores your GDD content on a server",
       "GDDForge doesn't read or analyze your GDD content",
       "GDDForge doesn't use your data for AI training",
       "GDDForge doesn't build advertising profiles",

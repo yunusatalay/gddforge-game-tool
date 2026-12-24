@@ -52,7 +52,7 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - Güncellemeden önce açılmış bir sekmede PDF ya da Word indirilemezse artık genel bir hata yerine sayfayı yenilemen söyleniyor.
 - Sayfa beklenmedik bir hatayla karşılaşırsa boş kalmak yerine taslağın kayıtlı olduğunu söyleyip bir yenileme düğmesi gösteriyor.
 - Ayrışmış biçimde yapıştırılan harfler (macOS'ta sık görülür) birleştiriliyor; "Şehir" artık `S-ehir.pdf` olmuyor.
-- Emojiler PDF'te boş kutu olarak çıkmıyor; PDF'te yer almıyor, Word ve Markdown'da duruyor.
+- Emojiler PDF'de boş kutu olarak çıkmıyor; PDF'de yer almıyor, Word ve Markdown'da duruyor.
 - Gizlilik penceresi artık tema ve taslak kimliği dahil tarayıcıda tutulan her ayarı listeliyor.
 
 ### Güvenlik
@@ -85,7 +85,7 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ### Düzeltildi
 
-- Hiçbir AI sağlayıcısına ulaşılamadığında uygulama artık "hepsi sınıra takıldı" demiyor; ulaşılamadığını söylüyor ve olası sebepleri sayıyor. Bu, Ollama çalışmıyorsa, `OLLAMA_ORIGINS` olmadan başlatıldıysa ya da tarayıcının yerel ağ iznine izin verilmediyse geçerli.
+- Hiçbir AI sağlayıcısına ulaşılamadığında uygulama artık "hepsi sınıra takıldı" demiyor; ulaşılamadığını söylüyor ve olası sebepleri sayıyor. Bu, Ollama çalışmıyorsa, `OLLAMA_ORIGINS` olmadan başlatıldıysa ya da tarayıcının yerel ağ izni verilmediyse geçerli.
 - AI ayarlarındaki Ollama kartı `OLLAMA_ORIGINS`'i ve tarayıcının yerel ağ izni sorusunu anlatıyor.
 - Sihirbazın son adımında artık "son adımda indirirsin" notu çıkmıyor.
 

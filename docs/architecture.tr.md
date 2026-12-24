@@ -104,9 +104,10 @@ sequenceDiagram
 | Hata | Bekleme süresi |
 |---|---|
 | Hız sınırı (429) | Sağlayıcı `retryDelay` verdiyse o süre, yoksa 1 dakika |
-| Günlük kota bitti (kota mesajlı 429) ya da ödeme gerekli (402) | 60 dakika |
-| Anahtar reddedildi (401/403 ya da Gemini'nin "API key not valid" içeren 400'ü) | 60 dakika |
+| Günlük kota bitti (kota mesajlı 429) ya da ödeme gerekli (402) | Sağlayıcı süre verdiyse o süre, yoksa 60 dakika |
+| Anahtar reddedildi (401, mesaj denetimine takılma dışındaki 403 ya da Gemini'nin "API key not valid" içeren 400'ü) | 60 dakika |
 | Model bulunamadı (404) | 60 dakika |
+| Hesabın gizlilik ayarları ücretsiz modellere izin vermiyor (OpenRouter'ın 404'ü) | 1 dakika |
 | Sunucu hatası (5xx) | 30 saniye |
 | Ağ hatası ya da zaman aşımı | 1 dakika |
 
@@ -116,9 +117,12 @@ Diğer ayrıntılar:
 
 - **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici `tool_choice`'ı `auto` yapıp `response_format` ve `reasoning_effort` olmadan bir kez daha dener. Hata, modelin araç çağıramadığını söylüyorsa `tools` da çıkarılır; istemler zaten düz JSON da ister.
 - **`Retry-After` tarayıcıdan çoğu zaman okunamaz**, çünkü sağlayıcıların çoğu bu başlığı CORS ile açmaz. Yönlendirici okuyabildiğinde onu kullanır, okuyamazsa Gemini'nin JSON hata gövdesindeki `retryDelay` alanına bakar.
-- **Sınırlar.** Her istek varsayılan olarak 60 saniyede zaman aşımına uğrar. Yanıtlar 200.000 karakterle, akışlar 60.000 karakter ya da 3 dakikayla sınırlıdır.
+- **Geçici sorunlar.** Bütün bağlantılar sunucu hatası, zaman aşımı ya da ulaşılamama yüzünden beklemedeyse, kullanıcının yaptığı istek onları hemen yeniden dener; arka plan istekleri denemez.
+- **200 yanıtındaki hatalar.** OpenRouter, üretim sırasındaki hataları 200 yanıtının ya da akışın içinde bildirir. Tek parça gelen hatalı yanıt sıradaki sağlayıcıya geçirir; bozulan akış hatasını gösterir.
+- **Ayarlar her zaman geçerlidir.** Yönlendirici her göndermeden önce bağlantının hâlâ `usableProviders()` içinde olduğunu denetler; "yalnızca yerel"i açmak süren bir geçişi de durdurur.
+- **Sınırlar.** Her istek varsayılan olarak 60 saniyede, bu bilgisayardaki bir model için 5 dakikada zaman aşımına uğrar. Yanıtlar 200.000 karakterle, akışlar 60.000 karakter ya da 3 dakikayla sınırlıdır.
 - **Günlüklerde anahtar olmaz.** Hata metni konsola yazılmadan önce maskelenir ve kısaltılır.
-- Hiçbir bağlantı çalışmazsa yönlendirici bir `AiError` fırlatır. Türü, sınırı (`exhausted`: bekle), reddedilen anahtarı ya da kaldırılmış modeli (`rejected`: ayarları değiştir) ve ulaşılamayan sunucuyu (`unreachable`) birbirinden ayırır. Her görev bunu yakalar ve geri çekilir: öneriler `suggestions.ts`'ten gelir, arayüzde "AI bağla" düğmesi görünür.
+- Hiçbir bağlantı çalışmazsa yönlendirici bir `AiError` fırlatır. Türü sorunu adlandırır (`exhausted`, `rejected`, `too_long`, `server`, `timeout`, `unreachable`); `errorText.ts` bunu mesaja çevirir. Her görev bunu yakalar ve geri çekilir: öneriler `suggestions.ts`'ten gelir, arayüzde "AI bağla" düğmesi görünür.
 
 ### Görevler
 
@@ -135,7 +139,7 @@ Modelden gelen her çıktı **güvenilmez** kabul edilir: metin olarak gösteril
 
 - Resmî kopyayı Cloudflare Pages bu repodan derler ve sunar (`npm run build`, çıktı `dist`).
 - `vite.config.ts`, Vite `base` değeri için `BASE_PATH` değişkenini okur (varsayılan `/`). Cloudflare Pages'te `/` kalır; `<kullanıcı>.github.io/<repo>/` gibi bir alt klasörden sunulan bir fork bunu derlerken ayarlar. Uygulama tek sayfasını "bulunamadı" sayfasından ayırmak için adresi `import.meta.env.BASE_URL` ile karşılaştırır; yazı tipleri de buna göre yüklenir.
-- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache, no-transform` de vardır (`no-transform`, Cloudflare'ın kendi analiz betiğini eklemesini önler). `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
+- Yalnızca derlemede çalışan küçük bir eklenti **Content-Security-Policy** meta etiketini ekler, `dist/_headers` dosyasını yazar ve `index.html`'i `404.html` olarak kopyalar; statik barındırma hizmetleri bilinmeyen adreslerde bu dosyayı sunar. CSP tek bir yerde, `src/lib/securityHeaders.ts` içinde tanımlıdır. `_headers` onu `frame-ancestors 'none'` eklenmiş bir başlık olarak gönderir (meta etiketi bu yönergeyi taşıyamaz); yanında `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `assets/*` için bir yıllık değişmez önbellek ve sayfa için `no-cache, no-transform` de vardır (`no-transform`, Cloudflare'in kendi analiz betiğini eklemesini önler). `_headers` dosyasını okumayan hizmetlerde `src/main.tsx` yine başka bir sitenin çerçevesinde çalışmayı reddeder.
 - `docGenerators.ts` (PDF ve DOCX) gerektiğinde yüklenir; ilk açılışı yavaşlatmaz.
 - CI (`.github/workflows/ci.yml`), `main`'e her push'ta ve her pull request'te lint, tip denetimi, testler, derleme ve `npm audit` çalıştırır.
 - Action'lar commit SHA'larına sabitlenmiştir ve iş akışı repoyu yalnızca okuyabilir.
@@ -144,7 +148,7 @@ Modelden gelen her çıktı **güvenilmez** kabul edilir: metin olarak gösteril
 
 - **API anahtarları localStorage'da düz metin olarak durur.** Sayfada çalışan herhangi bir betik bunları okuyabilir. Sıkı CSP (satır içi ya da üçüncü taraf betik yok) ve model çıktısının metin olarak gösterilmesi bu riski azaltır; yine de kullanıcılar harcama sınırı olan anahtarlar kullanmalı ve ortak bilgisayarlardan kaçınmalıdır.
 - **GitHub ve GitLab Pages'te paylaşılan köken.** `https://<kullanıcı>.github.io` (ya da `https://<grup>.gitlab.io`) altındaki tüm siteler aynı kökendir ve localStorage'ı paylaşır. Orada yayınlanan bir fork, resmî kopyanın Cloudflare Pages'te kullandığı gibi kendine ait bir (alt) alan adına taşınmalıdır.
-- **Otomatik geçiş ve gizlilik.** Otomatik geçiş aynı metni listedeki sıradaki sağlayıcıya gönderir. "Yalnızca yerel" anahtarı (`settings.ts` içindeki `localOnly`), `usableProviders`'ı localhost adresleriyle sınırlar; böylece metin hiçbir bulut sağlayıcısına ulaşmaz.
+- **Otomatik geçiş ve gizlilik.** Otomatik geçiş aynı metni listedeki sıradaki sağlayıcıya gönderir. "Yalnızca yerel" anahtarı (`settings.ts` içindeki `localOnly`), `usableProviders`'ı localhost adresleriyle sınırlar; böylece metin hiçbir bulut sağlayıcısına ulaşmaz. Adı `cloud` ile biten Ollama modelleri Ollama'nın sunucularında çalıştığı için onlar da dışarıda kalır.
 - **Özel uç noktalar ve CSP.** Yayındaki derleme yalnızca yerleşik sağlayıcılara ve localhost'taki Ollama'ya izin verir. Özel uç noktalar için kökeni `src/lib/ai/csp.ts` dosyasına eklenmiş, kendi barındırdığın bir derleme gerekir; `src/lib/securityHeaders.ts` bu listeden `connect-src` üretir.
 - **Yayındaki kopyadan Ollama** kullanmak `OLLAMA_ORIGINS` gerektirir. GitHub Pages'te bu adres (`https://<kullanıcı>.github.io`), o kullanıcının tüm Pages siteleri tarafından paylaşılır.
 - **Model adları değişir.** Ücretsiz model adları, özellikle OpenRouter'da, zaman zaman kaldırılır. OpenRouter'ın varsayılanı bu yüzden kendi ücretsiz yönlendiricisidir. Başka bir varsayılan kaldırılırsa `providers.ts` içinde `model`'i değiştir ve eski adı `retiredModels`'a ekle; kayıtlı ayarlar da yenisine geçer. Kullanıcılar ayarlarda "Modelleri getir" ile başka bir model seçebilir.

@@ -84,8 +84,8 @@ export const PRESETS: Record<PresetId, ProviderPreset> = {
     needsKey: false,
     keyUrl: "https://ollama.com/download",
     hint: {
-      tr: "Model kendi bilgisayarında çalışır; hiçbir şey dışarı gitmez. Yayındaki siteden bağlanmak için Ollama'yı OLLAMA_ORIGINS ile başlat.",
-      en: "Runs on your own computer; nothing leaves it. To connect from the hosted site, start Ollama with OLLAMA_ORIGINS set.",
+      tr: "Model kendi bilgisayarında çalışır; metnin dışarı gitmez (adı \"cloud\" ile biten modeller hariç). Yayındaki siteden bağlanmak için Ollama'yı OLLAMA_ORIGINS ile başlat.",
+      en: "Runs on your own computer; your text stays there (except with models whose name ends in \"cloud\"). To connect from the hosted site, start Ollama with OLLAMA_ORIGINS set.",
     },
   },
   custom: {

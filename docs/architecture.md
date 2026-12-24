@@ -104,9 +104,10 @@ sequenceDiagram
 | Failure | Cooldown |
 |---|---|
 | Rate limited (429) | Provider's `retryDelay` if given, else 1 minute |
-| Daily quota used up (429 with a quota message) or payment required (402) | 60 minutes |
-| Key rejected (401/403, or Gemini's 400 "API key not valid") | 60 minutes |
+| Daily quota used up (429 with a quota message) or payment required (402) | Provider's delay if given, else 60 minutes |
+| Key rejected (401, 403 unless the message was moderated, or Gemini's 400 "API key not valid") | 60 minutes |
 | Model not found (404) | 60 minutes |
+| Free models ruled out by the account's privacy settings (OpenRouter's 404) | 1 minute |
 | Server error (5xx) | 30 seconds |
 | Network error or timeout | 1 minute |
 
@@ -116,9 +117,12 @@ Other details:
 
 - **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once with `tool_choice` set to `auto` and without `response_format` and `reasoning_effort`. If the error says the model can't call tools, `tools` is dropped as well; the prompts also ask for plain JSON.
 - **`Retry-After` is usually not readable** from the browser, because most providers don't expose it through CORS. The router uses it when it can, and otherwise reads Gemini's `retryDelay` from the JSON error body.
-- **Limits.** Each request times out after 60 seconds by default. Responses are capped at 200,000 characters, and streams at 60,000 characters or 3 minutes.
+- **Passing faults.** When server errors, timeouts or an unreachable server have paused every connection, a request the user makes tries them again at once; background requests don't.
+- **Errors in 200 answers.** OpenRouter reports faults during generation inside a 200 body or stream. Whole answers with an error move on to the next provider; a stream that breaks shows its error.
+- **Settings win.** Before each send the router checks that the connection is still in `usableProviders()`, so turning on "local only" stops a failover that is under way.
+- **Limits.** Each request times out after 60 seconds by default, or 5 minutes for a model on this computer. Responses are capped at 200,000 characters, and streams at 60,000 characters or 3 minutes.
 - **Logs never contain keys.** Error text is redacted and shortened before it is written to the console.
-- When every connection fails, the router throws an `AiError`. Its kind tells a limit (`exhausted`: wait) from a refused key or missing model (`rejected`: change the settings) and an unreachable server (`unreachable`). Each task catches it and falls back: suggestions come from `suggestions.ts`, and the UI shows a "Connect AI" button.
+- When every connection fails, the router throws an `AiError`. Its kind names the problem (`exhausted`, `rejected`, `too_long`, `server`, `timeout`, `unreachable`), and `errorText.ts` turns it into the message. Each task catches it and falls back: suggestions come from `suggestions.ts`, and the UI shows a "Connect AI" button.
 
 ### Tasks
 
@@ -144,7 +148,7 @@ All model output is treated as **untrusted**: it is rendered as text (never as H
 
 - **API keys live in localStorage in plain text.** Any script running on the page could read them. The strict CSP (no inline or third-party scripts) and rendering model output as text reduce that risk, but users should still use keys with spending limits and avoid shared computers.
 - **Shared origin on GitHub and GitLab Pages.** Every site under `https://<user>.github.io` (or `https://<group>.gitlab.io`) is the same origin and shares localStorage. A fork hosted there should move to an origin of its own, such as a dedicated (sub)domain like the one the official copy uses on Cloudflare Pages.
-- **Failover and privacy.** Failover sends the same text to the next provider in the list. The "local only" switch (`localOnly` in `settings.ts`) limits `usableProviders` to localhost endpoints, so text never reaches a cloud provider.
+- **Failover and privacy.** Failover sends the same text to the next provider in the list. The "local only" switch (`localOnly` in `settings.ts`) limits `usableProviders` to localhost endpoints, so text never reaches a cloud provider. Ollama models whose name ends in `cloud` run on Ollama's servers, so they are left out too.
 - **Custom endpoints and the CSP.** The hosted build only allows the built-in providers and Ollama on localhost. Custom endpoints need a self-hosted build with the origin added to `src/lib/ai/csp.ts`, which `src/lib/securityHeaders.ts` turns into `connect-src`.
 - **Ollama from a hosted copy** needs `OLLAMA_ORIGINS`. On GitHub Pages that origin (`https://<user>.github.io`) is shared by every Pages site of that user.
 - **Model names change.** Free model names, especially on OpenRouter, are retired from time to time. OpenRouter's default is its own free router for that reason. When another default goes, change `model` in `providers.ts` and add the old id to `retiredModels`, which moves saved settings along. Users can pick another model in settings with "Load models".

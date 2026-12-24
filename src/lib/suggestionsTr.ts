@@ -22,7 +22,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
       "gizli sırlar", "fraksiyon siyaseti", "kişisel hikâye", "açık keşif", "kalıcı seçimler",
     ],
     puzzle: [
-      "aha anları", "zarif kurallar", "akıl yakan", "minimalist tasarım", "sakin tempo",
+      "aha anları", "zarif kurallar", "beyin yakan", "minimalist tasarım", "sakin tempo",
       "yaratıcı düşünme", "kural keşfi", "yerine oturma hissi", "süre baskısı yok", "zen akışı",
       "mantıksal derinlik", "özgün çözümler", "tek mekanik", "kademeli ustalık",
     ],
@@ -32,7 +32,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
       "taş-kâğıt-makas dengesi", "kaynak kıtlığı", "diplomatik derinlik", "savaş sisi gerilimi",
     ],
     casual: [
-      "aç-oyna", "5 dakikalık oturumlar", "keyifli döngü", "sosyal kancalar",
+      "aç ve oyna", "5 dakikalık oturumlar", "keyifli döngü", "sosyal kancalar",
       "az zaman isteyen", "anında eğlence", "günlük rutin", "sevimli estetik", "sıcak atmosfer",
       "tek elle oynanır", "tutorial gerektirmez", "paylaşılabilir zaferler",
     ],
@@ -70,15 +70,15 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
     rpg: [
       "yetenek ağacı", "loot tabloları", "diyalog seçimleri", "envanter", "seviye atlama", "crafting", "görev günlüğü",
       "itibar sistemi", "sınıf sistemi", "talent puanları", "ekipman setleri", "büyüleme",
-      "yoldaş yapay zekası", "romantik seçenekler", "hızlı seyahat", "yan görevler", "dünya haritası",
+      "yoldaş yapay zekâsı", "romantik seçenekler", "hızlı seyahat", "yan görevler", "dünya haritası",
     ],
     puzzle: [
       "ipucu sistemi", "geri al/sar", "bölüm seçimi", "fizik kuralları", "kuralların tanıtımı",
       "renk eşleştirme", "örüntü tanıma", "uzamsal döndürme", "blok kaydırma",
-      "yerçekimini çevirme", "zaman döngüsü", "ayna mantığı", "zincirleme reaksiyonlar", "başarısızlıksız mod",
+      "yer çekimini çevirme", "zaman döngüsü", "ayna mantığı", "zincirleme reaksiyonlar", "başarısızlıksız mod",
     ],
     strategy: [
-      "savaş sisi", "kaynak ekonomisi", "teknoloji ağacı", "birim kontrları", "tur sınırı",
+      "savaş sisi", "kaynak ekonomisi", "teknoloji ağacı", "birimlerin birbirine üstünlüğü", "tur sınırı",
       "ikmal hatları", "diplomasi", "casusluk", "arazi bonusları", "moral sistemi",
       "üretim kuyruğu", "keşif birlikleri", "ittifak mekanikleri", "zafer koşulları",
     ],
@@ -88,7 +88,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
       "kozmetik kilit açma", "arkadaş hediyeleri", "sezonluk etkinlikler",
     ],
     adventure: [
-      "parkur ve ilerleme", "bulmaca engelleri", "koleksiyon eşyaları", "hızlı seyahat", "yoldaş yapay zekası",
+      "parkur ve ilerleme", "bulmaca engelleri", "koleksiyon eşyaları", "hızlı seyahat", "yoldaş yapay zekâsı",
       "tırmanma", "yüzme", "kancalı halat", "fotoğraf modu", "diyalog sistemi",
       "gizlilik bölümleri", "araç bölümleri", "lore notları",
     ],
@@ -130,18 +130,18 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
     ],
     strategy: [
       "bir ulusun yükselişi", "taht savaşı", "keşifler çağı", "ittifak ihaneti",
-      "kuruluş efsanesi", "iç savaş", "sömürge gerilimi", "dini bölünme",
+      "kuruluş efsanesi", "iç savaş", "sömürge gerilimi", "dinî bölünme",
       "ticaret imparatorluğu", "soğuk savaş", "kırılgan barış",
     ],
     casual: [
       "neşeli", "cozy gündelik hayat", "romantik komedi", "seçilmiş aile",
-      "kasaba gizemi", "yaz tatili", "sıfırdan başlamak", "dükkan işletmek",
+      "kasaba gizemi", "yaz tatili", "sıfırdan başlamak", "dükkân işletmek",
       "evcil dostlar", "festival mevsimi",
     ],
     adventure: [
       "büyüme hikâyesi", "kayıp medeniyet", "hazine avı", "mitlerin yeniden anlatımı",
       "ilk temas", "eve dönüş yolculuğu", "sürgün kahraman", "yasak ada",
-      "gökyüzü krallığı", "sualtı diyarı", "paralel dünya",
+      "gökyüzü krallığı", "su altı diyarı", "paralel dünya",
     ],
     horror: [
       "perili mekân", "okült ritüel", "kaybolan bir yakın", "amnezi", "sinsi yozlaşma",
@@ -151,7 +151,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
     simulation: [
       "miras bırakmak", "aile destanı", "kariyer basamakları", "yerleşimcilerin hikâyesi",
       "sıfırdan zirveye", "harabeleri yeniden inşa", "çiftlik kurmak", "şehir yönetmek",
-      "gezegen keşfi", "ata evi",
+      "gezegen keşfi", "atadan kalma ev",
     ],
     indie: [
       "kişisel anı", "metaforik yolculuk", "gerçeküstü rüya dünyası",
@@ -206,7 +206,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
   goals: {
     all: [
       "wishlist sayısı", "80+ inceleme puanı", "basında yer alma", "topluluk büyüklüğü",
-      "discord üye sayısı", "yayıncıların ilgisi", "kulaktan kulağa", "çıkış sonrası güncellemeler",
+      "Discord üye sayısı", "yayıncıların ilgisi", "kulaktan kulağa", "çıkış sonrası güncellemeler",
     ],
     action: [
       "%40+ bitirme oranı", "boss sonrası elde tutma", "beceri öğrenme eğrisi",
@@ -222,7 +222,7 @@ export const SUGGESTIONS_TR: Record<SuggestionField, Partial<Record<CategoryId |
     ],
     strategy: [
       "30–60 dk maç süresi", "fraksiyon kazanma dengesi", "rekabetçi sıralama",
-      "mod sahnesi", "izleyici ilgisi", "turnuvaya uygunluk",
+      "mod topluluğu", "izleyici ilgisi", "turnuvaya uygunluk",
     ],
     casual: [
       "%40+ D1 retention", "%20+ D7 retention", "ARPDAU hedefi", "viral katsayı",
