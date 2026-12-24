@@ -218,6 +218,12 @@ const STAND_INS: Record<string, string> = {
   "★": "*", "☆": "*", "■": "•", "□": "•", "▪": "•", "●": "•", "○": "•", "►": "•", "▶": "•", "✦": "•",
 };
 
+// What the built-in Helvetica can print besides Latin-1, and Turkish letters
+// without their marks: readable, where jsPDF would garble the whole line.
+const HELVETICA_EXTRA = "–—‘’“”•…€™";
+const PLAIN_TURKISH: Record<string, string> = { ı: "i", İ: "I", ş: "s", Ş: "S", ğ: "g", Ğ: "G" };
+const plainTurkish = (v: string) => v.replace(/[ıİşŞğĞ]/g, (ch) => PLAIN_TURKISH[ch]);
+
 /**
  * Text the PDF font can print. A character without a glyph must never reach
  * jsPDF: it prints an empty box or, for a tab, silently drops the rest of the
@@ -245,16 +251,19 @@ function printable(has: (codePoint: number) => boolean, missing: Set<string>) {
 export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | null; now?: Date; missing?: Set<string> } = {}): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   let FONT = "helvetica";
-  // The fallback font has few letters too, but its caller already warns about that.
-  let has = (c: number) => c >= 0x20 && c < 0x10000;
+  let has = (c: number) => (c >= 0x20 && c < 0x100) || HELVETICA_EXTRA.includes(String.fromCodePoint(c));
   if (opts.fonts) {
     registerFonts(doc, opts.fonts);
     FONT = "NotoSans";
     doc.setFont(FONT, "normal");
     const glyphs = doc.getFont().metadata.cmap.unicode.codeMap as Record<number, number>;
     has = (c) => c >= 0x20 && !!glyphs[c];
+  } else {
+    const text = doc.text.bind(doc) as (...a: unknown[]) => jsPDF;
+    doc.text = ((s: string, ...rest: unknown[]) => text(plainTurkish(s), ...rest)) as typeof doc.text;
   }
-  const state = mapText(forExport(raw), printable(has, opts.missing ?? new Set()));
+  const print = printable(has, opts.missing ?? new Set());
+  const state = mapText(forExport(raw), opts.fonts ? print : (v) => print(plainTurkish(v)));
   const m = buildModel(state, lang, opts.now ?? new Date());
   const { t } = m;
   const upper = (s: string) => s.toLocaleUpperCase(m.locale);

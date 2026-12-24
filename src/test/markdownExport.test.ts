@@ -137,7 +137,7 @@ describe("Markdown link and escaping", () => {
     expect(md).toContain("[Download the patch]");
     expect(md).not.toMatch(/\]\((?!https?:\/\/)/i);
     expect(md).not.toMatch(/^\[ref\]:/m);
-    expect(md).toContain("[ok]: https://example.com");
+    expect(md).toContain("[ok]\\: https://example.com"); // a definition line would be hidden
   });
 
   it("leaves no link definition alive, wherever it hides", () => {
@@ -156,6 +156,11 @@ describe("Markdown link and escaping", () => {
   it("keeps a list apart from the plain lines around it", () => {
     const md = gddToMarkdown({ ...sample, mechanics: "Flow:\n2. World War\n- Parry\nThen rest\n- Dodge\n  while running" }, "en");
     expect(md).toContain("Flow:\n\n2. World War\n- Parry\n\nThen rest\n- Dodge\n  while running");
+  });
+
+  it("keeps lines that Markdown would turn into a heading or pull into the block above", () => {
+    const md = gddToMarkdown({ ...sample, vision: "Title\n---\nMore\n===\n> said\nPlain\n- a\n  cont\nEnd" }, "en");
+    expect(md).toContain("Title\n\n---  \nMore\n\n===  \n> said\n\nPlain\n- a\n  cont\n\nEnd");
   });
 
   it("still reads well for ordinary prose, lists and headings", () => {

@@ -1,6 +1,6 @@
 import { CATEGORIES, CategoryId } from "./categories";
 import { GddState, MAX_CHARACTERS, MAX_SCENES, TechSpec } from "./gddTypes";
-import { cleanCategoryOther } from "./genre";
+import { CATEGORY_OTHER_MAX, cleanCategoryOther } from "./genre";
 import { cleanText, fileBase } from "./textClean";
 
 /**
@@ -298,11 +298,11 @@ function textsOverLimit(raw: unknown): number {
   const r = obj(raw);
   const over = (v: unknown, max: number) => typeof v === "string" && v.length > max;
   const rows = [
-    ...list(r.characters, MAX_CHARACTERS).flatMap((c) => [over(obj(c).name, 80), over(obj(c).role, 80)]),
-    ...list(r.scenes, MAX_SCENES).map((s) => over(obj(s).name, 100)),
+    ...fitRows(r.characters, MAX_CHARACTERS, characterFilled).rows.flatMap((c) => [over(obj(c).name, 80), over(obj(c).role, 80)]),
+    ...fitRows(r.scenes, MAX_SCENES, sceneFilled).rows.map((s) => over(obj(s).name, 100)),
   ];
   const fields = (["vision", "mechanics", "story", "ui", "goals"] as const).map((k) => over(r[k], 4000));
-  return [over(r.gameName, 80), ...fields, ...rows].filter(Boolean).length;
+  return [over(r.gameName, 80), over(r.categoryOther, CATEGORY_OTHER_MAX), ...fields, ...rows].filter(Boolean).length;
 }
 
 /** Like `parseGddJson`, and also says how many characters and scenes were over the limit, and how many texts were cut. */

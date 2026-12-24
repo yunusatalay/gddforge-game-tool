@@ -73,6 +73,7 @@ export function useDraft() {
     setStep(snap.step);
     setDocId(base.docId);
     setStale(false);
+    setSaveFailed(false);
   }, [setClean, setStale]);
 
   const write = useCallback((snap: Snapshot) => {
@@ -99,6 +100,13 @@ export function useDraft() {
     const timer = setTimeout(persist, 500);
     return () => clearTimeout(timer);
   }, [gdd, step, dirty, persist]);
+
+  // A full storage may free up: keep trying, so the warning goes when it should.
+  useEffect(() => {
+    if (!saveFailed) return;
+    const timer = setInterval(persist, 10_000);
+    return () => clearInterval(timer);
+  }, [saveFailed, persist]);
 
   // Closing or hiding the tab within the debounce still saves the last keystrokes.
   useEffect(() => {

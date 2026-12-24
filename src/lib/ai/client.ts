@@ -1,5 +1,5 @@
 import { PRESETS, presetLabel } from "./providers";
-import { EVENT, ProviderConfig, isLocalUrl, isSafeBaseUrl, usableProviders } from "./settings";
+import { EVENT, ProviderConfig, cleanKey, isLocalUrl, isSafeBaseUrl, usableProviders } from "./settings";
 import { cspAllows } from "./csp";
 
 /**
@@ -67,6 +67,9 @@ const MAX_STREAM_MS = 3 * 60 * 1000;
 export const IDLE_MS = 30_000;
 /** A model on this computer may first have to load, and then answers slowly. */
 const LOCAL_TIMEOUT_MS = 5 * 60 * 1000;
+/** Time limits for reading an answer from this connection; a computer's own model may be slow. */
+export const readLimits = (p: ProviderConfig) =>
+  isLocalUrl(p.baseUrl) ? { idleMs: LOCAL_TIMEOUT_MS, maxMs: 4 * LOCAL_TIMEOUT_MS } : {};
 const SEC = 1000;
 const MIN = 60 * SEC;
 const MAX_COOLDOWN = 60 * MIN;
@@ -223,7 +226,8 @@ function headersFor(p: ProviderConfig): Record<string, string> {
     "Content-Type": "application/json",
     ...(PRESETS[p.preset].headers ?? {}),
   };
-  if (p.apiKey) h.Authorization = `Bearer ${p.apiKey}`;
+  const key = cleanKey(p.apiKey);
+  if (key) h.Authorization = `Bearer ${key}`;
   return h;
 }
 
@@ -291,7 +295,7 @@ function readChunk(
       fn();
     };
     const onAbort = () => finish(() => reject(new AiError("aborted")));
-    const timer = setTimeout(() => finish(() => reject(new AiError("bad_response", "provider went quiet"))), idleMs);
+    const timer = setTimeout(() => finish(() => reject(new AiError("timeout", "provider went quiet"))), idleMs);
     signal?.addEventListener("abort", onAbort, { once: true });
     reader.read().then(
       (r) => finish(() => resolve(r)),
@@ -321,7 +325,7 @@ export async function readBodyText(
   try {
     for (;;) {
       const left = deadline - Date.now();
-      if (left <= 0) throw new AiError("bad_response", "response took too long");
+      if (left <= 0) throw new AiError("timeout", "response took too long");
       const { done, value } = await readChunk(reader, signal, Math.min(idleMs, left));
       if (done) break;
       text += decoder.decode(value, { stream: true });
@@ -402,9 +406,10 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
   // or that the page's CSP doesn't list.
   const all = (opts.only ?? usableProviders()).filter((p) => isSafeBaseUrl(p.baseUrl) && cspAllows(p.baseUrl));
   if (all.length === 0) throw new AiError("not_configured");
-  // Asked before every send: a connection removed, switched off or ruled out
-  // by "local only" while an earlier one was still trying gets no text.
-  const allowed = (p: ProviderConfig) => !!opts.only || usableProviders().some((x) => x.id === p.id);
+  // Looked up before every send: a connection removed, switched off, ruled out
+  // by "local only" or given another model while an earlier one was still
+  // trying is used as it is set now, or not at all.
+  const current = (p: ProviderConfig) => (opts.only ? p : usableProviders().find((x) => x.id === p.id));
 
   const reasons = new Set<FailureReason>();
   let last: FailureReason | undefined;
@@ -414,17 +419,18 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
     if (!background && reason !== "too_long" && reason !== "refused") setCooldown(p.id, reason, ms);
   };
 
-  let queue = ignoreCooldown ? all : all.filter((p) => !getCooldown(p.id));
-  // Everything is paused, but the user is asking now: what may have passed gets another try.
-  if (queue.length === 0 && !background) queue = all.filter((p) => PASSING.has(getCooldown(p.id)?.reason ?? ""));
+  const queue = ignoreCooldown ? [...all] : all.filter((p) => !getCooldown(p.id));
+  // The user is asking now, so what paused for a fault that may have passed gets another try, last.
+  if (!background) queue.push(...all.filter((p) => !queue.includes(p) && PASSING.has(getCooldown(p.id)?.reason ?? "")));
   for (const p of all) {
     const cd = queue.includes(p) ? null : getCooldown(p.id);
     if (cd) reasons.add(cd.reason);
   }
 
-  for (const p of queue) {
+  for (const queued of queue) {
     if (signal?.aborted) throw new AiError("aborted");
-    if (!allowed(p)) continue;
+    const p = current(queued);
+    if (!p) continue;
 
     let payload = payloadFor(p, body);
     let status: number;
@@ -438,7 +444,7 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
         const noTools = looksLikeNoTools(text);
         const retry = noTools || (res.status === 400 && failureReason(400, text) === "refused");
         const r = retry ? relaxed(payload, noTools) : null;
-        if (r && allowed(p)) {
+        if (r && current(p)) {
           payload = r;
           text = "";
           res = await send(p, payload, signal, timeoutMs);
@@ -447,7 +453,7 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
       ({ status, headers } = res);
       if (res.ok) {
         if (body.stream && res.body) return { response: res, provider: p };
-        const answer = await readBodyText(res, { maxChars: MAX_RESPONSE_CHARS, signal });
+        const answer = await readBodyText(res, { maxChars: MAX_RESPONSE_CHARS, signal, ...readLimits(p) });
         const error = errorInBody(answer);
         if (!error) return { response: new Response(answer), provider: p };
         ({ status, text } = error);
@@ -458,7 +464,7 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
       if (signal?.aborted) throw new AiError("aborted");
       // Our own time limit, an answer that stopped or grew without end, or a
       // server that can't be reached (down, CORS, DNS).
-      failed(p, e instanceof TimeLimit ? "timeout" : e instanceof AiError ? "refused" : "network");
+      failed(p, e instanceof TimeLimit || (e instanceof AiError && e.kind === "timeout") ? "timeout" : e instanceof AiError ? "refused" : "network");
       continue;
     }
 
@@ -501,7 +507,7 @@ export interface StreamEnd {
 export async function readStream(
   res: Response,
   onDelta: (chunk: string) => void,
-  opts: { signal?: AbortSignal; idleMs?: number } = {},
+  opts: { signal?: AbortSignal; idleMs?: number; maxMs?: number } = {},
 ): Promise<StreamEnd> {
   if (!res.body) return { chars: 0, cutOff: false };
   const reader = res.body.getReader();
@@ -527,7 +533,7 @@ export async function readStream(
         const piece = content.length > room ? content.slice(0, room) : content;
         text += piece.length;
         if (piece) onDelta(piece);
-        if (text >= MAX_STREAM_CHARS) return true;
+        if (text >= MAX_STREAM_CHARS) return (cutOff = true);
       }
     } catch {
       // A whole line is a whole event; a malformed one never completes.
@@ -556,7 +562,8 @@ export async function readStream(
     if (done) break;
     const chunk = decoder.decode(value, { stream: true });
     received += chunk.length;
-    if (received > MAX_STREAM_BYTES || Date.now() - started > MAX_STREAM_MS) {
+    if (received > MAX_STREAM_BYTES || Date.now() - started > (opts.maxMs ?? MAX_STREAM_MS)) {
+      cutOff = true;
       await reader.cancel().catch(() => {});
       break;
     }

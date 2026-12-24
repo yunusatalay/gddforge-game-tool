@@ -186,6 +186,8 @@ export async function getSuggestionsSmart(params: {
   context?: string;
   /** The genre as the AI should read it (the user's own words for "Other"). */
   genre?: string;
+  /** The user clicked for these, as opposed to getting them while typing. */
+  asked?: boolean;
   /** Cancels the request when the text it was for is out of date. */
   signal?: AbortSignal;
 }): Promise<SuggestionResult> {
@@ -216,9 +218,9 @@ export async function getSuggestionsSmart(params: {
     try {
       const data = await completeJson(
         suggestionRequest({ input: input.slice(0, 1200), field, category: genre, language, existing, context }),
-        // Background: a failed suggestion never pauses the connection the user's
+        // Unasked, a failed suggestion never pauses the connection the user's
         // own requests (Chat, the co-writer) depend on.
-        { timeoutMs: REQUEST_TIMEOUT, signal: params.signal, background: true },
+        { timeoutMs: REQUEST_TIMEOUT, signal: params.signal, background: !params.asked },
       );
       const items = cleanSuggestions(data, existing);
       if (items.length === 0) return localFallback();

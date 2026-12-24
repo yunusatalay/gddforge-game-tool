@@ -53,7 +53,7 @@ describe("cancelling and stalled bodies", () => {
     const { res, push } = openBody("{");
     const drip = setInterval(() => push(" "), 10);
     try {
-      await expect(readBodyText(res, { maxChars: 1_000_000, idleMs: 1000, maxMs: 80 })).rejects.toMatchObject({ kind: "bad_response" });
+      await expect(readBodyText(res, { maxChars: 1_000_000, idleMs: 1000, maxMs: 80 })).rejects.toMatchObject({ kind: "timeout" });
     } finally {
       clearInterval(drip);
     }
@@ -75,7 +75,7 @@ describe("cancelling and stalled bodies", () => {
   it("a stream that goes quiet is given up on", async () => {
     const { res } = openBody('data: {"choices":[{"delta":{"content":"he"}}]}\n\n');
     const got: string[] = [];
-    await expect(readStream(res, (d) => got.push(d), { idleMs: 30 })).rejects.toMatchObject({ kind: "bad_response" });
+    await expect(readStream(res, (d) => got.push(d), { idleMs: 30 })).rejects.toMatchObject({ kind: "timeout" });
     expect(got).toEqual(["he"]);
   });
 

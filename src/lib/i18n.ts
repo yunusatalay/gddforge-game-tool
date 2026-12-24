@@ -252,7 +252,10 @@ type Dict = {
   aiErrTimeout: string;
   aiErrUnknown: string;
   aiIdeasFailed: string;
-  aiDraftTooLong: (over: number) => string;
+  /** `replaceFits`: the draft alone would fit in place of the current text. */
+  aiDraftTooLong: (over: number, replaceFits: boolean) => string;
+  fieldFull: (max: number) => string;
+  aiNotSaved: string;
 };
 
 const tr: Dict = {
@@ -427,7 +430,7 @@ const tr: Dict = {
   },
   docContents: "İçindekiler",
   pdfFontFallbackTitle: "PDF yedek yazı tipiyle oluşturuldu",
-  pdfFontFallbackDesc: "Yazı tipi yüklenemedi; ı, ş, ğ gibi harfler düzgün görünmeyebilir. Bağlantını kontrol edip yeniden indir ya da DOCX olarak al.",
+  pdfFontFallbackDesc: "Yazı tipi yüklenemedi; ı, ş, ğ harfleri i, s, g olarak yazıldı. Bağlantını kontrol edip yeniden indir ya da DOCX olarak al.",
   pdfMissingTitle: "PDF'de bazı karakterler yok",
   pdfMissingDesc: (chars) => `PDF yazı tipinde bulunmayanlar çıkarıldı: ${chars}. Eksiksiz bir kopya için DOCX ya da Markdown indir.`,
   exportOffline: "Bu biçim ilk indirmede internet ister. Bağlantın gelince tekrar dene; Markdown ve JSON şimdi de iner.",
@@ -473,14 +476,16 @@ const tr: Dict = {
   aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model hesabında kullanılamıyor. AI ayarlarında \"Bağlantıyı test et\" nedenini gösterir.",
   aiErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   aiErrNotConnected: "AI bağlı değil. Gemini, Groq ya da OpenRouter'dan ücretsiz bir anahtarla bağlayabilirsin.",
-  aiErrLimit: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
+  aiErrLimit: "Şimdilik AI kullanım sınırına ulaşıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
   aiErrTooLong: "Belgen ve mesajların bu modelin sınırına sığmıyor. AI ayarlarından daha uzun metin kabul eden bir model ya da başka bir sağlayıcı seç.",
   aiErrCutOff: "Cevap uzunluk sınırına takılıp yarıda kaldı. Daha kısa bir şey iste ya da işi parçalara böl.",
   aiErrServer: "AI sağlayıcısında geçici bir sorun var. Birazdan tekrar dene.",
   aiErrTimeout: "AI zamanında cevap vermedi. Tekrar dene ya da AI ayarlarından daha hızlı bir model seç.",
   aiErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
   aiIdeasFailed: "AI'dan öneri alınamadı.",
-  aiDraftTooLong: (over) => `Taslak alana sığmıyor: ${over} karakter fazla. Önce metnini kısalt ya da Değiştir'i kullan.`,
+  aiDraftTooLong: (over, replaceFits) => `Taslak alana sığmıyor: ${over} karakter fazla. ${replaceFits ? "Önce metnini kısalt ya da Değiştir'i kullan." : "AI'dan daha kısa bir taslak iste."}`,
+  fieldFull: (max) => `Öneri sığmıyor: bu alan en fazla ${max} karakter alır.`,
+  aiNotSaved: "AI ayarları kaydedilemedi: tarayıcının depolaması dolu ya da engelli.",
 };
 
 const en: Dict = {
@@ -655,7 +660,7 @@ const en: Dict = {
   },
   docContents: "Contents",
   pdfFontFallbackTitle: "The PDF used a fallback font",
-  pdfFontFallbackDesc: "The font didn't load, so letters such as ı, ş or ğ may look wrong. Check your connection and download again, or export as DOCX.",
+  pdfFontFallbackDesc: "The font didn't load, so the letters ı, ş and ğ were written as i, s and g. Check your connection and download again, or export as DOCX.",
   pdfMissingTitle: "Some characters are missing from the PDF",
   pdfMissingDesc: (chars) => `Left out because the PDF font doesn't have them: ${chars}. For a complete copy, download DOCX or Markdown.`,
   exportOffline: "This format needs the internet for its first download. Try again when you're online; Markdown and JSON work now.",
@@ -701,14 +706,16 @@ const en: Dict = {
   aiErrRejected: "The AI provider refused the request: the key isn't valid, or your account can't use the chosen model. \"Test connection\" in the AI settings shows why.",
   aiErrOffline: "You appear to be offline. Try again when you're back online.",
   aiErrNotConnected: "AI isn't connected. You can connect it with a free key from Gemini, Groq or OpenRouter.",
-  aiErrLimit: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
+  aiErrLimit: "The AI usage limit is reached for now. Try again shortly, or add another provider in settings.",
   aiErrTooLong: "Your document and messages don't fit this model's limit. In the AI settings, pick a model that takes longer text, or another provider.",
   aiErrCutOff: "The answer hit its length limit and stopped in the middle. Ask for something shorter, or do it in parts.",
   aiErrServer: "The AI provider has a temporary problem. Try again shortly.",
   aiErrTimeout: "The AI didn't answer in time. Try again, or pick a faster model in the AI settings.",
   aiErrUnknown: "Something went wrong. Please try again.",
   aiIdeasFailed: "Couldn't get ideas from the AI.",
-  aiDraftTooLong: (over) => `The draft doesn't fit: it is ${over} characters too long. Shorten your text first, or use Replace.`,
+  aiDraftTooLong: (over, replaceFits) => `The draft doesn't fit: it is ${over} characters too long. ${replaceFits ? "Shorten your text first, or use Replace." : "Ask the AI for a shorter draft."}`,
+  fieldFull: (max) => `The idea doesn't fit: this field takes up to ${max} characters.`,
+  aiNotSaved: "Couldn't save the AI settings: the browser's storage is full or blocked.",
 };
 
 export const dicts: Record<Lang, Dict> = { tr, en };

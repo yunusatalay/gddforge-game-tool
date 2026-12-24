@@ -72,7 +72,12 @@ export const InlineAiDraft = ({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { if (open) inputRef.current?.focus({ preventScroll: true }); }, [open]);
+  // On opening, and again after each answer: the box is disabled meanwhile and loses the cursor.
+  useEffect(() => {
+    if (open && !streaming && (document.activeElement === document.body || !inputRef.current?.value)) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [open, streaming]);
 
   const ask = async (text: string) => {
     const trimmed = text.trim();

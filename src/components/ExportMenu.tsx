@@ -27,10 +27,11 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  /** Closes the menu and puts the focus back on its button. */
+  /** Closes the menu and puts the focus back on its button, unless the user has moved on. */
   const close = () => {
+    const at = document.activeElement;
+    if (at === document.body || ref.current?.contains(at)) triggerRef.current?.focus();
     setOpen(false);
-    triggerRef.current?.focus();
   };
 
   useEffect(() => {

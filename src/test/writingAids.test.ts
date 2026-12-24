@@ -83,6 +83,7 @@ describe("list editing", () => {
   it("keeps numbers that belong to the text", () => {
     expect(pastedLines("1. Mira - courier\n2. Tobin - keeper")).toEqual(["Mira - courier", "Tobin - keeper"]);
     expect(pastedLines("1. Bölüm\n2. Bölüm\n3. Bölüm")).toEqual(["1. Bölüm", "2. Bölüm", "3. Bölüm"]);
+    expect(pastedLines("1. Bölüm: Orman\n2. Bölüm: Şehir")).toEqual(["1. Bölüm: Orman", "2. Bölüm: Şehir"]);
     expect(pastedLines("Giriş\n2. Dünya Savaşı")).toEqual(["Giriş", "2. Dünya Savaşı"]);
   });
 
@@ -99,8 +100,9 @@ describe("list editing", () => {
 
   it("replaces an empty row and respects the limit", () => {
     const empty = (s: string) => s === "";
-    expect(insertRows([""], 0, ["a", "b"], 10, empty)).toEqual({ list: ["a", "b"], last: 1 });
-    expect(insertRows(["x", "y"], 0, ["a", "b"], 10, empty)).toEqual({ list: ["x", "a", "b", "y"], last: 2 });
+    expect(insertRows([""], 0, ["a", "b"], 10, empty)).toEqual({ list: ["a", "b"], last: 1, taken: 2 });
+    expect(insertRows(["x", "y"], 0, ["a", "b"], 10, empty)).toEqual({ list: ["x", "a", "b", "y"], last: 2, taken: 2 });
+    expect(insertRows(["", "", "x", "", ""], 0, ["a", "b", "c"], 5, empty)).toEqual({ list: ["a", "b", "c", "", "x"], last: 2, taken: 3 });
     expect(insertRows(["x", "y"], 1, ["a", "b", "c"], 3, empty).list).toEqual(["x", "y", "a"]);
   });
 });

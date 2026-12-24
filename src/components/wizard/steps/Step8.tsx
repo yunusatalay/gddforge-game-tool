@@ -22,7 +22,7 @@ export const Step8 = ({
   const togglePlatform = (p: (typeof PLATFORMS)[number]) =>
     setGdd((g) => {
       const has = g.tech.platforms.includes(p);
-      return { ...g, tech: { ...g.tech, platforms: has ? g.tech.platforms.filter((x) => x !== p) : [...g.tech.platforms, p] } };
+      return { ...g, tech: { ...g.tech, platforms: PLATFORMS.filter((x) => (x === p ? !has : g.tech.platforms.includes(x))) } };
     });
 
   return (

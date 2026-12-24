@@ -136,6 +136,20 @@ describe("settings changed while a key is tested", () => {
   });
 });
 
+describe("storage that refuses to save", () => {
+  it("doesn't let the local-only switch claim to be on", () => {
+    store({ providers: [custom("a")] });
+    render(<AiSettingsDialog lang="en" />);
+    act(() => openAiSettings());
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    const sw = screen.getByRole("switch", { name: /Only use AI running on this computer/ });
+    fireEvent.click(sw);
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    expect(toast.mock.calls[0][0].title).toBe(dicts.en.aiNotSaved);
+    vi.restoreAllMocks();
+  });
+});
+
 describe("a pasted key", () => {
   it("loses invisible characters picked up while copying", async () => {
     server(() => answer("OK"));
@@ -185,6 +199,25 @@ describe("a refused request", () => {
   });
 });
 
+describe("asking while a connection is paused", () => {
+  const paused = (id: string) => window.sessionStorage.setItem("gddforge:ai:cooldown", JSON.stringify({ [id]: { until: Date.now() + 50_000, reason: "server" } }));
+  it("a click for ideas tries it again; typing doesn't", async () => {
+    store({ providers: [custom("a")] });
+    paused("a");
+    server(() => answer('{"suggestions":["one idea"]}'));
+    const ask = { input: "a lighthouse", field: "vision", category: "puzzle", language: "en" } as const;
+    expect((await getSuggestionsSmart(ask)).source).toBe("local");
+    expect(sent).toHaveLength(0);
+    expect((await getSuggestionsSmart({ ...ask, asked: true })).source).toBe("ai");
+  });
+  it("it comes after the healthy ones", async () => {
+    store({ providers: [custom("a"), custom("b")] });
+    paused("a");
+    globalThis.fetch = vi.fn(async (url: string) => (url.includes("b.test") ? new Response("", { status: 429 }) : answer("ok"))) as unknown as typeof fetch;
+    expect((await requestCompletion({})).provider.id).toBe("a");
+  });
+});
+
 describe("a model without tools", () => {
   it.each([
     [400, "registry.ollama.ai/library/gemma3:latest does not support tools"],
@@ -216,6 +249,22 @@ describe("co-writer", () => {
     await expect(
       streamCoWriter({ messages: [{ role: "user", content: "x" }], field: "vision", category: "", language: "en" }, () => {}),
     ).rejects.toMatchObject({ kind: "cut_off" });
+  });
+  it("a draft that doesn't fit is never cut: Insert and Replace say so", async () => {
+    store({ providers: [custom("a")] });
+    const long = "x".repeat(5000);
+    server(() => new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: `---\n${long}\n---` } }] })}\n\ndata: [DONE]\n\n`));
+    const onChange = vi.fn();
+    render(<SmartTextarea field="vision" category="puzzle" value="mine" onChange={onChange} language="en" />);
+    fireEvent.click(screen.getByText(dicts.en.aiInlineCta));
+    const box = screen.getByPlaceholderText(dicts.en.aiInlinePh);
+    fireEvent.change(box, { target: { value: "longer" } });
+    await act(async () => { fireEvent.keyDown(box, { key: "Enter" }); });
+    fireEvent.click(await screen.findByText(dicts.en.aiInlineReplace));
+    fireEvent.click(screen.getByText(dicts.en.aiInlineInsert));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledTimes(2);
+    expect(toast.mock.calls[0][0].title).toMatch(/shorter draft/);
   });
   it("sends the request alone when the field is empty", () => {
     expect(withCurrentText("en", "  ", "write a vision")).toBe("write a vision");

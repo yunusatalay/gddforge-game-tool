@@ -364,7 +364,10 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
   useEffect(() => onAiSettingsChangeElsewhere(() => setSettings(loadAiSettings())), []);
   const update = (change: (s: AiSettings) => AiSettings) => {
     setSettings(change);
-    updateAiSettings(change);
+    if (updateAiSettings(change)) return;
+    // Show what is really in force: a switch must not claim a privacy it doesn't give.
+    setSettings(loadAiSettings());
+    toast({ title: dicts[lang].aiNotSaved, variant: "destructive" });
   };
   const setProvider = (id: string, patch: Partial<ProviderConfig>) =>
     update((s) => ({ ...s, providers: s.providers.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));

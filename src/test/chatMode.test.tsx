@@ -88,6 +88,14 @@ describe("chat turns", () => {
     expect(box.value).toBe("half a thought");
   });
 
+  it("opening a saved chat doesn't write it again, so another tab keeps its undo steps", () => {
+    window.localStorage.setItem("gddforge:chat:v1", JSON.stringify({ messages: [{ role: "user", content: "hi" }], done: false, docId: "d" }));
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    setup();
+    expect(write.mock.calls.filter(([k]) => k === "gddforge:chat:v1")).toHaveLength(0);
+    write.mockRestore();
+  });
+
   it("a quick reply keeps the text the user was typing", async () => {
     send.mockResolvedValue({ reply: "ok", updates: {}, done: false });
     const { box } = setup();

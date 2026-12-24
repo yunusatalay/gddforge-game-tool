@@ -126,6 +126,7 @@ export const SmartTextarea = ({
         genre,
         language: detectTextLang(wanted) ?? language,
         context: contextRef.current,
+        asked: !autoAi,
         signal: ctrl.signal,
       })
         .then(
@@ -159,7 +160,10 @@ export const SmartTextarea = ({
 
   const addSuggestion = (s: string) => {
     const next = insertSuggestion(value, s, language);
-    if (next.length > maxLength) return; // no room: half an idea is worse than none
+    if (next.length > maxLength) { // half an idea is worse than none
+      toast({ title: t.fieldFull(maxLength) });
+      return;
+    }
     onChange(next);
     // Keep typing where the idea went in.
     requestAnimationFrame(() => {
@@ -173,15 +177,10 @@ export const SmartTextarea = ({
   const applyDraft = (text: string, mode: "append" | "replace") => {
     const clean = cleanText(text).trim();
     if (!clean) return;
-    if (mode === "replace") {
-      onChange(clean.slice(0, maxLength));
-      setAiOpen(false);
-      return;
-    }
     const sep = value.length === 0 ? "" : /\n\s*$/.test(value) ? "" : "\n\n";
-    const next = `${value}${sep}${clean}`;
+    const next = mode === "replace" ? clean : `${value}${sep}${clean}`;
     if (next.length > maxLength) {
-      toast({ title: t.aiDraftTooLong(next.length - maxLength), variant: "destructive" });
+      toast({ title: t.aiDraftTooLong(next.length - maxLength, clean.length <= maxLength), variant: "destructive" });
       return;
     }
     onChange(next);

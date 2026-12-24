@@ -19,13 +19,15 @@ const inline = (s: string) =>
     .replace(/^([#>+-])/, "\\$1")
     .replace(/^(\d+)([.)])/, "$1\\$2");
 
+/** Under a line of text these would turn it into a heading. */
+const UNDERLINE_RE = /^\s*(?:-+|=+)\s*$/;
 const LIST_RE = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 const WEB_LINK_RE = /^https?:\/\//i;
 const LINK_OPEN_RE = /\]\(\s*<?([^)\s>]*)/g;
 // `[label]: target` anywhere, quoted and listed ones too. Such a line is a link
 // definition, which Markdown viewers hide.
-const LINK_DEF_RE = /\]:(?=\s*<?(?!https?:\/\/)\S)/gi;
+const LINK_DEF_RE = /\]:(?=\s*\S)/g;
 
 /**
  * Free text is the user's Markdown, but it can come from a shared file or an
@@ -56,14 +58,17 @@ const block = (s: string, empty: string) => {
     .map((l) => l.trimEnd().replace(/^(\s*)•\s+/, "$1- ").replace(/^(#{1,4})(?=\s)/, "##$1"));
   if (!lines[0]) return `_${empty}_`;
   const breaks = (l: string) => !!l.trim() && !LIST_RE.test(l) && !/^#{1,6}\s/.test(l);
-  // A list next to plain text needs a blank line, or Markdown runs the two
-  // together; an indented line stays part of its list item.
+  // A list, a quote or a line of dashes next to plain text needs a blank line,
+  // or Markdown runs the two together; an indented line stays with its list item.
   const apart = (a: string, b: string) =>
-    (LIST_RE.test(a) && breaks(b) && !/^\s/.test(b)) || (breaks(a) && /^\s*(?:0*[02-9]|\d{2,})[.)]\s/.test(b));
+    (LIST_RE.test(a) && breaks(b) && !/^\s/.test(b)) ||
+    (breaks(a) && (/^\s*(?:0*[02-9]|\d{2,})[.)]\s/.test(b) || UNDERLINE_RE.test(b))) ||
+    // After a quote, or an indented line that belongs to a list item.
+    (/^\s*>|^\s+\S/.test(a) && breaks(b) && !/^\s*>|^\s/.test(b));
   return lines
     .map((l, i) => {
       const next = lines[i + 1] ?? "";
-      return breaks(l) && breaks(next) ? `${l}  ` : apart(l, next) ? `${l}\n` : l;
+      return apart(l, next) ? `${l}\n` : breaks(l) && breaks(next) ? `${l}  ` : l;
     })
     .join("\n");
 };

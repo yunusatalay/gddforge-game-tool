@@ -2,7 +2,7 @@ import { SuggestionField } from "./suggestions";
 import { sectionGuide } from "./sectionGuides";
 import { CategoryId } from "./categories";
 import { Lang } from "./i18n";
-import { AiError, problemOf, readStream, requestCompletion, type AiProblem } from "./ai/client";
+import { AiError, problemOf, readLimits, readStream, requestCompletion, type AiProblem } from "./ai/client";
 import { cleanTags, cleanText } from "./textClean";
 
 /**
@@ -123,12 +123,12 @@ export async function streamCoWriter(
   if (last?.role === "user") last.content = withCurrentText(params.language, params.current ?? "", last.content);
 
   try {
-    const { response } = await requestCompletion(
+    const { response, provider } = await requestCompletion(
       // Room for a whole field rewritten, plus what a reasoning model thinks first.
       { stream: true, max_tokens: 4000, messages: [{ role: "system", content: system }, ...messages] },
       { signal: params.signal },
     );
-    const { chars, cutOff } = await readStream(response, onDelta, { signal: params.signal });
+    const { chars, cutOff } = await readStream(response, onDelta, { signal: params.signal, ...readLimits(provider) });
     if (cutOff) throw new ChatError("cut_off");
     if (!chars) throw new ChatError("unknown", "empty answer");
   } catch (e) {

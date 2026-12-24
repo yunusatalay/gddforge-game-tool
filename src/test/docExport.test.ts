@@ -280,6 +280,14 @@ describe("characters the PDF font lacks", () => {
     expect(text).toContain("begins");
     expect(missing).toEqual(["🚀", "冒", "険", "❤"]);
   });
+  it("without the font, Turkish letters lose their marks instead of garbling the line", () => {
+    spyState.on = true;
+    spyState.drawn = [];
+    const doc = buildPdf({ ...full, mechanics: "Kılıç ⭐ → ışık" }, "tr", { fonts: null, now });
+    spyState.on = false;
+    expect(doc.output()).toContain("Kiliç -> isik".replace("ç", "\u00e7"));
+    expect(doc.output()).not.toContain("\0K\0");
+  });
   it("every stand-in exists in the font", () => {
     const { missing } = drawn({ ...full, vision: "→←↔⇒➔➜➡≤≥≠≈−✓✔✗✘✕★☆■□▪●○►▶✦" });
     expect(missing).toEqual([]);

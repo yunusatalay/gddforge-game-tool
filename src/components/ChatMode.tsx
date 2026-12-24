@@ -66,8 +66,9 @@ export const ChatMode = ({
   const turnRef = useRef<AbortController | null>(null);
 
   const lastChange = undoStack[undoStack.length - 1];
-  // What came from another tab is already stored; saving it again would only echo it back.
-  const fromElsewhere = useRef(false);
+  // What was just loaded, or came from another tab, is already stored: saving it
+  // again would make the other tab "follow" and lose its undo steps.
+  const fromElsewhere = useRef(true);
   useEffect(() => {
     if (fromElsewhere.current) { fromElsewhere.current = false; return; }
     saveChat({ messages, done, undo: lastChange }, docId);
