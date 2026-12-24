@@ -45,6 +45,8 @@ function storage(): Storage | null {
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** Keys are plain ASCII; an invisible character picked up while copying would break the request header. */
+export const cleanKey = (v: unknown) => str(v, 400).replace(/[^\x21-\x7e]/g, "");
 
 function sanitize(raw: unknown): AiSettings {
   const list = Array.isArray((raw as AiSettings)?.providers) ? (raw as AiSettings).providers : [];
@@ -62,7 +64,7 @@ function sanitize(raw: unknown): AiSettings {
       id,
       preset,
       enabled: (p as ProviderConfig).enabled === true,
-      apiKey: str((p as ProviderConfig).apiKey, 400),
+      apiKey: cleanKey((p as ProviderConfig).apiKey),
       baseUrl: str((p as ProviderConfig).baseUrl, 300) || PRESETS[preset].baseUrl,
       model: model && !PRESETS[preset].retiredModels?.includes(model) ? model : PRESETS[preset].model,
     });
@@ -84,19 +86,27 @@ export function loadAiSettings(): AiSettings {
   }
 }
 
-export function saveAiSettings(s: AiSettings): void {
+/** False when the browser refused to store them (full or blocked storage). */
+export function saveAiSettings(s: AiSettings): boolean {
   const ls = storage();
-  if (!ls) return;
+  if (!ls) return false;
+  let saved = true;
   try {
     ls.setItem(KEY, JSON.stringify(sanitize(s)));
   } catch {
-    /* quota or private mode */
+    saved = false;
   }
   try {
     window.dispatchEvent(new Event(EVENT));
   } catch {
     /* non-browser */
   }
+  return saved;
+}
+
+/** Applies a change to what is stored now, not to a copy read earlier, so nothing set meanwhile is lost. */
+export function updateAiSettings(change: (now: AiSettings) => AiSettings): boolean {
+  return saveAiSettings(change(loadAiSettings()));
 }
 
 export function clearAiSettings(): void {
@@ -123,6 +133,14 @@ export function isLocalUrl(raw: string): boolean {
 }
 
 /**
+ * True when the text stays on this computer. Ollama also passes models whose
+ * name ends in "cloud" on to its own servers, through the same local address.
+ */
+export function staysLocal(p: Pick<ProviderConfig, "baseUrl" | "model">): boolean {
+  return isLocalUrl(p.baseUrl) && !/[:-]cloud$/i.test(p.model);
+}
+
+/**
  * Only https, or plain http to this machine (Ollama), so a key never crosses
  * the network unencrypted. No credentials inside the URL.
  */
@@ -146,22 +164,28 @@ export function isUsable(p: ProviderConfig): boolean {
 }
 
 export function usableProviders(s: AiSettings = loadAiSettings()): ProviderConfig[] {
-  return s.providers.filter((p) => isUsable(p) && (!s.localOnly || isLocalUrl(p.baseUrl)));
+  return s.providers.filter((p) => isUsable(p) && (!s.localOnly || staysLocal(p)));
 }
 
 export function hasAi(): boolean {
   return usableProviders().length > 0;
 }
 
-/** Subscribe to settings changes in this tab and others. Returns an unsubscribe. */
-export function onAiSettingsChange(fn: () => void): () => void {
-  const storageHandler = (e: StorageEvent) => {
+/** Subscribe to settings changes made in another tab. Returns an unsubscribe. */
+export function onAiSettingsChangeElsewhere(fn: () => void): () => void {
+  const handler = (e: StorageEvent) => {
     if (e.key === KEY || e.key === null) fn();
   };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+}
+
+/** Subscribe to settings changes in this tab and others. Returns an unsubscribe. */
+export function onAiSettingsChange(fn: () => void): () => void {
+  const off = onAiSettingsChangeElsewhere(fn);
   window.addEventListener(EVENT, fn);
-  window.addEventListener("storage", storageHandler);
   return () => {
+    off();
     window.removeEventListener(EVENT, fn);
-    window.removeEventListener("storage", storageHandler);
   };
 }

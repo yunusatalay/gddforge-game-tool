@@ -1,5 +1,5 @@
 import { PRESETS, PresetId } from "./providers";
-import type { AiSettings, ProviderConfig } from "./settings";
+import { cleanKey, type AiSettings, type ProviderConfig } from "./settings";
 
 /** Hosted providers whose keys can be recognised by their prefix. */
 export type KeyPreset = Extract<PresetId, "gemini" | "groq" | "openrouter">;
@@ -10,7 +10,7 @@ export type KeyPreset = Extract<PresetId, "gemini" | "groq" | "openrouter">;
  * with "sk-or-". Unknown keys get null.
  */
 export function detectPreset(raw: string): KeyPreset | null {
-  const k = raw.trim();
+  const k = cleanKey(raw);
   if (k.startsWith("AQ.") || k.startsWith("AIza")) return "gemini";
   if (k.startsWith("gsk_")) return "groq";
   if (k.startsWith("sk-or-")) return "openrouter";
@@ -24,7 +24,7 @@ export function keyConfig(preset: KeyPreset, apiKey: string, settings: AiSetting
     id: existing?.id ?? preset,
     preset,
     enabled: true,
-    apiKey: apiKey.trim(),
+    apiKey: cleanKey(apiKey),
     baseUrl: existing?.baseUrl || PRESETS[preset].baseUrl,
     model: existing?.model || PRESETS[preset].model,
   };

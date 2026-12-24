@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLatest } from "@/hooks/use-latest";
 import { ArrowDown, ArrowUp, Check, ChevronDown, ExternalLink, Eye, EyeOff, LoaderCircle, Plug, Sparkles, Trash, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Lang, dicts } from "@/lib/i18n";
 import { PRESETS, PRESET_ORDER, PresetId, presetLabel } from "@/lib/ai/providers";
-import { AiSettings, ProviderConfig, clearAiSettings, isLocalUrl, isSafeBaseUrl, isUsable, loadAiSettings, saveAiSettings, usableProviders } from "@/lib/ai/settings";
+import { AiSettings, ProviderConfig, clearAiSettings, isSafeBaseUrl, isUsable, loadAiSettings, onAiSettingsChangeElsewhere, staysLocal, updateAiSettings, usableProviders } from "@/lib/ai/settings";
 import { allowedByCsp } from "@/lib/ai/csp";
 import { KeyConnectForm } from "@/components/KeyConnectForm";
 import { KeySources, StepNo } from "@/components/KeySources";
@@ -65,7 +66,11 @@ const copy = {
       quota: "günlük kota doldu",
       auth: "anahtar reddedildi",
       model: "model bulunamadı",
+      policy: "hesabının gizlilik ayarları bu modele izin vermiyor (openrouter.ai/settings/privacy)",
       server: "sağlayıcıda hata",
+      timeout: "zamanında yanıt vermedi",
+      refused: "istek kabul edilmedi",
+      too_long: "istek bu model için fazla uzun",
       network: "ulaşılamadı (ağ, CORS ya da yerel sunucu kapalı)",
       not_configured: "eksik ayar",
       exhausted: "yanıt alınamadı",
@@ -124,7 +129,11 @@ const copy = {
       quota: "daily quota used up",
       auth: "key rejected",
       model: "model not found",
+      policy: "your account's privacy settings don't allow this model (openrouter.ai/settings/privacy)",
       server: "provider error",
+      timeout: "no answer in time",
+      refused: "request not accepted",
+      too_long: "request too long for this model",
       network: "unreachable (network, CORS, or local server off)",
       not_configured: "incomplete settings",
       exhausted: "no response",
@@ -157,7 +166,7 @@ const ProviderCard = ({
   localOnly: boolean;
   index: number;
   total: number;
-  onChange: (next: ProviderConfig) => void;
+  onChange: (patch: Partial<ProviderConfig>) => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
 }) => {
@@ -169,6 +178,7 @@ const ProviderCard = ({
   const [result, setResult] = useState<TestResult | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
+  const latest = useLatest(cfg);
   const cooldown = getCooldown(cfg.id);
   const editableUrl = cfg.preset === "custom" || cfg.preset === "ollama";
   const listId = `models-${cfg.id}`;
@@ -177,14 +187,17 @@ const ProviderCard = ({
     setResult(null);
     // A fixed key, model or URL deserves a fresh try, not the old pause.
     if ("apiKey" in patch || "model" in patch || "baseUrl" in patch) clearCooldown(cfg.id);
-    onChange({ ...cfg, ...patch });
+    onChange(patch);
   };
 
   const runTest = async () => {
     setTesting(true);
     setResult(null);
-    setResult(await testProvider(cfg));
+    const res = await testProvider(cfg);
     setTesting(false);
+    // Edited while testing: the answer is about settings that are no longer there.
+    const now = latest.current;
+    if (now.apiKey === cfg.apiKey && now.model === cfg.model && now.baseUrl === cfg.baseUrl) setResult(res);
   };
 
   const fetchModels = async () => {
@@ -193,7 +206,7 @@ const ProviderCard = ({
     setModels(list);
     setLoadingModels(false);
     // With no model chosen yet, pick the first one offered so the card is usable.
-    if (!cfg.model && list.length > 0) set({ model: list[0] });
+    if (!latest.current.model && list.length > 0) set({ model: list[0] });
   };
 
   return (
@@ -217,7 +230,7 @@ const ProviderCard = ({
       </div>
 
       <p className="text-[11px] text-muted-foreground leading-relaxed">{preset.hint[lang]}</p>
-      {localOnly && cfg.enabled && !isLocalUrl(cfg.baseUrl) && (
+      {localOnly && cfg.enabled && !staysLocal(cfg) && (
         <p className="text-[11px] text-coral">{c.skipped}</p>
       )}
 
@@ -326,7 +339,6 @@ const ProviderCard = ({
 function testReason(message: string, lang: Lang): string {
   const t = dicts[lang];
   if (message === "csp_blocked") return t.aiCspBlockedReason;
-  if (message === "timeout") return t.aiTimeoutReason;
   return copy[lang].reasons[message] ?? message;
 }
 
@@ -347,22 +359,30 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
     setOpen(true);
   }), []);
 
-  const update = (next: AiSettings) => {
-    setSettings(next);
-    saveAiSettings(next);
+  // Follow changes from other tabs, and apply each edit here to what is stored
+  // now: an old copy must not switch "local only" back or restore a deleted key.
+  useEffect(() => onAiSettingsChangeElsewhere(() => setSettings(loadAiSettings())), []);
+  const update = (change: (s: AiSettings) => AiSettings) => {
+    setSettings(change);
+    updateAiSettings(change);
   };
+  const setProvider = (id: string, patch: Partial<ProviderConfig>) =>
+    update((s) => ({ ...s, providers: s.providers.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
+  const addProvider = (preset: PresetId) =>
+    update((s) => ({ ...s, providers: [...s.providers, newConfig(preset, new Set(s.providers.map((p) => p.id)))] }));
 
   const providers = settings.providers;
   const usable = usableProviders(settings);
-  const taken = new Set(providers.map((p) => p.id));
 
-  const move = (i: number, dir: -1 | 1) => {
-    const next = [...providers];
-    const j = i + dir;
-    if (j < 0 || j >= next.length) return;
-    [next[i], next[j]] = [next[j], next[i]];
-    update({ ...settings, providers: next });
-  };
+  const move = (id: string, dir: -1 | 1) =>
+    update((s) => {
+      const next = [...s.providers];
+      const i = next.findIndex((p) => p.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= next.length) return s;
+      [next[i], next[j]] = [next[j], next[i]];
+      return { ...s, providers: next };
+    });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -424,9 +444,7 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!providers.some((p) => p.preset === "ollama")) {
-                      update({ ...settings, providers: [...providers, newConfig("ollama", taken)] });
-                    }
+                    if (!providers.some((p) => p.preset === "ollama")) addProvider("ollama");
                     setAdvancedOpen(true);
                   }}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border text-[13px] text-foreground hover:bg-card transition-colors focus-ring"
@@ -465,7 +483,7 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                       <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
                         <Switch
                           checked={settings.localOnly === true}
-                          onCheckedChange={(v) => update({ ...settings, localOnly: v })}
+                          onCheckedChange={(v) => update((s) => ({ ...s, localOnly: v }))}
                           className="mt-0.5"
                         />
                         <span className="space-y-1">
@@ -476,7 +494,7 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                       <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
                         <Switch
                           checked={settings.suggestWhileTyping === true}
-                          onCheckedChange={(v) => update({ ...settings, suggestWhileTyping: v })}
+                          onCheckedChange={(v) => update((s) => ({ ...s, suggestWhileTyping: v }))}
                           className="mt-0.5"
                         />
                         <span className="space-y-1">
@@ -493,9 +511,9 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                             index={i}
                             total={providers.length}
                             localOnly={settings.localOnly === true}
-                            onChange={(next) => update({ ...settings, providers: providers.map((x) => (x.id === p.id ? next : x)) })}
-                            onMove={(dir) => move(i, dir)}
-                            onRemove={() => update({ ...settings, providers: providers.filter((x) => x.id !== p.id) })}
+                            onChange={(patch) => setProvider(p.id, patch)}
+                            onMove={(dir) => move(p.id, dir)}
+                            onRemove={() => update((s) => ({ ...s, providers: s.providers.filter((x) => x.id !== p.id) }))}
                           />
                         ))}
                       </ul>
@@ -509,7 +527,7 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                         <button
                           key={id}
                           type="button"
-                          onClick={() => update({ ...settings, providers: [...providers, newConfig(id, taken)] })}
+                          onClick={() => addProvider(id)}
                           className="h-9 px-3 rounded-sm border border-border text-sm hover:bg-secondary focus-ring"
                         >
                           + {presetLabel(id, lang)}

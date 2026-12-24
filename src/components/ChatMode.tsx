@@ -12,7 +12,6 @@ import { currentDocId } from "@/lib/gddStorage";
 import {
   ChatMsg,
   ChatModeError,
-  ChatModeErrorKind,
   ChatUndo,
   Section,
   sendChatTurn,
@@ -22,6 +21,8 @@ import {
   loadChat,
   saveChat,
 } from "@/lib/chatMode";
+import type { AiProblem } from "@/lib/ai/client";
+import { aiErrorText, inSettings } from "@/lib/ai/errorText";
 import { openAiSettings } from "@/lib/ai/events";
 import { useActiveProviderLabel } from "@/hooks/use-ai-settings";
 import { useLatest } from "@/hooks/use-latest";
@@ -53,7 +54,7 @@ export const ChatMode = ({
   const [thinking, setThinking] = useState(false);
   const [done, setDone] = useState(saved?.done ?? false);
   /** The last turn failed: what went wrong; the text is back in the input box. */
-  const [error, setError] = useState<ChatModeErrorKind | null>(null);
+  const [error, setError] = useState<AiProblem | null>(null);
   /** The quick reply that failed; "Try again" sends it again, not the text in the box. */
   const [failedQuick, setFailedQuick] = useState<string | null>(null);
   /** Each AI turn that changed the document, newest last. The newest is saved with the chat. */
@@ -142,15 +143,6 @@ export const ChatMode = ({
       }
     }
   };
-
-  const errorText =
-    error === "offline" ? t.chatErrOffline
-    : error === "exhausted" ? t.chatErrRate
-    : error === "unreachable" ? t.aiErrUnreachable
-    : error === "rejected" ? t.aiErrRejected
-    : error === "not_configured" ? t.chatErrCredits
-    : error ? t.chatErrUnknown
-    : "";
 
   /** Stops a turn that takes too long; the message goes back into the box. */
   const stopTurn = () => {
@@ -250,7 +242,7 @@ export const ChatMode = ({
 
         {error && !thinking && (
           <div role="alert" className="rounded-[20px] border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm space-y-2">
-            <p className="text-foreground/90">{errorText}</p>
+            <p className="text-foreground/90">{aiErrorText(error, t)}</p>
             <div className="flex flex-wrap gap-4">
               <button
                 type="button"
@@ -260,7 +252,7 @@ export const ChatMode = ({
               >
                 {lang === "tr" ? "Tekrar dene" : "Try again"}
               </button>
-              {(error === "not_configured" || error === "exhausted" || error === "rejected" || error === "unreachable") && (
+              {inSettings(error) && (
                 <button
                   type="button"
                   onClick={openAiSettings}
@@ -425,11 +417,7 @@ export const ChatMode = ({
 };
 
 /** Greetings and error notes are UI text, not conversation, so they are never kept as messages. */
-const UI_NOTES = new Set(
-  Object.values(dicts).flatMap((d) => [
-    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown, d.aiErrUnreachable, d.aiErrRejected,
-  ]),
-);
+const UI_NOTES = new Set(Object.values(dicts).flatMap((d) => [d.chatGreeting, d.aiErrOffline, d.aiErrLimit, d.aiErrUnreachable, d.aiErrUnknown]));
 function withoutUiNotes(msgs: ChatMsg[]): ChatMsg[] {
   return msgs.filter((m) => !(m.role === "assistant" && UI_NOTES.has(m.content)));
 }

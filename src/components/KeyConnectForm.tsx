@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Lang } from "@/lib/i18n";
 import { presetLabel } from "@/lib/ai/providers";
-import { ProviderConfig, loadAiSettings, saveAiSettings } from "@/lib/ai/settings";
+import { ProviderConfig, loadAiSettings, updateAiSettings } from "@/lib/ai/settings";
 import { testProvider } from "@/lib/ai/client";
 import { detectPreset, keyConfig, looksLikeKey, withProvider } from "@/lib/ai/quickConnect";
 
@@ -21,10 +21,14 @@ const copy = {
       model: "Sağlayıcı varsayılan modeli artık sunmuyor. Gelişmiş ayarlardan sağlayıcıyı ekleyip başka bir model seç.",
       quota: "Bu anahtarın kotası dolmuş. Biraz sonra tekrar dene.",
       rate_limited: "Çok sık istek gönderildi. Birkaç saniye sonra tekrar dene.",
+      policy: "Hesabının gizlilik ayarları ücretsiz modellere izin vermiyor. openrouter.ai/settings/privacy sayfasından ücretsiz modelleri aç.",
+      server: "Sağlayıcıda geçici bir sorun var. Birazdan tekrar dene.",
+      timeout: "Sağlayıcı zamanında cevap vermedi. Tekrar dene.",
       offline: "İnternet bağlantın yok gibi görünüyor.",
       network: "Sağlayıcıya ulaşılamadı. Bağlantını kontrol et.",
     } as Record<string, string>,
-    errorOther: "Bağlantı kurulamadı. Anahtarı kontrol edip tekrar dene.",
+    errorOther: "Bağlantı kurulamadı. Birazdan tekrar dene.",
+    notSaved: "Anahtar çalışıyor ama tarayıcı kaydetmedi: depolama dolu ya da engelli.",
   },
   en: {
     label: "Paste your key here",
@@ -38,10 +42,14 @@ const copy = {
       model: "The provider no longer offers the default model. Add the provider under Advanced and pick another model.",
       quota: "This key's quota is used up. Try again later.",
       rate_limited: "Too many requests. Try again in a few seconds.",
+      policy: "Your account's privacy settings don't allow free models. Turn them on at openrouter.ai/settings/privacy.",
+      server: "The provider has a temporary problem. Try again shortly.",
+      timeout: "The provider didn't answer in time. Try again.",
       offline: "You seem to be offline.",
       network: "Couldn't reach the provider. Check your connection.",
     } as Record<string, string>,
-    errorOther: "Couldn't connect. Check the key and try again.",
+    errorOther: "Couldn't connect. Try again shortly.",
+    notSaved: "The key works, but the browser didn't save it: storage is full or blocked.",
   },
 } as const;
 
@@ -63,6 +71,12 @@ export const KeyConnectForm = ({ lang, cta, onConnected }: Props) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const preset = detectPreset(key);
+  // Closing the dialog during the test means "never mind": nothing is saved or opened later.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const connect = async (raw = key) => {
     if (busy || !looksLikeKey(raw)) return;
@@ -70,12 +84,12 @@ export const KeyConnectForm = ({ lang, cta, onConnected }: Props) => {
     if (!p) { setError(c.unknown); return; }
     setBusy(true);
     setError("");
-    const settings = loadAiSettings();
-    const cfg = keyConfig(p, raw, settings);
+    const cfg = keyConfig(p, raw, loadAiSettings());
     const res = await testProvider(cfg);
+    if (!mounted.current) return;
     setBusy(false);
     if (!res.ok) { setError(c.errors[res.message] ?? c.errorOther); return; }
-    saveAiSettings(withProvider(settings, cfg));
+    if (!updateAiSettings((now) => withProvider(now, cfg))) { setError(c.notSaved); return; }
     setKey("");
     onConnected(cfg);
   };

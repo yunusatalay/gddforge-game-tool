@@ -1,5 +1,5 @@
 import { PRESETS, presetLabel } from "./providers";
-import { EVENT, ProviderConfig, isSafeBaseUrl, usableProviders } from "./settings";
+import { EVENT, ProviderConfig, isLocalUrl, isSafeBaseUrl, usableProviders } from "./settings";
 import { cspAllows } from "./csp";
 
 /**
@@ -14,8 +14,11 @@ import { cspAllows } from "./csp";
 export type AiErrorKind =
   | "not_configured" // no usable connection in settings
   | "offline"        // the browser says it is offline
-  | "exhausted"      // every connection is at a limit, down or cooling off
-  | "rejected"       // the key or the model was refused; waiting won't help
+  | "exhausted"      // the connections are at a rate or quota limit
+  | "rejected"       // the key, the model or an account setting stands in the way; waiting won't help
+  | "too_long"       // the document and chat don't fit the model
+  | "server"         // the provider answered with a fault of its own
+  | "timeout"        // no answer in time
   | "unreachable"    // no connection could be reached at all (down, blocked, CORS)
   | "aborted"        // the caller cancelled
   | "bad_response";  // a provider answered, but not with anything usable
@@ -24,14 +27,28 @@ export class AiError extends Error {
   kind: AiErrorKind;
   /** Earliest time (ms epoch) a connection comes off cooldown, if known. */
   retryAt?: number;
-  constructor(kind: AiErrorKind, message?: string, retryAt?: number) {
+  /** What went wrong on the last connection tried. */
+  reason?: FailureReason;
+  constructor(kind: AiErrorKind, message?: string, retryAt?: number, reason?: FailureReason) {
     super(message || kind);
     this.kind = kind;
     this.retryAt = retryAt;
+    this.reason = reason;
   }
 }
 
-export type CooldownReason = "rate_limited" | "quota" | "auth" | "model" | "server" | "network";
+/** What the UI can say about a failed request (see `aiErrorText`). */
+export type AiProblem = Exclude<AiErrorKind, "aborted" | "bad_response"> | "cut_off" | "unknown";
+
+export function problemOf(e: unknown): AiProblem {
+  return e instanceof AiError && e.kind !== "aborted" && e.kind !== "bad_response" ? e.kind : "unknown";
+}
+
+export type CooldownReason = "rate_limited" | "quota" | "auth" | "model" | "policy" | "server" | "timeout" | "network";
+/** The last two are about this one request, so they don't pause the connection. */
+type FailureReason = CooldownReason | "too_long" | "refused";
+/** May be over any moment: when nothing else is left, these are tried again instead of refusing. */
+const PASSING: ReadonlySet<string> = new Set<CooldownReason>(["server", "timeout", "network", "policy"]);
 
 interface Cooldown {
   until: number;
@@ -48,6 +65,8 @@ const MAX_STREAM_BYTES = 4_000_000;
 const MAX_STREAM_MS = 3 * 60 * 1000;
 /** A provider that stops sending mid-answer is given up on after this long. */
 export const IDLE_MS = 30_000;
+/** A model on this computer may first have to load, and then answers slowly. */
+const LOCAL_TIMEOUT_MS = 5 * 60 * 1000;
 const SEC = 1000;
 const MIN = 60 * SEC;
 const MAX_COOLDOWN = 60 * MIN;
@@ -57,7 +76,9 @@ const DEFAULT_COOLDOWN: Record<CooldownReason, number> = {
   quota: 60 * MIN,
   auth: 60 * MIN,
   model: 60 * MIN,
+  policy: 1 * MIN,
   server: 30 * SEC,
+  timeout: 1 * MIN,
   network: 1 * MIN,
 };
 
@@ -223,6 +244,9 @@ function relaxed(payload: Body, noTools: boolean): Body | null {
   return changed ? r : null;
 }
 
+/** Our own time limit ran out, as opposed to a server that can't be reached. */
+class TimeLimit extends Error {}
+
 async function send(
   p: ProviderConfig,
   payload: Body,
@@ -234,7 +258,11 @@ async function send(
   // must also stop the body that is still being read.
   if (signal?.aborted) ctrl.abort();
   else signal?.addEventListener("abort", () => ctrl.abort(), { once: true });
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let late = false;
+  const timer = setTimeout(() => {
+    late = true;
+    ctrl.abort();
+  }, isLocalUrl(p.baseUrl) ? Math.max(timeoutMs, LOCAL_TIMEOUT_MS) : timeoutMs);
   try {
     return await fetch(endpoint(p, "/chat/completions"), {
       method: "POST",
@@ -242,6 +270,8 @@ async function send(
       body: JSON.stringify(payload),
       signal: ctrl.signal,
     });
+  } catch (e) {
+    throw late ? new TimeLimit() : e;
   } finally {
     clearTimeout(timer);
   }
@@ -316,16 +346,55 @@ async function safeText(res: Response, signal?: AbortSignal): Promise<string> {
   }
 }
 
+/** Why a request failed, from its status and error text. */
+function failureReason(status: number, text: string): FailureReason {
+  if (status === 429) return looksLikeDailyQuota(text) ? "quota" : "rate_limited";
+  if (status === 402) return "quota";
+  if (status === 401 || (status === 400 && looksLikeBadKey(text))) return "auth";
+  if (status === 403) {
+    // OpenRouter also answers 403 for a flagged message and a used-up budget.
+    if (/moderat|flagged/i.test(text)) return "refused";
+    return /limit exceeded|budget/i.test(text) ? "quota" : "auth";
+  }
+  // OpenRouter: the account's privacy settings rule out every free model.
+  if (status === 404) return /data policy|privacy/i.test(text) ? "policy" : "model";
+  if (status === 413 || (status === 400 && /context.?(?:length|window)|maximum context|too (?:long|large)/i.test(text))) return "too_long";
+  if (status === 408) return "timeout";
+  return status >= 500 ? "server" : "refused";
+}
+
+/** The error in a 200 answer, if any: OpenRouter reports faults during generation that way. */
+function errorInBody(text: string): { status: number; text: string } | null {
+  let error: unknown;
+  try {
+    const data = JSON.parse(text);
+    error = data?.error ?? data?.choices?.[0]?.error;
+  } catch {
+    return null;
+  }
+  if (!error) return null;
+  const code = Number((error as { code?: unknown }).code);
+  return { status: code >= 400 && code < 600 ? code : 502, text: JSON.stringify(error).slice(0, 4000) };
+}
+
+/** The kind to report when connections failed for these reasons: what the user can act on comes first. */
+function kindOf(reasons: ReadonlySet<FailureReason>): AiErrorKind {
+  if (reasons.has("rate_limited") || reasons.has("quota")) return "exhausted";
+  if (reasons.has("auth") || reasons.has("model") || reasons.has("policy")) return "rejected";
+  if (reasons.has("too_long")) return "too_long";
+  if (reasons.has("server")) return "server";
+  if (reasons.has("timeout")) return "timeout";
+  return reasons.has("network") ? "unreachable" : "bad_response";
+}
+
 /**
  * Sends a chat-completions request through the first connection that works.
  * Throws AiError when none does. With `stream: true` in the body the caller
- * reads `response.body` as server-sent events.
+ * reads `response.body` as server-sent events; otherwise the body has already
+ * been read once here, so an answer that breaks off moves on like any failure.
  */
 export async function requestCompletion(body: Body, opts: CompletionOptions = {}): Promise<CompletionResult> {
   const { signal, timeoutMs = 60_000, ignoreCooldown = false, background = false } = opts;
-  const pause = (id: string, reason: CooldownReason, ms?: number) => {
-    if (!background) setCooldown(id, reason, ms);
-  };
   if (!isOnline()) throw new AiError("offline");
 
   // Checked again here, not only in the settings: the key goes into the
@@ -333,90 +402,87 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
   // or that the page's CSP doesn't list.
   const all = (opts.only ?? usableProviders()).filter((p) => isSafeBaseUrl(p.baseUrl) && cspAllows(p.baseUrl));
   if (all.length === 0) throw new AiError("not_configured");
+  // Asked before every send: a connection removed, switched off or ruled out
+  // by "local only" while an earlier one was still trying gets no text.
+  const allowed = (p: ProviderConfig) => !!opts.only || usableProviders().some((x) => x.id === p.id);
 
-  let sawResponse = false;
-  let sawNetworkFail = false;
+  const reasons = new Set<FailureReason>();
+  let last: FailureReason | undefined;
+  const failed = (p: ProviderConfig, reason: FailureReason, ms?: number) => {
+    reasons.add(reason);
+    last = reason;
+    if (!background && reason !== "too_long" && reason !== "refused") setCooldown(p.id, reason, ms);
+  };
+
+  let queue = ignoreCooldown ? all : all.filter((p) => !getCooldown(p.id));
+  // Everything is paused, but the user is asking now: what may have passed gets another try.
+  if (queue.length === 0 && !background) queue = all.filter((p) => PASSING.has(getCooldown(p.id)?.reason ?? ""));
   for (const p of all) {
+    const cd = queue.includes(p) ? null : getCooldown(p.id);
+    if (cd) reasons.add(cd.reason);
+  }
+
+  for (const p of queue) {
     if (signal?.aborted) throw new AiError("aborted");
-    if (!ignoreCooldown && getCooldown(p.id)) continue;
+    if (!allowed(p)) continue;
 
     let payload = payloadFor(p, body);
-    let res: Response;
-    let firstBadRequest = "";
+    let status: number;
+    let text = "";
+    let headers: Headers | null;
     try {
-      res = await send(p, payload, signal, timeoutMs);
+      let res = await send(p, payload, signal, timeoutMs);
       if (res.status === 400 || res.status === 404) {
         // Gemini answers a bad key with 400, not 401: no point retrying that.
-        firstBadRequest = await safeText(res, signal);
-        const noTools = looksLikeNoTools(firstBadRequest);
-        const retry = noTools || (res.status === 400 && !looksLikeBadKey(firstBadRequest));
+        text = await safeText(res, signal);
+        const noTools = looksLikeNoTools(text);
+        const retry = noTools || (res.status === 400 && failureReason(400, text) === "refused");
         const r = retry ? relaxed(payload, noTools) : null;
-        if (r) {
-          firstBadRequest = "";
+        if (r && allowed(p)) {
           payload = r;
+          text = "";
           res = await send(p, payload, signal, timeoutMs);
         }
       }
-    } catch {
+      ({ status, headers } = res);
+      if (res.ok) {
+        if (body.stream && res.body) return { response: res, provider: p };
+        const answer = await readBodyText(res, { maxChars: MAX_RESPONSE_CHARS, signal });
+        const error = errorInBody(answer);
+        if (!error) return { response: new Response(answer), provider: p };
+        ({ status, text } = error);
+      } else {
+        text ||= await safeText(res, signal);
+      }
+    } catch (e) {
       if (signal?.aborted) throw new AiError("aborted");
-      // Unreachable, CORS refusal, DNS, or our own timeout.
-      pause(p.id, "network");
-      sawNetworkFail = true;
+      // Our own time limit, an answer that stopped or grew without end, or a
+      // server that can't be reached (down, CORS, DNS).
+      failed(p, e instanceof TimeLimit ? "timeout" : e instanceof AiError ? "refused" : "network");
       continue;
     }
 
-    if (res.ok && (!body.stream || res.body)) return { response: res, provider: p };
-
-    sawResponse = true;
-    const text = firstBadRequest || (await safeText(res, signal));
     if (signal?.aborted) throw new AiError("aborted");
-    const s = res.status;
-    if (s === 400 && looksLikeBadKey(text)) {
-      pause(p.id, "auth");
-    } else if (s === 429) {
-      pause(p.id, looksLikeDailyQuota(text) ? "quota" : "rate_limited", retryDelayMs(res.headers, text));
-    } else if (s === 402) {
-      pause(p.id, "quota");
-    } else if (s === 401 || s === 403) {
-      pause(p.id, "auth");
-    } else if (s === 404) {
-      pause(p.id, "model");
-    } else if (s >= 500) {
-      pause(p.id, "server");
-    }
-    // Any other 4xx is about this request on this provider; just try the next.
+    const reason = failureReason(status, text);
+    failed(p, reason, status === 429 ? retryDelayMs(headers, text) : undefined);
     // Some servers echo the submitted key in auth errors; never let it reach the console.
     const shown = p.apiKey ? text.split(p.apiKey).join("***") : text;
-    console.warn(`AI provider ${p.id} answered ${s}`, shown.slice(0, 200));
+    console.warn(`AI provider ${p.id} answered ${status}`, shown.slice(0, 200));
   }
 
-  // Say "at its limit" only when waiting can help: a refused key or a model
-  // that is gone needs a change in the settings, an unreachable server neither.
-  const reasons = all.map((p) => getCooldown(p.id)?.reason);
-  const limited = reasons.some((r) => r === "rate_limited" || r === "quota" || r === "server");
-  if (!limited && reasons.some((r) => r === "auth" || r === "model")) {
-    throw new AiError("rejected", "the key or the model was refused");
-  }
-  if (!sawResponse && !limited && (sawNetworkFail || reasons.includes("network"))) throw new AiError("unreachable", "no provider could be reached");
+  if (reasons.size === 0 && !opts.only && usableProviders().length === 0) throw new AiError("not_configured");
   const soonest = all
     .map((p) => getCooldown(p.id)?.until)
     .filter((t): t is number => typeof t === "number")
     .sort((a, b) => a - b)[0];
-  throw new AiError(limited ? "exhausted" : "bad_response", "no provider answered", soonest);
+  throw new AiError(kindOf(reasons), "no provider answered", soonest, last);
 }
 
 /** Non-streaming call returning the parsed JSON body. */
 export async function completeJson(body: Body, opts: CompletionOptions = {}): Promise<unknown> {
   const { response } = await requestCompletion({ ...body, stream: false }, opts);
-  let text: string;
   try {
-    text = await readBodyText(response, { maxChars: MAX_RESPONSE_CHARS, signal: opts.signal });
-  } catch (e) {
-    if (opts.signal?.aborted || (e instanceof AiError && e.kind === "aborted")) throw new AiError("aborted");
-    throw new AiError("bad_response", "unreadable response from provider");
-  }
-  try {
-    return JSON.parse(text);
+    return await response.json();
   } catch {
     throw new AiError("bad_response", "invalid JSON from provider");
   }
@@ -424,17 +490,26 @@ export async function completeJson(body: Body, opts: CompletionOptions = {}): Pr
 
 const LINE_END_RE = /\r\n|\r|\n/;
 
-/** Reads an OpenAI-style SSE stream and emits text deltas. */
+export interface StreamEnd {
+  /** How much text arrived. */
+  chars: number;
+  /** The model stopped at its length limit, so the text ends in the middle. */
+  cutOff: boolean;
+}
+
+/** Reads an OpenAI-style SSE stream and emits text deltas. Throws when the provider reports an error in it. */
 export async function readStream(
   res: Response,
   onDelta: (chunk: string) => void,
   opts: { signal?: AbortSignal; idleMs?: number } = {},
-): Promise<void> {
-  if (!res.body) return;
+): Promise<StreamEnd> {
+  if (!res.body) return { chars: 0, cutOff: false };
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let text = 0;
+  let cutOff = false;
+  let failure = false;
 
   /** Returns true when the stream is finished or the text cap is reached. */
   const handle = (line: string): boolean => {
@@ -442,7 +517,11 @@ export async function readStream(
     const data = line.slice(5).trim();
     if (data === "[DONE]") return true;
     try {
-      const content = JSON.parse(data)?.choices?.[0]?.delta?.content;
+      const event = JSON.parse(data);
+      const choice = event?.choices?.[0];
+      if (event?.error || choice?.error) return (failure = true);
+      if (choice?.finish_reason === "length") cutOff = true;
+      const content = choice?.delta?.content;
       if (typeof content === "string" && content) {
         const room = MAX_STREAM_CHARS - text;
         const piece = content.length > room ? content.slice(0, room) : content;
@@ -459,6 +538,10 @@ export async function readStream(
   // A provider that ignores max_tokens (or a hostile custom endpoint) must not
   // be able to hang or exhaust the tab: cap the text, the raw bytes and the
   // time, and give up when it goes quiet. Cancelling stops reading at once.
+  const finish = (): StreamEnd => {
+    if (failure) throw new AiError("server", "the provider reported an error in its answer");
+    return { chars: text, cutOff };
+  };
   const started = Date.now();
   let received = 0;
   for (;;) {
@@ -487,11 +570,12 @@ export async function readStream(
       buffer = buffer.slice(end.index + end[0].length);
       if (handle(line)) {
         await reader.cancel().catch(() => {});
-        return;
+        return finish();
       }
     }
   }
-  for (const line of buffer.split(LINE_END_RE)) if (handle(line)) return;
+  for (const line of buffer.split(LINE_END_RE)) if (handle(line)) break;
+  return finish();
 }
 
 /**
@@ -535,7 +619,7 @@ export interface TestResult {
 }
 
 /** One tiny request to check a connection, ignoring cooldowns. */
-export async function testProvider(p: ProviderConfig, budgetMs = 30_000): Promise<TestResult> {
+export async function testProvider(p: ProviderConfig, budgetMs = isLocalUrl(p.baseUrl) ? 120_000 : 30_000): Promise<TestResult> {
   // The key is only ever sent to an address the settings would accept.
   if (!isSafeBaseUrl(p.baseUrl)) return { ok: false, message: "unsafe_url" };
   if (!cspAllows(p.baseUrl)) return { ok: false, message: "csp_blocked" };
@@ -546,16 +630,15 @@ export async function testProvider(p: ProviderConfig, budgetMs = 30_000): Promis
   try {
     const data = await completeJson(
       { max_tokens: 64, messages: [{ role: "user", content: "Reply with the single word OK." }] },
-      { only: [{ ...p, enabled: true }], ignoreCooldown: true, timeoutMs: 20_000, signal: ctrl.signal },
+      // In the background, so a failed test doesn't pause the saved connection.
+      { only: [{ ...p, enabled: true }], ignoreCooldown: true, background: true, timeoutMs: budgetMs, signal: ctrl.signal },
     );
     clearCooldown(p.id);
     const text = (data as { choices?: Array<{ message?: { content?: string } }> })?.choices?.[0]?.message?.content;
     return { ok: true, message: typeof text === "string" ? text.trim().slice(0, 80) : "" };
   } catch (e) {
-    const cd = getCooldown(p.id);
-    clearCooldown(p.id);
     if (ctrl.signal.aborted) return { ok: false, message: "timeout" };
-    return { ok: false, message: cd?.reason ?? (e instanceof AiError ? e.kind : "network") };
+    return { ok: false, message: e instanceof AiError ? e.reason ?? e.kind : "network" };
   } finally {
     clearTimeout(timer);
   }

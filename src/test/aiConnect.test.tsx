@@ -6,8 +6,8 @@ import { SmartTextarea } from "@/components/SmartTextarea";
 import { AiError, requestCompletion } from "@/lib/ai/client";
 import { openAiSettings } from "@/lib/ai/events";
 import { PRESETS } from "@/lib/ai/providers";
-import { hasAi, loadAiSettings, type ProviderConfig } from "@/lib/ai/settings";
-import { withCurrentText } from "@/lib/aiChat";
+import { hasAi, loadAiSettings, updateAiSettings, type ProviderConfig } from "@/lib/ai/settings";
+import { streamCoWriter, withCurrentText } from "@/lib/aiChat";
 import { getSuggestionsSmart } from "@/lib/aiSuggestions";
 import { dicts } from "@/lib/i18n";
 
@@ -99,6 +99,64 @@ describe("connecting a key", () => {
   });
 });
 
+describe("settings changed while a key is tested", () => {
+  /** A server that answers only when told to. */
+  function slowServer() {
+    let go!: () => void;
+    globalThis.fetch = vi.fn(() => new Promise<Response>((r) => { go = () => r(answer("OK")); })) as unknown as typeof fetch;
+    return () => act(async () => { go(); });
+  }
+  it("local only and deleted keys stay as the user left them", async () => {
+    store({ providers: [{ ...PRESETS.gemini, id: "gemini", preset: "gemini", enabled: true, apiKey: "old" }] });
+    const reply = slowServer();
+    render(<KeyConnectForm lang="en" onConnected={() => {}} />);
+    await connectKey(GROQ_KEY);
+    updateAiSettings(() => ({ providers: [], localOnly: true }));
+    await reply();
+    expect(loadAiSettings()).toMatchObject({ localOnly: true, providers: [{ id: "groq" }] });
+    expect(loadAiSettings().providers).toHaveLength(1);
+  });
+  it("closing the dialog drops the test: nothing is saved or opened", async () => {
+    const reply = slowServer();
+    const connected = vi.fn();
+    const view = render(<KeyConnectForm lang="en" onConnected={connected} />);
+    await connectKey(GROQ_KEY);
+    view.unmount();
+    await reply();
+    expect(connected).not.toHaveBeenCalled();
+    expect(hasAi()).toBe(false);
+  });
+  it("an edit in an open dialog keeps what another tab changed", async () => {
+    store({ providers: [custom("a")] });
+    render(<AiSettingsDialog lang="en" />);
+    act(() => openAiSettings());
+    store({ providers: [custom("a")], localOnly: true }); // the other tab, before its event arrives
+    fireEvent.click(screen.getByLabelText("Custom (OpenAI-compatible)"));
+    expect(loadAiSettings()).toMatchObject({ localOnly: true, providers: [{ enabled: false }] });
+  });
+});
+
+describe("a pasted key", () => {
+  it("loses invisible characters picked up while copying", async () => {
+    server(() => answer("OK"));
+    render(<KeyConnectForm lang="en" onConnected={() => {}} />);
+    await connectKey(`\u200b${GROQ_KEY}\u2060`);
+    expect(loadAiSettings().providers[0].apiKey).toBe(GROQ_KEY);
+  });
+});
+
+describe("asking for ideas", () => {
+  it("says when it failed and offers the button again", async () => {
+    store({ providers: [custom("a")] });
+    server(() => new Response("no", { status: 401 }));
+    render(<SmartTextarea field="vision" category="puzzle" value="a lighthouse" onChange={() => {}} language="en" />);
+    await act(async () => { fireEvent.click(screen.getByText(/Ask AI for ideas/)); });
+    await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Couldn't get ideas/));
+    expect(screen.getByText(/Ask AI for ideas/)).toBeTruthy();
+    expect(sent).toHaveLength(1);
+  });
+});
+
 describe("a refused request", () => {
   const kindFor = async (status: number, body: string) => {
     store({ providers: [custom("a")] });
@@ -112,7 +170,16 @@ describe("a refused request", () => {
     window.sessionStorage.clear();
     expect(await kindFor(401, "no")).toBe("rejected");
     window.sessionStorage.clear();
-    expect(await kindFor(413, "too long")).toBe("bad_response");
+    expect(await kindFor(413, "too large")).toBe("too_long");
+    window.sessionStorage.clear();
+    expect(await kindFor(400, '{"error":{"code":"context_length_exceeded"}}')).toBe("too_long");
+    window.sessionStorage.clear();
+    expect(await kindFor(503, "overloaded")).toBe("server");
+    window.sessionStorage.clear();
+    expect(await kindFor(404, "No endpoints found matching your data policy")).toBe("rejected");
+    window.sessionStorage.clear();
+    expect(await kindFor(403, "Your input was flagged by moderation")).toBe("bad_response");
+    expect(window.sessionStorage.getItem("gddforge:ai:cooldown")).toBeNull();
     window.sessionStorage.clear();
     expect(await kindFor(429, "slow down")).toBe("exhausted");
   });
@@ -142,6 +209,13 @@ describe("co-writer", () => {
     const messages = sent[0].messages as Array<{ role: string; content: string }>;
     expect(messages[messages.length - 1].content).toContain(JSON.stringify('A "lighthouse" keeper'));
     expect(messages[messages.length - 1].content).toContain("make this shorter");
+  });
+  it("says when the answer was cut off", async () => {
+    store({ providers: [custom("a")] });
+    server(() => new Response('data: {"choices":[{"delta":{"content":""},"finish_reason":"length"}]}\n\n'));
+    await expect(
+      streamCoWriter({ messages: [{ role: "user", content: "x" }], field: "vision", category: "", language: "en" }, () => {}),
+    ).rejects.toMatchObject({ kind: "cut_off" });
   });
   it("sends the request alone when the field is empty", () => {
     expect(withCurrentText("en", "  ", "write a vision")).toBe("write a vision");

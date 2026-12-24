@@ -2,7 +2,7 @@ import { SuggestionField } from "./suggestions";
 import { sectionGuide } from "./sectionGuides";
 import { CategoryId } from "./categories";
 import { Lang } from "./i18n";
-import { AiError, readStream, requestCompletion } from "./ai/client";
+import { AiError, problemOf, readStream, requestCompletion, type AiProblem } from "./ai/client";
 import { cleanTags, cleanText } from "./textClean";
 
 /**
@@ -16,18 +16,9 @@ export interface ChatMessage {
   content: string;
 }
 
-export type ChatErrorKind =
-  | "not_configured"
-  | "offline"
-  | "exhausted"
-  | "rejected"
-  | "unreachable"
-  | "network"
-  | "unknown";
-
 export class ChatError extends Error {
-  kind: ChatErrorKind;
-  constructor(kind: ChatErrorKind, message?: string) {
+  kind: AiProblem;
+  constructor(kind: AiProblem, message?: string) {
     super(message || kind);
     this.kind = kind;
   }
@@ -131,29 +122,20 @@ export async function streamCoWriter(
   const last = messages[messages.length - 1];
   if (last?.role === "user") last.content = withCurrentText(params.language, params.current ?? "", last.content);
 
-  let res: Response;
   try {
-    ({ response: res } = await requestCompletion(
-      { stream: true, max_tokens: 1500, messages: [{ role: "system", content: system }, ...messages] },
+    const { response } = await requestCompletion(
+      // Room for a whole field rewritten, plus what a reasoning model thinks first.
+      { stream: true, max_tokens: 4000, messages: [{ role: "system", content: system }, ...messages] },
       { signal: params.signal },
-    ));
-  } catch (e) {
-    if (e instanceof AiError) {
-      if (e.kind === "aborted") throw new DOMException("aborted", "AbortError");
-      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted" || e.kind === "rejected" || e.kind === "unreachable") {
-        throw new ChatError(e.kind);
-      }
-    }
-    throw new ChatError("unknown");
-  }
-
-  try {
-    await readStream(res, onDelta, { signal: params.signal });
+    );
+    const { chars, cutOff } = await readStream(response, onDelta, { signal: params.signal });
+    if (cutOff) throw new ChatError("cut_off");
+    if (!chars) throw new ChatError("unknown", "empty answer");
   } catch (e) {
     if (params.signal?.aborted || (e instanceof AiError && e.kind === "aborted")) {
       throw new DOMException("aborted", "AbortError");
     }
-    throw new ChatError("network", String(e));
+    throw e instanceof ChatError ? e : new ChatError(problemOf(e), String(e));
   }
 }
 

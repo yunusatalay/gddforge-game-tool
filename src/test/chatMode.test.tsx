@@ -101,7 +101,7 @@ describe("chat turns", () => {
     send.mockRejectedValue(new ChatModeError("exhausted"));
     const { box, say } = setup();
     await act(async () => { say("my idea"); });
-    expect(screen.getByRole("alert").textContent).toContain(t.chatErrRate);
+    expect(screen.getByRole("alert").textContent).toContain(t.aiErrLimit);
     expect(box.value).toBe("my idea");
     expect(loadChat()?.messages ?? []).toEqual([]);
   });

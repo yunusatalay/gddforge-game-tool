@@ -5,7 +5,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { CategoryId } from "@/lib/categories";
 import { SuggestionField } from "@/lib/suggestions";
-import { Lang, detectTextLang } from "@/lib/i18n";
+import { Lang, detectTextLang, dicts } from "@/lib/i18n";
+import type { AiProblem } from "@/lib/ai/client";
+import { aiErrorText, inSettings } from "@/lib/ai/errorText";
 import {
   ChatError,
   ChatMessage,
@@ -26,12 +28,6 @@ export interface InlineAiStrings {
   copy: string;
   copied: string;
   thinking: string;
-  offline: string;
-  rate: string;
-  unreachable: string;
-  rejected: string;
-  credits: string;
-  unknown: string;
   connect: string;
 }
 
@@ -69,7 +65,7 @@ export const InlineAiDraft = ({
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [response, setResponse] = useState<string>("");
-  const [errKind, setErrKind] = useState<string | null>(null);
+  const [errKind, setErrKind] = useState<AiProblem | null>(null);
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   // Changing step mid-draft stops the request instead of spending tokens on it.
@@ -139,21 +135,8 @@ export const InlineAiDraft = ({
   const draft = response ? extractDraft(response) : null;
   const prose = response ? (draft ? stripDraftFence(response) : response) : "";
 
-  const errMsg =
-    errKind === "offline"
-      ? strings.offline
-      : errKind === "exhausted"
-        ? strings.rate
-        : errKind === "unreachable"
-          ? strings.unreachable
-          : errKind === "rejected"
-          ? strings.rejected
-          : errKind === "not_configured"
-            ? strings.credits
-            : errKind
-              ? strings.unknown
-              : null;
-  const showConnect = errKind === "not_configured" || errKind === "exhausted" || errKind === "rejected" || errKind === "unreachable";
+  const errMsg = errKind && aiErrorText(errKind, dicts[language]);
+  const showConnect = errKind !== null && inSettings(errKind);
 
   return (
     <AnimatePresence initial={false}>
@@ -267,7 +250,7 @@ export const InlineAiDraft = ({
 
             {errMsg && (
               <div className="rounded-sm border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive flex items-center justify-between gap-3">
-                <span>{errMsg}</span>
+                <span role="alert">{errMsg}</span>
                 {showConnect && (
                   <button
                     type="button"

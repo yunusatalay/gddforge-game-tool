@@ -10,7 +10,7 @@ import {
   requestCompletion,
   retryDelayMs,
 } from "@/lib/ai/client";
-import { saveAiSettings, usableProviders, type ProviderConfig } from "@/lib/ai/settings";
+import { saveAiSettings, updateAiSettings, usableProviders, type ProviderConfig } from "@/lib/ai/settings";
 
 const SETTINGS_KEY = "gddforge:ai:v1";
 
@@ -175,7 +175,7 @@ describe("fallback and cooldowns", () => {
 
   it("all providers failing throws exhausted with retryAt", async () => {
     setProviders([custom("a"), custom("b")]);
-    mockFetch(() => json({}, 500));
+    mockFetch(() => json({}, 429));
     const err = await requestCompletion({}).catch((e) => e);
     expect(err).toBeInstanceOf(AiError);
     expect(err.kind).toBe("exhausted");
@@ -184,13 +184,70 @@ describe("fallback and cooldowns", () => {
 
   it("all providers cooling down is exhausted without fetching", async () => {
     setProviders([custom("a")]);
-    mockFetch(() => json({}, 500));
+    mockFetch(() => json({}, 429));
     await requestCompletion({}).catch(() => {});
     fetchMock.mockClear();
     const err = await requestCompletion({}).catch((e) => e);
     expect(err.kind).toBe("exhausted");
     expect(err.retryAt).toBeDefined();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("asks again when the only pauses are ones that may have passed, but not in the background", async () => {
+    setProviders([custom("a")]);
+    mockFetch(() => json({}, 500));
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "server" });
+    mockFetch(() => json(okBody));
+    await expect(requestCompletion({}, { background: true })).rejects.toBeInstanceOf(AiError);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await requestCompletion({})).provider.id).toBe("a");
+  });
+
+  it("an error inside a 200 answer moves on to the next provider", async () => {
+    setProviders([custom("a"), custom("b")]);
+    mockFetch((url) => (url.startsWith("https://a.test") ? json({ error: { code: 429, message: "slow down" } }) : json(okBody)));
+    expect((await requestCompletion({})).provider.id).toBe("b");
+    expect(getCooldown("a")?.reason).toBe("rate_limited");
+  });
+
+  it("sends nothing to a connection that was ruled out while an earlier one was trying", async () => {
+    const local = custom("local", { baseUrl: "http://localhost:11434/v1" });
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ providers: [local, custom("cloud")] }));
+    mockFetch(() => {
+      updateAiSettings((s) => ({ ...s, localOnly: true }));
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "unreachable" });
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toEqual(["http://localhost:11434/v1/chat/completions"]);
+  });
+
+  it("our own time limit is a timeout, and a local model gets longer", async () => {
+    vi.useFakeTimers();
+    try {
+      const hang = (_u: string, init: RequestInit) =>
+        new Promise<Response>((_, no) => init.signal!.addEventListener("abort", () => no(new DOMException("x", "AbortError"))));
+      setProviders([custom("a")]);
+      mockFetch(hang);
+      const slow = requestCompletion({}).catch((e) => e);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect((await slow).kind).toBe("timeout");
+
+      setProviders([custom("o", { baseUrl: "http://localhost:11434/v1" })]);
+      let settled = false;
+      const local = requestCompletion({}).catch((e) => e).finally(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(200_000);
+      expect((await local).kind).toBe("timeout");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("local only leaves out Ollama's cloud models", () => {
+    const o = (id: string, model: string) => custom(id, { baseUrl: "http://localhost:11434/v1", model });
+    saveAiSettings({ localOnly: true, providers: [o("a", "gemma4:cloud"), o("b", "gpt-oss:120b-cloud"), o("c", "llama3.2")] });
+    expect(usableProviders().map((p) => p.id)).toEqual(["c"]);
   });
 
   it("ignoreCooldown and only bypass cooldown / settings", async () => {
@@ -358,6 +415,19 @@ describe("readStream", () => {
     const out: string[] = [];
     await readStream(new Response(null), (d) => out.push(d));
     expect(out).toEqual([]);
+  });
+});
+
+describe("how a stream ends", () => {
+  const sse = (...events: unknown[]) => new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""));
+  const delta = (content: string, finish_reason: string | null = null) => ({ choices: [{ delta: { content }, finish_reason }] });
+  it("says when the answer hit its length limit", async () => {
+    expect(await readStream(sse(delta("half"), delta("", "length")), () => {})).toEqual({ chars: 4, cutOff: true });
+    expect(await readStream(sse(delta("whole", "stop")), () => {})).toEqual({ chars: 5, cutOff: false });
+  });
+  it("throws on an error event, first or in the middle", async () => {
+    await expect(readStream(sse({ error: { code: 502 } }), () => {})).rejects.toMatchObject({ kind: "server" });
+    await expect(readStream(sse(delta("a"), { choices: [{ delta: {}, error: { code: 502 } }] }), () => {})).rejects.toMatchObject({ kind: "server" });
   });
 });
 

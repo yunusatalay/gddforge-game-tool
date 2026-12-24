@@ -3,7 +3,7 @@ import { cleanCategoryOther } from "./genre";
 import { cleanText } from "./textClean";
 import { AUDIENCES, ENGINES, PLATFORMS, sanitizeGdd } from "./gddStorage";
 import { Lang } from "./i18n";
-import { AiError, completeJson, parseJsonResult } from "./ai/client";
+import { AiError, completeJson, parseJsonResult, problemOf, type AiProblem } from "./ai/client";
 
 export interface ChatMsg { role: "user" | "assistant"; content: string }
 
@@ -26,11 +26,9 @@ export interface ChatResponse {
   done: boolean;
 }
 
-export type ChatModeErrorKind = "not_configured" | "offline" | "exhausted" | "rejected" | "unreachable" | "network" | "unknown";
-
 export class ChatModeError extends Error {
-  kind: ChatModeErrorKind;
-  constructor(kind: ChatModeErrorKind, message?: string) {
+  kind: AiProblem;
+  constructor(kind: AiProblem, message?: string) {
     super(message || kind);
     this.kind = kind;
   }
@@ -163,9 +161,15 @@ User message:
 ${message}`;
 }
 
+/** A small model may answer in plain words instead of JSON: still a reply, just without updates. */
+function plainReply(data: unknown): string {
+  const content = (data as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content;
+  return typeof content === "string" && !/^\s*(?:```|[{[])/.test(content) ? content : "";
+}
+
 /** Turns a raw completion into a safe chat turn. Exported for tests. */
 export function parseChatTurn(data: unknown): ChatResponse {
-  const parsed = parseJsonResult(data) ?? {};
+  const parsed = parseJsonResult(data) ?? { reply: plainReply(data) };
   return {
     reply: typeof parsed.reply === "string" ? cleanText(parsed.reply.slice(0, 2000)) : "",
     updates: sanitizeUpdates(parsed.updates),
@@ -214,18 +218,14 @@ export async function sendChatTurn(params: {
       { signal: params.signal },
     );
   } catch (e) {
-    if (e instanceof AiError) {
-      if (e.kind === "aborted") throw new DOMException("aborted", "AbortError");
-      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted" || e.kind === "rejected" || e.kind === "unreachable") {
-        throw new ChatModeError(e.kind);
-      }
-    }
-    throw new ChatModeError("unknown");
+    if (e instanceof AiError && e.kind === "aborted") throw new DOMException("aborted", "AbortError");
+    throw new ChatModeError(problemOf(e));
   }
 
   const turn = parseChatTurn(data);
   if (!turn.reply && Object.keys(turn.updates).length === 0) {
-    throw new ChatModeError("unknown", "empty chat reply");
+    const cut = (data as { choices?: Array<{ finish_reason?: unknown }> })?.choices?.[0]?.finish_reason === "length";
+    throw new ChatModeError(cut ? "cut_off" : "unknown", "empty chat reply");
   }
   return turn;
 }

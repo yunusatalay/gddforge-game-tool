@@ -9,7 +9,8 @@ import { useHasAi, useSuggestWhileTyping } from "@/hooks/use-ai-settings";
 import { useLatest } from "@/hooks/use-latest";
 import { cleanTags, cleanText } from "@/lib/textClean";
 import { InlineAiDraft } from "@/components/InlineAiDraft";
-import { onWriteConnected, openQuickConnect } from "@/lib/ai/events";
+import { onWriteConnected, openAiSettings, openQuickConnect } from "@/lib/ai/events";
+import { toast } from "@/hooks/use-toast";
 
 const MIN_LEN = 3;
 const DEBOUNCE_MS = 800;
@@ -74,6 +75,9 @@ export const SmartTextarea = ({
   if (!aiOn && aiOpen) setAiOpen(false);
   /** The text the user explicitly asked AI ideas for (when not suggesting while typing). */
   const [askedFor, setAskedFor] = useState<string | null>(null);
+  /** The text the last answer was for (the button is pointless until it changes), and whether asking failed. */
+  const [answeredFor, setAnsweredFor] = useState<string | null>(null);
+  const [askFailed, setAskFailed] = useState(false);
 
   const isChatField =
     field === "vision" ||
@@ -122,7 +126,13 @@ export const SmartTextarea = ({
           () => null,
         )
         .then((items) => {
-          if (live) setReply((prev) => ({ key: requestKey, items: items ?? prev?.items ?? [] }));
+          if (!live) return;
+          if (items?.length || autoAi) setReply((prev) => ({ key: requestKey, items: items ?? prev?.items ?? [] }));
+          if (autoAi) return;
+          // Asked and answered: only another click sends the text again, not a change of language, say.
+          setAskFailed(!items?.length);
+          if (items?.length) setAnsweredFor(wanted);
+          setAskedFor(null);
         });
     }, autoAi ? DEBOUNCE_MS : 0);
     return () => {
@@ -138,7 +148,8 @@ export const SmartTextarea = ({
   const usingAi = freshAi.length > 0;
 
   const addSuggestion = (s: string) => {
-    const next = insertSuggestion(value, s, language).slice(0, maxLength);
+    const next = insertSuggestion(value, s, language);
+    if (next.length > maxLength) return; // no room: half an idea is worse than none
     onChange(next);
     // Keep typing where the idea went in.
     requestAnimationFrame(() => {
@@ -158,7 +169,12 @@ export const SmartTextarea = ({
       return;
     }
     const sep = value.length === 0 ? "" : /\n\s*$/.test(value) ? "" : "\n\n";
-    onChange(`${value}${sep}${clean}`.slice(0, maxLength));
+    const next = `${value}${sep}${clean}`;
+    if (next.length > maxLength) {
+      toast({ title: t.aiDraftTooLong(next.length - maxLength), variant: "destructive" });
+      return;
+    }
+    onChange(next);
     setAiOpen(false);
   };
 
@@ -191,10 +207,10 @@ export const SmartTextarea = ({
                 {language === "tr" ? "AI düşünüyor…" : "AI is thinking…"}
               </span>
             )}
-            {aiOn && !autoAi && !loading && plainText.length >= MIN_LEN && askedFor !== plainText && (
+            {aiOn && !autoAi && !loading && plainText.length >= MIN_LEN && answeredFor !== plainText && (
               <button
                 type="button"
-                onClick={() => setAskedFor(plainText)}
+                onClick={() => { setAskFailed(false); setAskedFor(plainText); }}
                 className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 cat-accent-text hover:opacity-80 transition-opacity focus-ring"
               >
                 ✦ {language === "tr" ? "AI'dan öneri al" : "Ask AI for ideas"}
@@ -211,6 +227,15 @@ export const SmartTextarea = ({
               </button>
             )}
           </div>
+
+          {askFailed && aiOn && (
+            <p role="alert" className="text-xs text-destructive">
+              {t.aiIdeasFailed}{" "}
+              <button type="button" onClick={openAiSettings} className="text-foreground underline underline-offset-4 focus-ring rounded-sm">
+                {language === "tr" ? "AI ayarları" : "AI settings"}
+              </button>
+            </p>
+          )}
 
           {shown.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -277,12 +302,6 @@ export const SmartTextarea = ({
             copy: t.aiInlineCopy,
             copied: t.aiInlineCopied,
             thinking: t.aiInlineThinking,
-            offline: t.aiInlineErrOffline,
-            rate: t.aiInlineErrRate,
-            unreachable: t.aiErrUnreachable,
-            rejected: t.aiErrRejected,
-            credits: t.aiInlineErrCredits,
-            unknown: t.aiInlineErrUnknown,
             connect: t.aiConnectCta,
           }}
         />

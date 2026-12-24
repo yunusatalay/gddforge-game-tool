@@ -69,7 +69,6 @@ type Dict = {
   importNewerTitle: string;
   importNewerDesc: string;
   aiCspBlockedReason: string;
-  aiTimeoutReason: string;
   sharedOriginTitle: (domain: string) => string;
   sharedOriginBody: string;
   sharedOriginOk: string;
@@ -160,10 +159,6 @@ type Dict = {
   aiInlineCopy: string;
   aiInlineCopied: string;
   aiInlineThinking: string;
-  aiInlineErrOffline: string;
-  aiInlineErrRate: string;
-  aiInlineErrCredits: string;
-  aiInlineErrUnknown: string;
   aiConnectCta: string;
   guideTitle: string;
   aiConnectHint: string;
@@ -238,12 +233,18 @@ type Dict = {
   chatSkipMsg: string;
   chatClarifyMsg: string;
   chatFinishMsg: string;
-  chatErrOffline: string;
-  chatErrRate: string;
   aiErrUnreachable: string;
   aiErrRejected: string;
-  chatErrCredits: string;
-  chatErrUnknown: string;
+  aiErrOffline: string;
+  aiErrNotConnected: string;
+  aiErrLimit: string;
+  aiErrTooLong: string;
+  aiErrCutOff: string;
+  aiErrServer: string;
+  aiErrTimeout: string;
+  aiErrUnknown: string;
+  aiIdeasFailed: string;
+  aiDraftTooLong: (over: number) => string;
 };
 
 const tr: Dict = {
@@ -278,7 +279,6 @@ const tr: Dict = {
   importNewerTitle: "Bu dosya GDDForge'un daha yeni bir sürümünden",
   importNewerDesc: "Bu sürüm onu güvenle okuyamaz. Sayfayı yenileyip yine içe aktar.",
   aiCspBlockedReason: "bu sitenin güvenlik politikası bu adrese izin vermiyor",
-  aiTimeoutReason: "zamanında yanıt vermedi",
   sharedOriginTitle: (domain) => `Bu kopya paylaşılan bir ${domain} adresinde çalışıyor`,
   sharedOriginBody: "Aynı hesabın ya da grubun diğer Pages siteleri de bu adresi paylaşır ve bu tarayıcıda saklanan taslağını ve AI anahtarlarını okuyabilir. Yalnızca güvendiğin bir hesabın kopyasına anahtar gir; kendi kopyan için ayrı bir alan adı daha güvenlidir.",
   sharedOriginOk: "Anladım",
@@ -375,10 +375,6 @@ const tr: Dict = {
   aiInlineCopy: "Kopyala",
   aiInlineCopied: "Kopyalandı",
   aiInlineThinking: "AI düşünüyor…",
-  aiInlineErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
-  aiInlineErrRate: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
-  aiInlineErrCredits: "AI bağlı değil. Gemini, Groq ya da OpenRouter'dan ücretsiz bir anahtarla bağlayabilirsin.",
-  aiInlineErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
   aiConnectCta: "AI bağla",
   guideTitle: "Şunları yanıtlamaya çalış",
   aiConnectHint: "AI bağlarsan bu bölümü seninle birlikte yazabilir.",
@@ -457,12 +453,18 @@ const tr: Dict = {
   chatSkipMsg: "Bu soruyu atlayalım, bir sonrakine geçelim.",
   chatClarifyMsg: "Bunu biraz açıklayabilir misin?",
   chatFinishMsg: "Bu kadarı yeter, lütfen elimizdekileri toparla ve bitir.",
-  chatErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   aiErrUnreachable: "AI sağlayıcısına ulaşılamadı. Ollama kullanıyorsan açık olduğundan, OLLAMA_ORIGINS ile başlatıldığından ve tarayıcının yerel ağ iznine izin verdiğinden emin ol.",
-  aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model artık yok. AI ayarlarından kontrol et.",
-  chatErrRate: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
-  chatErrCredits: "Sohbet modu için AI bağlaman gerekiyor. Ücretsiz bir anahtar yeterli.",
-  chatErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
+  aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model hesabında kullanılamıyor. AI ayarlarında \"Bağlantıyı test et\" nedenini gösterir.",
+  aiErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
+  aiErrNotConnected: "AI bağlı değil. Gemini, Groq ya da OpenRouter'dan ücretsiz bir anahtarla bağlayabilirsin.",
+  aiErrLimit: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
+  aiErrTooLong: "Belgen ve mesajların bu modelin sınırına sığmıyor. AI ayarlarından daha uzun metin kabul eden bir model ya da başka bir sağlayıcı seç.",
+  aiErrCutOff: "Cevap uzunluk sınırına takılıp yarıda kaldı. Daha kısa bir şey iste ya da işi parçalara böl.",
+  aiErrServer: "AI sağlayıcısında geçici bir sorun var. Birazdan tekrar dene.",
+  aiErrTimeout: "AI zamanında cevap vermedi. Tekrar dene ya da AI ayarlarından daha hızlı bir model seç.",
+  aiErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
+  aiIdeasFailed: "AI'dan öneri alınamadı.",
+  aiDraftTooLong: (over) => `Taslak alana sığmıyor: ${over} karakter fazla. Önce metnini kısalt ya da Değiştir'i kullan.`,
 };
 
 const en: Dict = {
@@ -497,7 +499,6 @@ const en: Dict = {
   importNewerTitle: "This file is from a newer GDDForge",
   importNewerDesc: "This version can't read it safely. Reload the page and import it again.",
   aiCspBlockedReason: "this site's security policy doesn't allow this address",
-  aiTimeoutReason: "didn't answer in time",
   sharedOriginTitle: (domain) => `This copy runs on a shared ${domain} address`,
   sharedOriginBody: "Other Pages sites of the same account or group share this address and can read the draft and AI keys stored in this browser. Only enter keys on a copy from an account you trust; for your own copy, a domain of its own is safer.",
   sharedOriginOk: "Got it",
@@ -594,10 +595,6 @@ const en: Dict = {
   aiInlineCopy: "Copy",
   aiInlineCopied: "Copied",
   aiInlineThinking: "AI is thinking…",
-  aiInlineErrOffline: "Looks like you're offline. Try again when you're back.",
-  aiInlineErrRate: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
-  aiInlineErrCredits: "AI isn't connected. You can connect it with a free key from Gemini, Groq or OpenRouter.",
-  aiInlineErrUnknown: "Something went wrong. Please try again.",
   aiConnectCta: "Connect AI",
   guideTitle: "Try to answer",
   aiConnectHint: "Connect AI and it can write this section with you.",
@@ -676,12 +673,18 @@ const en: Dict = {
   chatSkipMsg: "Let's skip this one and move on.",
   chatClarifyMsg: "Could you explain that a bit more?",
   chatFinishMsg: "That's enough. Please wrap up what we have and finish.",
-  chatErrOffline: "Looks like you're offline. Try again when you're back.",
   aiErrUnreachable: "Couldn't reach your AI provider. If you use Ollama, check that it's running, was started with OLLAMA_ORIGINS, and that the browser is allowed to access your local network.",
-  aiErrRejected: "The AI provider refused the request: the key isn't valid or the chosen model is gone. Check the AI settings.",
-  chatErrRate: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
-  chatErrCredits: "Chat mode needs an AI connection. A free key is enough.",
-  chatErrUnknown: "Something went wrong. Please try again.",
+  aiErrRejected: "The AI provider refused the request: the key isn't valid, or your account can't use the chosen model. \"Test connection\" in the AI settings shows why.",
+  aiErrOffline: "You appear to be offline. Try again when you're back online.",
+  aiErrNotConnected: "AI isn't connected. You can connect it with a free key from Gemini, Groq or OpenRouter.",
+  aiErrLimit: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
+  aiErrTooLong: "Your document and messages don't fit this model's limit. In the AI settings, pick a model that takes longer text, or another provider.",
+  aiErrCutOff: "The answer hit its length limit and stopped in the middle. Ask for something shorter, or do it in parts.",
+  aiErrServer: "The AI provider has a temporary problem. Try again shortly.",
+  aiErrTimeout: "The AI didn't answer in time. Try again, or pick a faster model in the AI settings.",
+  aiErrUnknown: "Something went wrong. Please try again.",
+  aiIdeasFailed: "Couldn't get ideas from the AI.",
+  aiDraftTooLong: (over) => `The draft doesn't fit: it is ${over} characters too long. Shorten your text first, or use Replace.`,
 };
 
 export const dicts: Record<Lang, Dict> = { tr, en };

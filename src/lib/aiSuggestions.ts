@@ -21,8 +21,7 @@ const CACHE_PREFIX = "gddforge:sugg:";
 const CACHE_INDEX_KEY = "gddforge:sugg:index";
 const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 const CACHE_MAX = 100;
-// A timeout puts that provider on a short cooldown, so leave room for slow models.
-const REQUEST_TIMEOUT = 15_000;
+const REQUEST_TIMEOUT = 30_000;
 // How much of the document's other answers goes into the prompt.
 const CONTEXT_MAX = 600;
 

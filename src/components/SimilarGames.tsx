@@ -4,7 +4,8 @@ import { RefreshCw, Sparkles, CircleExclamationPoint } from "lucide-react";
 import { GddState } from "@/lib/gddTypes";
 import { Lang, dicts } from "@/lib/i18n";
 import { SimilarGame, fetchSimilarGames } from "@/lib/similarGames";
-import { AiError } from "@/lib/ai/client";
+import { AiProblem, problemOf } from "@/lib/ai/client";
+import { aiErrorText, inSettings } from "@/lib/ai/errorText";
 import { useHasAi } from "@/hooks/use-ai-settings";
 import { openAiSettings } from "@/lib/ai/events";
 
@@ -18,7 +19,7 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
   const [games, setGames] = useState<SimilarGame[]>([]);
   // A list is fetched as soon as AI is available, so it starts out loading.
   const [loading, setLoading] = useState(aiOn);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AiProblem | null>(null);
   const [wasAiOn, setWasAiOn] = useState(aiOn);
   if (aiOn !== wasAiOn) {
     setWasAiOn(aiOn);
@@ -35,31 +36,20 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
       fetchSimilarGames(gdd, lang, signal)
         .then(
           (list) => {
-            if (!signal?.aborted) setGames(list);
+            if (signal?.aborted) return;
+            if (list.length > 0) setGames(list);
+            else setError("unknown");
           },
           (e) => {
             if (signal?.aborted) return;
             console.error(e);
-            const kind = e instanceof AiError ? e.kind : "unknown";
-            setError(
-              kind === "exhausted"
-                ? tr
-                  ? "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene."
-                  : "Every connected AI provider is at its limit. Try again shortly."
-                : kind === "unreachable"
-                  ? dicts[lang].aiErrUnreachable
-                  : kind === "rejected"
-                  ? dicts[lang].aiErrRejected
-                  : tr
-                  ? "Benzer oyunlar şu an alınamadı. Birazdan tekrar dene."
-                  : "Couldn't fetch similar games right now. Try again shortly.",
-            );
+            setError(problemOf(e));
           },
         )
         .finally(() => {
           if (!signal?.aborted) setLoading(false);
         }),
-    [gdd, lang, tr],
+    [gdd, lang],
   );
 
   // Leaving step 9 cancels the request, so it can't pause the connection after the fact.
@@ -153,7 +143,14 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
       )}
 
       {error && (
-        <div className="text-sm text-destructive">{error}</div>
+        <div role="alert" className="text-sm text-destructive">
+          {aiErrorText(error, dicts[lang])}{" "}
+          {inSettings(error) && (
+            <button type="button" onClick={openAiSettings} className="text-foreground underline underline-offset-4 focus-ring rounded-sm">
+              {tr ? "AI ayarları" : "AI settings"}
+            </button>
+          )}
+        </div>
       )}
 
       {games.length > 0 && (
