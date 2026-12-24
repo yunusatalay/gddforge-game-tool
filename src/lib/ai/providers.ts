@@ -20,8 +20,12 @@ export interface ProviderPreset {
   needsKey: boolean;
   /** Where to get a key (or, for Ollama, how to install it). */
   keyUrl?: string;
-  /** Sent as `reasoning_effort` when set. Only Gemini needs it, to keep thinking cheap. */
+  /** Default ids the provider has since shut down; saved settings move to `model`. */
+  retiredModels?: readonly string[];
+  /** Sent as `reasoning_effort` when set, to keep thinking cheap. */
   reasoningEffort?: string;
+  /** The models that take `reasoning_effort`; all of them when not set. */
+  reasoningModels?: RegExp;
   /** Extra request headers some providers ask for. */
   headers?: Record<string, string>;
   hint: { tr: string; en: string };
@@ -45,20 +49,26 @@ export const PRESETS: Record<PresetId, ProviderPreset> = {
     id: "openrouter",
     label: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
-    model: "meta-llama/llama-3.3-70b-instruct:free",
+    // OpenRouter's own router over whatever is free today, so no single
+    // model's retirement breaks the default.
+    model: "openrouter/free",
+    retiredModels: ["meta-llama/llama-3.3-70b-instruct:free"],
     needsKey: true,
     keyUrl: "https://openrouter.ai/keys",
     headers: { "X-Title": "GDDForge" },
     hint: {
-      tr: "Birçok modele tek anahtarla erişim. Adı \":free\" ile biten modeller ücretsizdir ama günlük sınırı düşüktür.",
-      en: "One key for many models. Models ending in \":free\" cost nothing but have low daily limits.",
+      tr: "Birçok modele tek anahtarla erişim. \"openrouter/free\" uygun bir ücretsiz modeli kendisi seçer; ücretsiz modellerin günlük sınırı düşüktür.",
+      en: "One key for many models. \"openrouter/free\" picks a suitable free model for you; free models have low daily limits.",
     },
   },
   groq: {
     id: "groq",
     label: "Groq",
     baseUrl: "https://api.groq.com/openai/v1",
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
+    retiredModels: ["llama-3.3-70b-versatile"],
+    reasoningEffort: "low",
+    reasoningModels: /gpt-oss/,
     needsKey: true,
     keyUrl: "https://console.groq.com/keys",
     hint: {

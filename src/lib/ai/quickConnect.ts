@@ -5,12 +5,13 @@ import type { AiSettings, ProviderConfig } from "./settings";
 export type KeyPreset = Extract<PresetId, "gemini" | "groq" | "openrouter">;
 
 /**
- * Which provider a pasted key belongs to: Google keys start with "AIza",
- * Groq keys with "gsk_", OpenRouter keys with "sk-or-". Unknown keys get null.
+ * Which provider a pasted key belongs to: Google keys start with "AQ." (or
+ * "AIza" when made before June 2026), Groq keys with "gsk_", OpenRouter keys
+ * with "sk-or-". Unknown keys get null.
  */
 export function detectPreset(raw: string): KeyPreset | null {
   const k = raw.trim();
-  if (k.startsWith("AIza")) return "gemini";
+  if (k.startsWith("AQ.") || k.startsWith("AIza")) return "gemini";
   if (k.startsWith("gsk_")) return "groq";
   if (k.startsWith("sk-or-")) return "openrouter";
   return null;

@@ -57,13 +57,14 @@ function sanitize(raw: unknown): AiSettings {
     const id = str((p as ProviderConfig).id, 40) || preset;
     if (seen.has(id)) continue;
     seen.add(id);
+    const model = str((p as ProviderConfig).model, 120);
     providers.push({
       id,
       preset,
       enabled: (p as ProviderConfig).enabled === true,
       apiKey: str((p as ProviderConfig).apiKey, 400),
       baseUrl: str((p as ProviderConfig).baseUrl, 300) || PRESETS[preset].baseUrl,
-      model: str((p as ProviderConfig).model, 120) || PRESETS[preset].model,
+      model: model && !PRESETS[preset].retiredModels?.includes(model) ? model : PRESETS[preset].model,
     });
   }
   return {

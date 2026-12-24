@@ -26,7 +26,7 @@ export interface ChatResponse {
   done: boolean;
 }
 
-export type ChatModeErrorKind = "not_configured" | "offline" | "exhausted" | "unreachable" | "network" | "unknown";
+export type ChatModeErrorKind = "not_configured" | "offline" | "exhausted" | "rejected" | "unreachable" | "network" | "unknown";
 
 export class ChatModeError extends Error {
   kind: ChatModeErrorKind;
@@ -216,7 +216,7 @@ export async function sendChatTurn(params: {
   } catch (e) {
     if (e instanceof AiError) {
       if (e.kind === "aborted") throw new DOMException("aborted", "AbortError");
-      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted" || e.kind === "unreachable") {
+      if (e.kind === "not_configured" || e.kind === "offline" || e.kind === "exhausted" || e.kind === "rejected" || e.kind === "unreachable") {
         throw new ChatModeError(e.kind);
       }
     }

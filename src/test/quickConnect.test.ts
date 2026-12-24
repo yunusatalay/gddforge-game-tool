@@ -92,6 +92,7 @@ describe("Language choice", () => {
 describe("Key recognition", () => {
   it("tells the provider from the key prefix", () => {
     expect(detectPreset(" AIzaSyABC")).toBe("gemini");
+    expect(detectPreset("AQ.Ab8RN6abc")).toBe("gemini");
     expect(detectPreset("gsk_abc")).toBe("groq");
     expect(detectPreset("sk-or-v1-abc")).toBe("openrouter");
     expect(detectPreset("sk-proj-abc")).toBeNull();

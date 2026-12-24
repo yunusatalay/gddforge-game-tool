@@ -35,8 +35,9 @@ describe("_headers", () => {
   it("caches hashed assets for good and revalidates the page", () => {
     const rules = parse(headersFile());
     expect(rules.get("/assets/*")!.get("cache-control")).toBe("public, max-age=31536000, immutable");
-    expect(rules.get("/")!.get("cache-control")).toBe("no-cache");
-    expect(rules.get("/index.html")!.get("cache-control")).toBe("no-cache");
+    // no-transform also keeps Cloudflare from adding its analytics script.
+    expect(rules.get("/")!.get("cache-control")).toBe("no-cache, no-transform");
+    expect(rules.get("/index.html")!.get("cache-control")).toBe("no-cache, no-transform");
     expect([...parse(headersFile("/gddforge/")).keys()]).toEqual([
       "/gddforge/*",
       "/gddforge/assets/*",

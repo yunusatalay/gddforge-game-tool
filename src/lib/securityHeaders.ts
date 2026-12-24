@@ -61,8 +61,10 @@ export function headersFile(basePath = "/"): string {
     ],
     // File names under assets/ carry a content hash, so they never change.
     [`${basePath}assets/*`, ["Cache-Control: public, max-age=31536000, immutable"]],
-    [basePath, ["Cache-Control: no-cache"]],
-    [`${basePath}index.html`, ["Cache-Control: no-cache"]],
+    // no-transform: Cloudflare can add its own analytics script to pages. The
+    // CSP blocks it, but the app promises no analytics, so it isn't added at all.
+    [basePath, ["Cache-Control: no-cache, no-transform"]],
+    [`${basePath}index.html`, ["Cache-Control: no-cache, no-transform"]],
   ];
   const blocks = rules.map(([path, lines]) => [path, ...lines.map((l) => `  ${l}`)].join("\n"));
   return blocks.join("\n\n") + "\n";

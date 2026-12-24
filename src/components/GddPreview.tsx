@@ -137,9 +137,10 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
       >
         <header className="mb-8 space-y-3">
           <div className="text-sm text-paper-muted">{readOnly ? t.docKind.split(" · ")[0] : t.docKind}</div>
-          <h1 className="font-display text-3xl sm:text-4xl">
+          {/* h2: the page h1 is the step's question, which phones show without this preview. */}
+          <h2 className="font-display text-3xl sm:text-4xl">
             <span className="text-gradient-name">{titleText}</span>
-          </h1>
+          </h2>
           <div className="text-sm text-paper-muted">
             {t.step1Category}: <span className={genre ? "text-ink2" : ""}>{genre || t.genreNone}</span>
           </div>
@@ -171,10 +172,10 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
                   <button
                     type="button"
                     onClick={() => onJump(s.n)}
-                    aria-label={tr ? `${s.title} bölümünü düzenle` : `Edit ${s.title}`}
                     className={`${rowClass} rounded-md hover:text-paper-foreground hover:bg-secondary/40 transition-colors focus-ring`}
                   >
                     {row}
+                    <span className="sr-only">{tr ? "bölümünü düzenle" : "edit section"}</span>
                   </button>
                 ) : (
                   <div className={rowClass}>{row}</div>

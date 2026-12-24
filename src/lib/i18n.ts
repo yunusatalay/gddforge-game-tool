@@ -241,6 +241,7 @@ type Dict = {
   chatErrOffline: string;
   chatErrRate: string;
   aiErrUnreachable: string;
+  aiErrRejected: string;
   chatErrCredits: string;
   chatErrUnknown: string;
 };
@@ -458,6 +459,7 @@ const tr: Dict = {
   chatFinishMsg: "Bu kadarı yeter, lütfen elimizdekileri toparla ve bitir.",
   chatErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   aiErrUnreachable: "AI sağlayıcısına ulaşılamadı. Ollama kullanıyorsan açık olduğundan, OLLAMA_ORIGINS ile başlatıldığından ve tarayıcının yerel ağ iznine izin verdiğinden emin ol.",
+  aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model artık yok. AI ayarlarından kontrol et.",
   chatErrRate: "Bağlı AI sağlayıcılarının hepsi şu an sınıra takıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
   chatErrCredits: "Sohbet modu için AI bağlaman gerekiyor. Ücretsiz bir anahtar yeterli.",
   chatErrUnknown: "Bir şeyler ters gitti. Lütfen tekrar dene.",
@@ -676,6 +678,7 @@ const en: Dict = {
   chatFinishMsg: "That's enough. Please wrap up what we have and finish.",
   chatErrOffline: "Looks like you're offline. Try again when you're back.",
   aiErrUnreachable: "Couldn't reach your AI provider. If you use Ollama, check that it's running, was started with OLLAMA_ORIGINS, and that the browser is allowed to access your local network.",
+  aiErrRejected: "The AI provider refused the request: the key isn't valid or the chosen model is gone. Check the AI settings.",
   chatErrRate: "Every connected AI provider is at its limit right now. Try again shortly, or add another provider in settings.",
   chatErrCredits: "Chat mode needs an AI connection. A free key is enough.",
   chatErrUnknown: "Something went wrong. Please try again.",

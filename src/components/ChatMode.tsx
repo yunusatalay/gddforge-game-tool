@@ -54,10 +54,12 @@ export const ChatMode = ({
   const [done, setDone] = useState(saved?.done ?? false);
   /** The last turn failed: what went wrong; the text is back in the input box. */
   const [error, setError] = useState<ChatModeErrorKind | null>(null);
+  /** The quick reply that failed; "Try again" sends it again, not the text in the box. */
+  const [failedQuick, setFailedQuick] = useState<string | null>(null);
   /** Each AI turn that changed the document, newest last. The newest is saved with the chat. */
   const [undoStack, setUndoStack] = useState<ChatUndo[]>(() => (saved?.undo ? [saved.undo] : []));
   /** The turn in flight: what to put back if the user stops it. */
-  const pendingRef = useRef<{ history: ChatMsg[]; text: string } | null>(null);
+  const pendingRef = useRef<{ history: ChatMsg[]; text: string; quick: boolean } | null>(null);
   const gddRef = useLatest(gdd);
   const turnRef = useRef<AbortController | null>(null);
 
@@ -94,10 +96,11 @@ export const ChatMode = ({
     setMessages([...history, userMsg]);
     if (!quick) setInput("");
     setError(null);
+    setFailedQuick(null);
     setThinking(true);
     const ctrl = new AbortController();
     turnRef.current = ctrl;
-    pendingRef.current = { history, text };
+    pendingRef.current = { history, text, quick };
     try {
       const res = await sendChatTurn({
         messages: [...history, userMsg],
@@ -124,7 +127,8 @@ export const ChatMode = ({
       // The failed message comes off the chat and back into the box, so the
       // history never holds an error or two user turns in a row.
       setMessages(history);
-      if (!quick) setInput(text);
+      if (quick) setFailedQuick(text);
+      else setInput(text);
       setError(kind);
       if (kind === "not_configured") openAiSettings();
     } finally {
@@ -143,6 +147,7 @@ export const ChatMode = ({
     error === "offline" ? t.chatErrOffline
     : error === "exhausted" ? t.chatErrRate
     : error === "unreachable" ? t.aiErrUnreachable
+    : error === "rejected" ? t.aiErrRejected
     : error === "not_configured" ? t.chatErrCredits
     : error ? t.chatErrUnknown
     : "";
@@ -156,7 +161,7 @@ export const ChatMode = ({
     setThinking(false);
     if (pending) {
       setMessages(pending.history);
-      setInput(pending.text);
+      if (!pending.quick) setInput(pending.text);
     }
     requestAnimationFrame(() => inputRef.current?.focus());
   };
@@ -175,6 +180,7 @@ export const ChatMode = ({
 
   return (
     <div className="flex flex-col h-full">
+      <h1 className="sr-only">{t.modeChatTitle}</h1>
       {/* Header: download, and (on phones) a way to see the document. Progress is in the top bar. */}
       <div className="px-4 sm:px-6 lg:px-4 pt-6 flex items-center justify-end gap-2">
         <ExportMenu
@@ -248,13 +254,13 @@ export const ChatMode = ({
             <div className="flex flex-wrap gap-4">
               <button
                 type="button"
-                onClick={() => handleSend(input)}
-                disabled={!input.trim()}
+                onClick={() => (failedQuick ? handleSend(failedQuick, true) : handleSend(input))}
+                disabled={!failedQuick && !input.trim()}
                 className="text-sm font-medium text-foreground underline underline-offset-4 focus-ring rounded-sm disabled:opacity-40"
               >
                 {lang === "tr" ? "Tekrar dene" : "Try again"}
               </button>
-              {(error === "not_configured" || error === "exhausted" || error === "unreachable") && (
+              {(error === "not_configured" || error === "exhausted" || error === "rejected" || error === "unreachable") && (
                 <button
                   type="button"
                   onClick={openAiSettings}
@@ -421,7 +427,7 @@ export const ChatMode = ({
 /** Greetings and error notes are UI text, not conversation, so they are never kept as messages. */
 const UI_NOTES = new Set(
   Object.values(dicts).flatMap((d) => [
-    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown, d.aiErrUnreachable,
+    d.chatGreeting, d.chatErrOffline, d.chatErrRate, d.chatErrCredits, d.chatErrUnknown, d.aiErrUnreachable, d.aiErrRejected,
   ]),
 );
 function withoutUiNotes(msgs: ChatMsg[]): ChatMsg[] {

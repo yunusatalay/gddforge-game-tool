@@ -48,6 +48,8 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
                   : "Every connected AI provider is at its limit. Try again shortly."
                 : kind === "unreachable"
                   ? dicts[lang].aiErrUnreachable
+                  : kind === "rejected"
+                  ? dicts[lang].aiErrRejected
                   : tr
                   ? "Benzer oyunlar şu an alınamadı. Birazdan tekrar dene."
                   : "Couldn't fetch similar games right now. Try again shortly.",

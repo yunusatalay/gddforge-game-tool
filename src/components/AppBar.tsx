@@ -67,7 +67,8 @@ const AiPill = ({ lang }: { lang: Lang }) => {
     <button
       type="button"
       onClick={openAiSettings}
-      aria-label={tr ? `AI ayarları: ${name ? `${name} bağlı` : "bağlı değil"}` : `AI settings: ${name ? `${name} connected` : "not connected"}`}
+      // Starts with the visible words, so voice control finds the button by them.
+      aria-label={tr ? `${text}${name ? " bağlı" : ""}, AI ayarları` : `${text}${name ? " connected" : ""}, AI settings`}
       className="inline-flex items-center gap-2 h-9 px-3 sm:px-3.5 rounded-full border border-border text-sm text-ink2 hover:text-foreground hover:border-border-strong transition-colors focus-ring max-w-44"
     >
       {name

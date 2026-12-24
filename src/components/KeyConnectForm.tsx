@@ -11,13 +11,14 @@ import { detectPreset, keyConfig, looksLikeKey, withProvider } from "@/lib/ai/qu
 const copy = {
   tr: {
     label: "Anahtarı buraya yapıştır",
-    ph: "AIza…, gsk_… ya da sk-or-…",
+    ph: "AQ.…, gsk_… ya da sk-or-…",
     connect: "Bağla",
     testing: "Deneniyor…",
     detected: (name: string) => `${name} anahtarı`,
     unknown: "Bu anahtarın hangi sağlayıcıya ait olduğunu anlayamadım. Gelişmiş ayarlardan sağlayıcıyı seçip ekle.",
     errors: {
       auth: "Anahtar kabul edilmedi. Tamamını kopyaladığından emin ol.",
+      model: "Sağlayıcı varsayılan modeli artık sunmuyor. Gelişmiş ayarlardan sağlayıcıyı ekleyip başka bir model seç.",
       quota: "Bu anahtarın kotası dolmuş. Biraz sonra tekrar dene.",
       rate_limited: "Çok sık istek gönderildi. Birkaç saniye sonra tekrar dene.",
       offline: "İnternet bağlantın yok gibi görünüyor.",
@@ -27,13 +28,14 @@ const copy = {
   },
   en: {
     label: "Paste your key here",
-    ph: "AIza…, gsk_… or sk-or-…",
+    ph: "AQ.…, gsk_… or sk-or-…",
     connect: "Connect",
     testing: "Testing…",
     detected: (name: string) => `${name} key`,
     unknown: "I couldn't tell which provider this key is for. Pick the provider under Advanced and add it there.",
     errors: {
       auth: "The key was rejected. Make sure you copied all of it.",
+      model: "The provider no longer offers the default model. Add the provider under Advanced and pick another model.",
       quota: "This key's quota is used up. Try again later.",
       rate_limited: "Too many requests. Try again in a few seconds.",
       offline: "You seem to be offline.",

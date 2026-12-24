@@ -36,6 +36,8 @@ const copy = {
     localOnlyHint: "Açıkken metnin hiçbir bulut sağlayıcısına gitmez; yalnızca Ollama gibi localhost adresleri kullanılır. Yerel model kapalıysa yerleşik öneriler gösterilir.",
     autoSuggest: "Yazarken AI önerileri getir",
     autoSuggestHint: "Açıkken, yazmaya ara verdiğinde metnin öneri için sağlayıcıya gönderilir. Bu, ücretsiz kotayı daha hızlı harcar. Kapalıyken öneri yalnızca \"AI'dan öneri al\" düğmesine bastığında istenir.",
+    savedNotUsed: (name: string) => `${name} anahtarı kaydedildi ama kullanılmıyor`,
+    savedNotUsedHint: "\"Yalnızca bu bilgisayarda çalışan AI'yı kullan\" açık. Bu anahtarı kullanmak için onu kapat.",
     skipped: "Atlanıyor: yalnızca yerel AI açık",
     unsafeUrl: "Adres https ile başlamalı ve içinde kullanıcı adı ya da şifre olmamalı. Bu bilgisayardaki bir model için http://localhost ya da http://127.0.0.1 kullan ([::1] desteklenmez).",
     cspBlocked: "Bu site, güvenlik politikası gereği bu adrese bağlanamaz. Bu uç noktayı kullanmak için GDDForge'u kendin barındır ve adresi src/lib/ai/csp.ts dosyasına ekle.",
@@ -93,6 +95,8 @@ const copy = {
     localOnlyHint: "When on, your text never goes to a cloud provider; only localhost endpoints such as Ollama are used. If the local model is off, built-in suggestions are shown.",
     autoSuggest: "Get AI suggestions while typing",
     autoSuggestHint: "When on, your text is sent to the provider for suggestions whenever you pause typing. This uses free quota faster. When off, suggestions are only requested when you press \"Ask AI for ideas\".",
+    savedNotUsed: (name: string) => `${name} key saved, but not in use`,
+    savedNotUsedHint: "\"Only use AI running on this computer\" is on. Turn it off to use this key.",
     skipped: "Skipped: local-only AI is on",
     unsafeUrl: "The address must start with https and must not contain a user name or password. For a model on this computer, use http://localhost or http://127.0.0.1 ([::1] isn't supported).",
     cspBlocked: "This site's security policy doesn't allow connecting to this address. To use this endpoint, host GDDForge yourself and add the address to src/lib/ai/csp.ts.",
@@ -397,7 +401,14 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
                   <KeyConnectForm
                     lang={lang}
                     onConnected={(cfg) => {
-                      setSettings(loadAiSettings());
+                      const next = loadAiSettings();
+                      setSettings(next);
+                      if (next.localOnly) {
+                        // Saved, but not in use: stay here and show the switch that decides it.
+                        setAdvancedOpen(true);
+                        toast({ title: c.savedNotUsed(presetLabel(cfg.preset, lang)), description: c.savedNotUsedHint });
+                        return;
+                      }
                       setOpen(false);
                       toast({ title: `${c.connected}: ${presetLabel(cfg.preset, lang)}` });
                     }}

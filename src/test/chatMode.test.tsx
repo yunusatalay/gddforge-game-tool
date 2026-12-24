@@ -69,6 +69,25 @@ describe("chat turns", () => {
     expect(setGdd).not.toHaveBeenCalled();
   });
 
+  it("stopping a quick reply keeps the text the user was typing", async () => {
+    send.mockImplementation(() => new Promise(() => {}));
+    const { box } = setup();
+    fireEvent.change(box, { target: { value: "half a thought" } });
+    fireEvent.click(screen.getByText(t.chatSkip));
+    fireEvent.click(screen.getByText(t.chatStop));
+    expect(box.value).toBe("half a thought");
+  });
+
+  it("Try again after a failed quick reply sends the quick reply, not the half-typed text", async () => {
+    send.mockRejectedValue(new ChatModeError("exhausted"));
+    const { box } = setup();
+    fireEvent.change(box, { target: { value: "half a thought" } });
+    await act(async () => { fireEvent.click(screen.getByText(t.chatSkip)); });
+    await act(async () => { fireEvent.click(screen.getByText("Try again")); });
+    expect(send.mock.calls[1][0].messages.at(-1).content).toBe(t.chatSkipMsg);
+    expect(box.value).toBe("half a thought");
+  });
+
   it("a quick reply keeps the text the user was typing", async () => {
     send.mockResolvedValue({ reply: "ok", updates: {}, done: false });
     const { box } = setup();

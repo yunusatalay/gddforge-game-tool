@@ -29,6 +29,7 @@ export interface InlineAiStrings {
   offline: string;
   rate: string;
   unreachable: string;
+  rejected: string;
   credits: string;
   unknown: string;
   connect: string;
@@ -92,7 +93,7 @@ export const InlineAiDraft = ({
     let acc = "";
     try {
       await streamCoWriter(
-        { messages: msgs, field, category, genre, language: effectiveLang, gameName, signal: ctrl.signal },
+        { messages: msgs, field, category, genre, language: effectiveLang, gameName, current: currentValue, signal: ctrl.signal },
         (chunk) => {
           if (!current()) return;
           acc += chunk;
@@ -145,12 +146,14 @@ export const InlineAiDraft = ({
         ? strings.rate
         : errKind === "unreachable"
           ? strings.unreachable
+          : errKind === "rejected"
+          ? strings.rejected
           : errKind === "not_configured"
             ? strings.credits
             : errKind
               ? strings.unknown
               : null;
-  const showConnect = errKind === "not_configured" || errKind === "exhausted" || errKind === "unreachable";
+  const showConnect = errKind === "not_configured" || errKind === "exhausted" || errKind === "rejected" || errKind === "unreachable";
 
   return (
     <AnimatePresence initial={false}>

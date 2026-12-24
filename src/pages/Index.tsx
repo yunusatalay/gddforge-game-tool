@@ -59,7 +59,12 @@ const Index = () => {
   const [quickConnectOpen, setQuickConnectOpen] = useState(false);
   const [quickConnectFor, setQuickConnectFor] = useState<"chat" | "write">("chat");
   // A wizard field asked for AI help without a connection.
-  useEffect(() => onOpenQuickConnect(() => { setQuickConnectFor("write"); setQuickConnectOpen(true); }), []);
+  // With "local only" on a cloud key would not be used, so that opens the settings.
+  useEffect(() => onOpenQuickConnect(() => {
+    if (chatEntry(loadAiSettings(), hasAi()) === "settings") return openAiSettings();
+    setQuickConnectFor("write");
+    setQuickConnectOpen(true);
+  }), []);
   const [pendingImport, setPendingImport] = useState<GddState | null>(null);
   // The sample opens in its own read-only panel and never touches the saved draft.
   const [sampleOpen, setSampleOpen] = useState(false);

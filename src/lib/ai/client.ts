@@ -14,7 +14,8 @@ import { cspAllows } from "./csp";
 export type AiErrorKind =
   | "not_configured" // no usable connection in settings
   | "offline"        // the browser says it is offline
-  | "exhausted"      // every connection failed or is cooling down
+  | "exhausted"      // every connection is at a limit, down or cooling off
+  | "rejected"       // the key or the model was refused; waiting won't help
   | "unreachable"    // no connection could be reached at all (down, blocked, CORS)
   | "aborted"        // the caller cancelled
   | "bad_response";  // a provider answered, but not with anything usable
@@ -152,7 +153,12 @@ function looksLikeDailyQuota(bodyText: string): boolean {
 
 /** A 400 that is really "your key is wrong" (Gemini: "Please pass a valid API key"). */
 function looksLikeBadKey(bodyText: string): boolean {
-  return /api[_ ]?key[_ ]?invalid|valid api key|invalid api key|incorrect api key/i.test(bodyText);
+  return /api[_ ]?key[_ ]?invalid|valid api key|invalid (?:api|auth) key|incorrect api key/i.test(bodyText);
+}
+
+/** The model can't call tools (Ollama answers 400, OpenRouter 404). The prompts also ask for plain JSON. */
+function looksLikeNoTools(bodyText: string): boolean {
+  return /not support tools?\b|support tool use/i.test(bodyText);
 }
 
 // Requests
@@ -201,14 +207,16 @@ function headersFor(p: ProviderConfig): Record<string, string> {
 }
 
 function payloadFor(p: ProviderConfig, body: Body): Body {
-  const effort = PRESETS[p.preset].reasoningEffort;
-  return { ...body, model: p.model, ...(effort ? { reasoning_effort: effort } : {}) };
+  const { reasoningEffort: effort, reasoningModels } = PRESETS[p.preset];
+  const reasons = effort && (!reasoningModels || reasoningModels.test(p.model));
+  return { ...body, model: p.model, ...(reasons ? { reasoning_effort: effort } : {}) };
 }
 
-/** Options not every OpenAI-compatible server accepts, dropped on a 400. */
-function relaxed(payload: Body): Body | null {
+/** The request without the options this server refused, or null when there is nothing to drop. */
+function relaxed(payload: Body, noTools: boolean): Body | null {
   const r: Body = { ...payload };
   let changed = false;
+  if (noTools && "tools" in r) { delete r.tools; delete r.tool_choice; changed = true; }
   if (typeof r.tool_choice === "object") { r.tool_choice = "auto"; changed = true; }
   if ("response_format" in r) { delete r.response_format; changed = true; }
   if ("reasoning_effort" in r) { delete r.reasoning_effort; changed = true; }
@@ -337,10 +345,12 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
     let firstBadRequest = "";
     try {
       res = await send(p, payload, signal, timeoutMs);
-      if (res.status === 400) {
+      if (res.status === 400 || res.status === 404) {
         // Gemini answers a bad key with 400, not 401: no point retrying that.
         firstBadRequest = await safeText(res, signal);
-        const r = looksLikeBadKey(firstBadRequest) ? null : relaxed(payload);
+        const noTools = looksLikeNoTools(firstBadRequest);
+        const retry = noTools || (res.status === 400 && !looksLikeBadKey(firstBadRequest));
+        const r = retry ? relaxed(payload, noTools) : null;
         if (r) {
           firstBadRequest = "";
           payload = r;
@@ -380,17 +390,19 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
     console.warn(`AI provider ${p.id} answered ${s}`, shown.slice(0, 200));
   }
 
-  // A provider that can't be reached isn't "at its limit"; say so only when one really is.
-  const limited = all.some((p) => {
-    const cd = getCooldown(p.id);
-    return cd && cd.reason !== "network";
-  });
-  if (!sawResponse && !limited && sawNetworkFail) throw new AiError("unreachable", "no provider could be reached");
+  // Say "at its limit" only when waiting can help: a refused key or a model
+  // that is gone needs a change in the settings, an unreachable server neither.
+  const reasons = all.map((p) => getCooldown(p.id)?.reason);
+  const limited = reasons.some((r) => r === "rate_limited" || r === "quota" || r === "server");
+  if (!limited && reasons.some((r) => r === "auth" || r === "model")) {
+    throw new AiError("rejected", "the key or the model was refused");
+  }
+  if (!sawResponse && !limited && (sawNetworkFail || reasons.includes("network"))) throw new AiError("unreachable", "no provider could be reached");
   const soonest = all
     .map((p) => getCooldown(p.id)?.until)
     .filter((t): t is number => typeof t === "number")
     .sort((a, b) => a - b)[0];
-  throw new AiError(sawResponse || soonest ? "exhausted" : "bad_response", "no provider answered", soonest);
+  throw new AiError(limited ? "exhausted" : "bad_response", "no provider answered", soonest);
 }
 
 /** Non-streaming call returning the parsed JSON body. */
