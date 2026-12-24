@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AiSettingsDialog } from "@/components/AiSettingsDialog";
 import { KeyConnectForm } from "@/components/KeyConnectForm";
@@ -210,6 +211,23 @@ describe("asking while a connection is paused", () => {
     expect(sent).toHaveLength(0);
     expect((await getSuggestionsSmart({ ...ask, asked: true })).source).toBe("ai");
   });
+  it("a refused key is asked again when it is all there is, a rate limit is not", async () => {
+    store({ providers: [custom("a")] });
+    server(() => new Response("no", { status: 401 }));
+    await requestCompletion({}).catch(() => {});
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "rejected" });
+    expect(sent).toHaveLength(2);
+    window.sessionStorage.clear();
+    server(() => new Response("slow", { status: 429 }));
+    await requestCompletion({}).catch(() => {});
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "exhausted" });
+    expect(sent).toHaveLength(1);
+  });
+  it("a model missing on this computer has its own message", async () => {
+    store({ providers: [{ ...custom("o"), baseUrl: "http://localhost:11434/v1" }] });
+    server(() => new Response('{"error":{"message":"model not found, try pulling it first"}}', { status: 404 }));
+    await expect(requestCompletion({})).rejects.toMatchObject({ kind: "local_model" });
+  });
   it("it comes after the healthy ones", async () => {
     store({ providers: [custom("a"), custom("b")] });
     paused("a");
@@ -243,12 +261,37 @@ describe("co-writer", () => {
     expect(messages[messages.length - 1].content).toContain(JSON.stringify('A "lighthouse" keeper'));
     expect(messages[messages.length - 1].content).toContain("make this shorter");
   });
+  it("an empty answer is an error, not silence", async () => {
+    store({ providers: [custom("a")] });
+    server(() => new Response("data: [DONE]\n\n"));
+    await expect(
+      streamCoWriter({ messages: [{ role: "user", content: "x" }], field: "vision", category: "", language: "en" }, () => {}),
+    ).rejects.toMatchObject({ kind: "unknown" });
+  });
   it("says when the answer was cut off", async () => {
     store({ providers: [custom("a")] });
     server(() => new Response('data: {"choices":[{"delta":{"content":""},"finish_reason":"length"}]}\n\n'));
     await expect(
       streamCoWriter({ messages: [{ role: "user", content: "x" }], field: "vision", category: "", language: "en" }, () => {}),
     ).rejects.toMatchObject({ kind: "cut_off" });
+  });
+  it("Replace can be undone", async () => {
+    store({ providers: [custom("a")] });
+    server(() => new Response('data: {"choices":[{"delta":{"content":"---\\nnew text\\n---"}}]}\n\ndata: [DONE]\n\n'));
+    const Host = () => {
+      const [v, setV] = useState("my old text");
+      return <SmartTextarea field="vision" category="puzzle" value={v} onChange={setV} language="en" ariaLabel="field" />;
+    };
+    render(<Host />);
+    fireEvent.click(screen.getByText(dicts.en.aiInlineCta));
+    const box = screen.getByPlaceholderText(dicts.en.aiInlinePh);
+    fireEvent.change(box, { target: { value: "rewrite" } });
+    await act(async () => { fireEvent.keyDown(box, { key: "Enter" }); });
+    fireEvent.click(await screen.findByText(dicts.en.aiInlineReplace));
+    const field = screen.getByLabelText("field") as HTMLTextAreaElement;
+    expect(field.value).toBe("new text");
+    act(() => toast.mock.calls[0][0].action.props.onClick());
+    expect(field.value).toBe("my old text");
   });
   it("a draft that doesn't fit is never cut: Insert and Replace say so", async () => {
     store({ providers: [custom("a")] });

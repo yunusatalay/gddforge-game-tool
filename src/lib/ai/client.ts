@@ -16,6 +16,7 @@ export type AiErrorKind =
   | "offline"        // the browser says it is offline
   | "exhausted"      // the connections are at a rate or quota limit
   | "rejected"       // the key, the model or an account setting stands in the way; waiting won't help
+  | "local_model"    // the server on this computer doesn't have the model
   | "too_long"       // the document and chat don't fit the model
   | "server"         // the provider answered with a fault of its own
   | "timeout"        // no answer in time
@@ -44,11 +45,11 @@ export function problemOf(e: unknown): AiProblem {
   return e instanceof AiError && e.kind !== "aborted" && e.kind !== "bad_response" ? e.kind : "unknown";
 }
 
-export type CooldownReason = "rate_limited" | "quota" | "auth" | "model" | "policy" | "server" | "timeout" | "network";
+export type CooldownReason = "rate_limited" | "quota" | "auth" | "model" | "local_model" | "policy" | "server" | "timeout" | "network";
 /** The last two are about this one request, so they don't pause the connection. */
 type FailureReason = CooldownReason | "too_long" | "refused";
 /** May be over any moment: when nothing else is left, these are tried again instead of refusing. */
-const PASSING: ReadonlySet<string> = new Set<CooldownReason>(["server", "timeout", "network", "policy"]);
+const PASSING: ReadonlySet<string> = new Set<CooldownReason>(["server", "timeout", "network", "policy", "local_model"]);
 
 interface Cooldown {
   until: number;
@@ -79,6 +80,7 @@ const DEFAULT_COOLDOWN: Record<CooldownReason, number> = {
   quota: 60 * MIN,
   auth: 60 * MIN,
   model: 60 * MIN,
+  local_model: 1 * MIN,
   policy: 1 * MIN,
   server: 30 * SEC,
   timeout: 1 * MIN,
@@ -385,6 +387,7 @@ function errorInBody(text: string): { status: number; text: string } | null {
 function kindOf(reasons: ReadonlySet<FailureReason>): AiErrorKind {
   if (reasons.has("rate_limited") || reasons.has("quota")) return "exhausted";
   if (reasons.has("auth") || reasons.has("model") || reasons.has("policy")) return "rejected";
+  if (reasons.has("local_model")) return "local_model";
   if (reasons.has("too_long")) return "too_long";
   if (reasons.has("server")) return "server";
   if (reasons.has("timeout")) return "timeout";
@@ -422,6 +425,8 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
   const queue = ignoreCooldown ? [...all] : all.filter((p) => !getCooldown(p.id));
   // The user is asking now, so what paused for a fault that may have passed gets another try, last.
   if (!background) queue.push(...all.filter((p) => !queue.includes(p) && PASSING.has(getCooldown(p.id)?.reason ?? "")));
+  // Nothing else to ask: a refused key or a used-up day may have been sorted out at the provider meanwhile.
+  if (!background && queue.length === 0) queue.push(...all.filter((p) => getCooldown(p.id)?.reason !== "rate_limited"));
   for (const p of all) {
     const cd = queue.includes(p) ? null : getCooldown(p.id);
     if (cd) reasons.add(cd.reason);
@@ -469,7 +474,8 @@ export async function requestCompletion(body: Body, opts: CompletionOptions = {}
     }
 
     if (signal?.aborted) throw new AiError("aborted");
-    const reason = failureReason(status, text);
+    let reason = failureReason(status, text);
+    if (reason === "model" && isLocalUrl(p.baseUrl)) reason = "local_model";
     failed(p, reason, status === 429 ? retryDelayMs(headers, text) : undefined);
     // Some servers echo the submitted key in auth errors; never let it reach the console.
     const shown = p.apiKey ? text.split(p.apiKey).join("***") : text;
@@ -516,16 +522,18 @@ export async function readStream(
   let text = 0;
   let cutOff = false;
   let failure = false;
+  let ended = false;
 
   /** Returns true when the stream is finished or the text cap is reached. */
   const handle = (line: string): boolean => {
     if (!line.startsWith("data:")) return false;
     const data = line.slice(5).trim();
-    if (data === "[DONE]") return true;
+    if (data === "[DONE]") return (ended = true);
     try {
       const event = JSON.parse(data);
       const choice = event?.choices?.[0];
       if (event?.error || choice?.error) return (failure = true);
+      if (choice?.finish_reason) ended = true;
       if (choice?.finish_reason === "length") cutOff = true;
       const content = choice?.delta?.content;
       if (typeof content === "string" && content) {
@@ -546,7 +554,8 @@ export async function readStream(
   // time, and give up when it goes quiet. Cancelling stops reading at once.
   const finish = (): StreamEnd => {
     if (failure) throw new AiError("server", "the provider reported an error in its answer");
-    return { chars: text, cutOff };
+    // Closed without saying it was finished: the connection broke off.
+    return { chars: text, cutOff: cutOff || (text > 0 && !ended) };
   };
   const started = Date.now();
   let received = 0;

@@ -97,7 +97,7 @@ const paragraphsOf = (text: string) =>
 export function coverLogline(vision: string, max = 220): string {
   const text = oneLine(vision.replace(BULLET_RE, ""));
   if (text.length <= max) return text;
-  const cut = text.slice(0, max);
+  const cut = text.slice(0, max).replace(/[\uD800-\uDBFF]$/, ""); // never half an emoji
   const sentence = cut.match(/^(.{60,}[.!?])\s/);
   if (sentence) return sentence[1];
   return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…";

@@ -25,7 +25,8 @@ const copy = {
     step1: "Bu sağlayıcılardan birinden ücretsiz bir anahtar al",
     step2: "Anahtarı yapıştır. Hangi sağlayıcıya ait olduğu kendiliğinden anlaşılır ve hemen denenir.",
     connected: "Bağlandı",
-    active: "Bağlı",
+    active: "Ekli",
+    noModels: "Model listesi alınamadı. Bağlantıyı dene.",
     advanced: "Gelişmiş: bağlı sağlayıcılar, sıra, model, kendi uç noktan",
     ollamaTitle: "Anahtarsız, kendi bilgisayarında: Ollama",
     addOllama: "Ollama'yı ekle",
@@ -66,9 +67,10 @@ const copy = {
       quota: "günlük kota doldu",
       auth: "anahtar reddedildi",
       model: "model bulunamadı",
+      local_model: "model bu bilgisayarda yok (ollama pull ile indir)",
       policy: "hesabının gizlilik ayarları bu modele izin vermiyor (openrouter.ai/settings/privacy)",
       server: "sağlayıcıda hata",
-      timeout: "zamanında yanıt vermedi",
+      timeout: "zamanında cevap vermedi",
       refused: "istek kabul edilmedi",
       too_long: "istek bu model için fazla uzun",
       network: "ulaşılamadı (ağ, CORS ya da yerel sunucu kapalı)",
@@ -88,7 +90,8 @@ const copy = {
     step1: "Get a free key from one of these providers",
     step2: "Paste the key. The provider is recognized from the key and it's tested right away.",
     connected: "Connected",
-    active: "Connected",
+    active: "Added",
+    noModels: "Couldn't get the model list. Test the connection.",
     advanced: "Advanced: connected providers, order, model, your own endpoint",
     ollamaTitle: "No key, on your own computer: Ollama",
     addOllama: "Add Ollama",
@@ -129,6 +132,7 @@ const copy = {
       quota: "daily quota used up",
       auth: "key rejected",
       model: "model not found",
+      local_model: "model not on this computer (download it with ollama pull)",
       policy: "your account's privacy settings don't allow this model (openrouter.ai/settings/privacy)",
       server: "provider error",
       timeout: "no answer in time",
@@ -178,6 +182,7 @@ const ProviderCard = ({
   const [result, setResult] = useState<TestResult | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
+  const [noModels, setNoModels] = useState(false);
   const latest = useLatest(cfg);
   const cooldown = getCooldown(cfg.id);
   const editableUrl = cfg.preset === "custom" || cfg.preset === "ollama";
@@ -191,6 +196,7 @@ const ProviderCard = ({
   };
 
   const runTest = async () => {
+    if (testing) return;
     setTesting(true);
     setResult(null);
     const res = await testProvider(cfg);
@@ -204,13 +210,14 @@ const ProviderCard = ({
     setLoadingModels(true);
     const list = await listModels(cfg);
     setModels(list);
+    setNoModels(list.length === 0);
     setLoadingModels(false);
     // With no model chosen yet, pick the first one offered so the card is usable.
     if (!latest.current.model && list.length > 0) set({ model: list[0] });
   };
 
   return (
-    <li className="rounded-md border border-border bg-card/60 p-3 space-y-3">
+    <li id={`ai-${cfg.id}`} className="rounded-md border border-border bg-card/60 p-3 space-y-3">
       <div className="flex items-center gap-2">
         <span className="text-[10px] font-bold text-muted-foreground w-4 text-center">{index + 1}</span>
         <span className="font-display font-bold text-sm flex-1 min-w-0 truncate">{label}</span>
@@ -289,16 +296,18 @@ const ProviderCard = ({
         </a>
       )}
 
-      <label className="block space-y-1">
-        <span className="flex items-center justify-between text-[13px] text-muted-foreground">
-          {c.model}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+          <label htmlFor={`${listId}-input`}>{c.model}</label>
           <button type="button" onClick={fetchModels} disabled={loadingModels || !isUsable({ ...cfg, enabled: true, model: cfg.model || "-" })}
             className="normal-case tracking-normal text-[11px] cat-accent-text hover:underline disabled:opacity-40 disabled:no-underline">
             {loadingModels ? "…" : c.loadModels}
           </button>
-        </span>
+        </div>
         <Input
+          id={`${listId}-input`}
           value={cfg.model}
+          placeholder={preset.model}
           list={listId}
           onChange={(e) => set({ model: e.target.value })}
           className="h-8 text-xs bg-input font-mono"
@@ -308,10 +317,11 @@ const ProviderCard = ({
         <datalist id={listId}>
           {models.map((m) => <option key={m} value={m} />)}
         </datalist>
-      </label>
+        {noModels && <p role="status" className="text-[11px] text-coral">{c.noModels}</p>}
+      </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <button type="button" onClick={runTest} disabled={testing || !isUsable({ ...cfg, enabled: true })}
+        <button type="button" onClick={runTest} aria-disabled={testing || undefined} disabled={!isUsable({ ...cfg, enabled: true })}
           className="h-8 px-3 inline-flex items-center gap-1.5 rounded-sm border border-border text-[11px] font-medium hover:bg-secondary disabled:opacity-40">
           {testing ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Plug className="h-3.5 w-3.5" />}
           {testing ? c.testing : c.test}
@@ -353,8 +363,9 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
   useEffect(() => onOpenAiSettings(() => {
     const next = loadAiSettings();
     setSettings(next);
-    // Key-only users see the simple view; local models and custom setups open Advanced.
-    setAdvancedOpen(next.localOnly === true || next.providers.some((p) => p.preset === "ollama" || p.preset === "custom"));
+    // Key-only users see the simple view; local models, custom setups and
+    // connections in trouble open Advanced, where the test button is.
+    setAdvancedOpen(next.localOnly === true || next.providers.some((p) => p.preset === "ollama" || p.preset === "custom" || getCooldown(p.id)));
     setConfirmClear(false);
     setOpen(true);
   }), []);
@@ -371,8 +382,12 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
   };
   const setProvider = (id: string, patch: Partial<ProviderConfig>) =>
     update((s) => ({ ...s, providers: s.providers.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
-  const addProvider = (preset: PresetId) =>
+  const addProvider = (preset: PresetId) => {
+    const { id } = newConfig(preset, new Set(settings.providers.map((p) => p.id)));
     update((s) => ({ ...s, providers: [...s.providers, newConfig(preset, new Set(s.providers.map((p) => p.id)))] }));
+    // The new card may open below what is visible.
+    setTimeout(() => document.getElementById(`ai-${id}`)?.scrollIntoView({ block: "nearest" }), 50);
+  };
 
   const providers = settings.providers;
   const usable = usableProviders(settings);
@@ -403,10 +418,17 @@ export const AiSettingsDialog = ({ lang }: { lang: Lang }) => {
           <div className="space-y-5 pb-6">
             <SharedOriginNotice lang={lang} inline />
             {usable.length > 0 && (
-              <p className="flex items-center gap-2 text-sm text-foreground/90">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ok" />
-                {c.active}: {usable.map((p) => presetLabel(p.preset, lang)).join(", ")}
-              </p>
+              <ul className="space-y-1 text-sm text-foreground/90">
+                {usable.map((p) => {
+                  const cd = getCooldown(p.id);
+                  return (
+                    <li key={p.id} className="flex items-baseline gap-2">
+                      <span aria-hidden="true" className={`h-2 w-2 shrink-0 -translate-y-px rounded-full ${cd ? "bg-coral" : "bg-ok"}`} />
+                      <span>{c.active}: {presetLabel(p.preset, lang)}{cd && ` (${c.reasons[cd.reason] ?? cd.reason})`}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
 
             <ol className="space-y-5">

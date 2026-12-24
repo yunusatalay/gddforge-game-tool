@@ -104,9 +104,10 @@ sequenceDiagram
 | Failure | Cooldown |
 |---|---|
 | Rate limited (429) | Provider's `retryDelay` if given, else 1 minute |
-| Daily quota used up (429 with a quota message) or payment required (402) | Provider's delay if given, else 60 minutes |
+| Daily quota used up (429 with a quota message) | Provider's delay if given, else 60 minutes |
+| Payment required (402) or over budget (403 that says so) | 60 minutes |
 | Key rejected (401, 403 unless the message was moderated, or Gemini's 400 "API key not valid") | 60 minutes |
-| Model not found (404) | 60 minutes |
+| Model not found (404) | 60 minutes; 1 minute for a model on this computer |
 | Free models ruled out by the account's privacy settings (OpenRouter's 404) | 1 minute |
 | Server error (5xx) | 30 seconds |
 | Network error or timeout | 1 minute |
@@ -117,7 +118,7 @@ Other details:
 
 - **Relaxed retry.** If a provider returns 400 for a request that used optional features (`tool_choice`, `response_format`, `reasoning_effort`), the router retries once with `tool_choice` set to `auto` and without `response_format` and `reasoning_effort`. If the error says the model can't call tools, `tools` is dropped as well; the prompts also ask for plain JSON.
 - **`Retry-After` is usually not readable** from the browser, because most providers don't expose it through CORS. The router uses it when it can, and otherwise reads Gemini's `retryDelay` from the JSON error body.
-- **Passing faults.** When server errors, timeouts or an unreachable server have paused every connection, a request the user makes tries them again at once; background requests don't.
+- **Passing faults.** When server errors, timeouts or an unreachable server have paused every connection, a request the user makes tries them again, after the healthy ones; background requests don't. With nothing else left, a refused key or used-up day is asked again too.
 - **Errors in 200 answers.** OpenRouter reports faults during generation inside a 200 body or stream. Whole answers with an error move on to the next provider; a stream that breaks shows its error.
 - **Settings win.** Before each send the router checks that the connection is still in `usableProviders()`, so turning on "local only" stops a failover that is under way.
 - **Limits.** Each request times out after 60 seconds by default, or 5 minutes for a model on this computer. Responses are capped at 200,000 characters, and streams at 60,000 characters or 3 minutes.

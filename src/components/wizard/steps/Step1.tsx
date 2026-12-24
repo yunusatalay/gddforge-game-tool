@@ -10,7 +10,7 @@ import type { SR, T } from "../types";
 import { StepHeader } from "./shared";
 
 const fieldClass =
-  "w-full h-[52px] px-4 rounded-[20px] bg-background/80 border border-border hover:border-muted-foreground/60 text-lg font-medium text-foreground placeholder:text-muted-foreground/80 transition-colors focus-ring";
+  "w-full h-[52px] px-4 rounded-[20px] bg-background/80 border border-border aria-invalid:border-destructive hover:border-muted-foreground/60 text-lg font-medium text-foreground placeholder:text-muted-foreground/80 transition-colors focus-ring";
 
 export const Step1 = ({
   gdd, update, t, showError,
@@ -80,7 +80,7 @@ export const Step1 = ({
           role="radiogroup"
           aria-labelledby="genre-label"
           aria-invalid={showError && !cat ? true : undefined}
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 rounded-[20px] aria-invalid:outline-1 aria-invalid:outline-offset-6 aria-invalid:outline-destructive"
         >
           {CATEGORY_ORDER.map((id, i) => {
             const checked = cat === id;

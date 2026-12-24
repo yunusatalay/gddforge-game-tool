@@ -106,14 +106,6 @@
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --transition-smooth: 220ms var(--ease-out);
 
-    --sidebar-background: 17.5% 0.022 255;
-    --sidebar-foreground: 91% 0.008 230;
-    --sidebar-primary: 81% 0.11 198;
-    --sidebar-primary-foreground: 18% 0.03 210;
-    --sidebar-accent: 25.5% 0.03 255;
-    --sidebar-accent-foreground: 91% 0.008 230;
-    --sidebar-border: 31% 0.025 255;
-    --sidebar-ring: 87% 0.12 198;
 
     --glow-top: 40% 0.08 215 / 0.7;
     --glow-corner: 42% 0.1 35 / 0.45;
@@ -169,14 +161,6 @@
     --grad-name: linear-gradient(100deg, oklch(50% 0.1 200), oklch(57% 0.15 35));
     --shadow-paper: 0 1px 2px oklch(25% 0.03 255 / 0.08), 0 20px 44px -18px oklch(30% 0.04 255 / 0.24);
 
-    --sidebar-background: 95.8% 0.008 80;
-    --sidebar-foreground: 21% 0.03 255;
-    --sidebar-primary: 50% 0.1 200;
-    --sidebar-primary-foreground: 99% 0.005 200;
-    --sidebar-accent: 92% 0.012 230;
-    --sidebar-accent-foreground: 21% 0.03 255;
-    --sidebar-border: 84.5% 0.014 240;
-    --sidebar-ring: 52% 0.11 200;
 
     --glow-top: 90% 0.05 205 / 0.35;
     --glow-corner: 92% 0.05 40 / 0.3;
@@ -240,14 +224,8 @@
   }
 }
 
-@utility accent-text {
-  color: oklch(var(--primary));
-}
 @utility accent-border {
   border-color: oklch(var(--primary) / 0.6);
-}
-@utility accent-bg-soft {
-  background-color: oklch(var(--teal-soft));
 }
 @utility focus-ring {
   @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
@@ -255,24 +233,11 @@
 @utility paper-surface {
   color: oklch(var(--paper-foreground));
 }
-@utility paper-card {
-  background-color: oklch(var(--paper-card));
-  color: oklch(var(--paper-foreground));
-}
 @utility text-paper-muted {
   color: oklch(var(--paper-muted));
 }
-@utility border-paper {
-  border-color: oklch(var(--paper-border));
-}
 @utility shadow-paper {
   box-shadow: var(--shadow-paper);
-}
-@utility tracking-editorial {
-  letter-spacing: 0.2em;
-}
-@utility tracking-editorial-lg {
-  letter-spacing: 0.4em;
 }
 
 /* The accent: one teal for every action. */
@@ -287,15 +252,6 @@
 }
 @utility cat-accent-bg-soft {
   background-color: oklch(var(--teal-soft) / 0.7);
-}
-@utility cat-accent-ring {
-  box-shadow: 0 0 0 1px oklch(var(--primary) / 0.4);
-}
-@utility cat-accent-ring-strong {
-  box-shadow: 0 0 0 1.5px oklch(var(--primary) / 0.75);
-}
-@utility cat-accent-bar-glow {
-  box-shadow: none;
 }
 
 /* Primary action: a teal pill with dark ink. */

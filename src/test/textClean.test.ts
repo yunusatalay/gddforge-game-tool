@@ -12,7 +12,7 @@ describe("cleanText", () => {
   });
 
   it("drops control characters but keeps tabs and newlines in free text", () => {
-    expect(cleanText("a\u0000b\u0007c\u001b]8;;x\u0007d\u007f\u0085e\tf\ng")).toBe("abc]8;;xde\tf\ng");
+    expect(cleanText("a\u0000b\u0007c\u001b]8;;x\u0007d\u007f\u0085e\tf\ng")).toBe("abc]8;;xd\ne\tf\ng");
   });
 
   it("drops U+FFFE, U+FFFF and lone surrogates, keeps real pairs", () => {
@@ -90,6 +90,10 @@ describe("decomposed text", () => {
     expect(fileBase(`${nfd} Fener`)).toBe("Şehir-Fener");
   });
 
+  it("turns every kind of line break into a plain one, so words don't run together", () => {
+    expect(cleanText("a\r\nb\rc\vd\fe\u0085f\u2028g\u2029h")).toBe("a\nb\nc\nd\ne\nf\ng\nh");
+    expect(cleanText("a\vb", true)).toBe("a b");
+  });
   it("keeps the non-joiner Persian needs, and drops it elsewhere", () => {
     expect(cleanText("می\u200cخواهم")).toBe("می\u200cخواهم");
     expect(cleanText("\u200cStar \u200cFox")).toBe("Star Fox");

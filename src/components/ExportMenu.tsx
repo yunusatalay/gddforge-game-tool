@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, LoaderCircle } from "lucide-react";
 import type { GddState } from "@/lib/gddTypes";
 import { Lang, dicts } from "@/lib/i18n";
@@ -48,6 +48,15 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
     };
   }, [open]);
 
+  // Near the right edge of a phone the menu would leave the screen: pull it back in.
+  const menuRef = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!open || !menu) return;
+    const over = menu.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+    if (over > 0) menu.style.marginLeft = `${-over}px`;
+  }, [open]);
+
   const run = async (f: ExportFormat) => {
     setBusy(f);
     try {
@@ -78,6 +87,7 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
       </button>
       {open && (
         <ul
+          ref={menuRef}
           className={`absolute z-30 mt-1 min-w-60 rounded-md border border-border bg-popover p-1 shadow-lg ${
             align === "right" ? "right-0" : "left-0"
           }`}

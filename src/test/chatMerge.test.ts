@@ -17,6 +17,11 @@ describe("chat updates", () => {
     expect(next.characters[1]).toEqual({ id: "c", name: "Bo", role: "old cat" });
   });
 
+  it("does the same for scenes", () => {
+    const prev = { ...blankGdd(), scenes: [{ id: "a", name: "" }, { id: "b", name: "Harbor" }] };
+    expect(applyUpdates(prev, { scenes: [{ name: "Old harbor" }] }).scenes).toEqual([{ id: "b", name: "Old harbor" }, { id: "a", name: "" }]);
+  });
+
   it("never blanks a field with a value that is only invisible characters", () => {
     expect(sanitizeUpdates({ gameName: "​​", vision: "​" })).toEqual({});
   });

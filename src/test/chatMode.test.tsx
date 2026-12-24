@@ -88,6 +88,31 @@ describe("chat turns", () => {
     expect(box.value).toBe("half a thought");
   });
 
+  it("a message left without an answer goes back into the box", () => {
+    window.localStorage.setItem("gddforge:chat:v1", JSON.stringify({
+      messages: [{ role: "user", content: "hi" }, { role: "assistant", content: "hello" }, { role: "user", content: "my idea" }], done: false, docId: "d",
+    }));
+    const { box } = setup();
+    expect(box.value).toBe("my idea");
+    expect(screen.queryByText("my idea", { selector: "div" })).toBeNull();
+  });
+
+  it("follows the chat of another tab while idle, but not in the middle of a turn", async () => {
+    const elsewhere = (content: string) => {
+      const chat = JSON.stringify({ messages: [{ role: "user", content }, { role: "assistant", content: "ok" }], done: false, docId: "d" });
+      window.localStorage.setItem("gddforge:chat:v1", chat);
+      act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "gddforge:chat:v1", newValue: chat })); });
+    };
+    const { say } = setup();
+    elsewhere("from the other tab");
+    expect(screen.getByText("from the other tab")).toBeTruthy();
+    send.mockImplementation(() => new Promise(() => {}));
+    say("mine");
+    elsewhere("while waiting");
+    expect(screen.queryByText("while waiting")).toBeNull();
+    expect(screen.getByText("mine")).toBeTruthy();
+  });
+
   it("opening a saved chat doesn't write it again, so another tab keeps its undo steps", () => {
     window.localStorage.setItem("gddforge:chat:v1", JSON.stringify({ messages: [{ role: "user", content: "hi" }], done: false, docId: "d" }));
     const write = vi.spyOn(Storage.prototype, "setItem");

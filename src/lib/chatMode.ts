@@ -299,7 +299,7 @@ export function changedSections(before: GddState, after: GddState): Section[] {
 
 // Words that name a section in a message, in both languages.
 const MENTIONS: Record<Section, RegExp> = {
-  gameName: /\b(name|title|called)\b|\bad[ıi]n?\b|\bisim|\bismi/i,
+  gameName: /(?<!\p{L})(?:(?:re)?name|title|called|ad(?:[ıi](?:n[ıiau]?)?)?|isim|ismi\p{L}*)(?!\p{L})/iu,
   category: /genre|category|\btür|kategori/i,
   vision: /vision|vizyon|pitch|concept|konsept/i,
   mechanics: /mechanic|gameplay|mekani|oynanış|oynanis/i,
@@ -319,7 +319,9 @@ const MENTIONS: Record<Section, RegExp> = {
  */
 export function needsReview(before: GddState, changed: Section[], userMessage: string): boolean {
   if (changed.length > 3) return true;
-  return changed.some((k) => sectionFilled(before, k) && !MENTIONS[k].test(userMessage));
+  // Lower-cased the Turkish way too: "İsmi" is "ismi", which /i alone doesn't know.
+  const said = [userMessage, userMessage.toLocaleLowerCase("tr")];
+  return changed.some((k) => sectionFilled(before, k) && !said.some((m) => MENTIONS[k].test(m)));
 }
 
 // Saved chat
@@ -388,11 +390,19 @@ export function saveChat(chat: SavedChat, docId?: string): void {
   }
 }
 
-/** Calls `fn` when another tab saves the chat. Returns an unsubscribe. */
+/**
+ * Calls `fn` when another tab saves the chat, and when this page comes back
+ * from the browser's back/forward cache, where it heard nothing. Returns an unsubscribe.
+ */
 export function onChatSavedElsewhere(fn: () => void): () => void {
   const handler = (e: StorageEvent) => { if (e.key === CHAT_KEY && e.newValue) fn(); };
+  const back = (e: PageTransitionEvent) => { if (e.persisted) fn(); };
   window.addEventListener("storage", handler);
-  return () => window.removeEventListener("storage", handler);
+  window.addEventListener("pageshow", back);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener("pageshow", back);
+  };
 }
 
 export function clearChat(): void {

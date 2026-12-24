@@ -269,7 +269,7 @@ export const InlineAiDraft = ({
                     onClick={openAiSettings}
                     className="shrink-0 underline underline-offset-2 font-medium text-foreground hover:opacity-80"
                   >
-                    {strings.connect}
+                    {errKind === "not_configured" ? strings.connect : language === "tr" ? "AI ayarları" : "AI settings"}
                   </button>
                 )}
               </div>

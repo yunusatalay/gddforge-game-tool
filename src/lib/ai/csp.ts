@@ -1,6 +1,6 @@
 /**
  * Origins the production Content-Security-Policy lets the page connect to.
- * `vite.config.ts` builds `connect-src` from this list, and the AI settings use
+ * `securityHeaders.ts` builds `connect-src` from this list, and the AI settings use
  * it to warn about an endpoint the hosted site would block. A self-hoster who
  * adds a custom AI endpoint adds its origin here.
  */

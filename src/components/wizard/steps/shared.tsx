@@ -25,7 +25,7 @@ export const SectionGuide = ({ title, items }: { title: string; items: readonly 
 export const StepHeader = ({ label, question, lead }: { label: string; question: string; lead?: string }) => (
   <header className="mb-10 space-y-3">
     <div className="label-quiet">{label}</div>
-    <h1 className="font-display text-[clamp(2.25rem,3vw+0.75rem,3.25rem)] text-foreground max-w-[16ch]">{question}</h1>
+    <h1 tabIndex={-1} className="outline-hidden font-display text-[clamp(2.25rem,3vw+0.75rem,3.25rem)] text-foreground max-w-[16ch]">{question}</h1>
     {lead && <p className="pt-2 text-lg text-muted-foreground max-w-[34ch]">{lead}</p>}
   </header>
 );

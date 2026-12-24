@@ -10,7 +10,9 @@ import { useLatest } from "@/hooks/use-latest";
 import { cleanTags, cleanText } from "@/lib/textClean";
 import { InlineAiDraft } from "@/components/InlineAiDraft";
 import { onWriteConnected, openAiSettings, openQuickConnect } from "@/lib/ai/events";
+import { ToastAction } from "@/components/ui/toast";
 import { toast } from "@/hooks/use-toast";
+import { warnIfCut } from "@/lib/pasteLimit";
 
 const MIN_LEN = 3;
 const DEBOUNCE_MS = 800;
@@ -102,6 +104,7 @@ export const SmartTextarea = ({
   );
 
   const contextRef = useLatest(context);
+  const valueRef = useLatest(value);
 
   // AI ideas only: without a provider nothing waits, so there is no spinner.
   // While typing (if the user turned that on) they follow the text after a
@@ -185,6 +188,10 @@ export const SmartTextarea = ({
     }
     onChange(next);
     setAiOpen(false);
+    if (mode === "replace" && value.trim()) {
+      const undo = () => { if (valueRef.current === next) onChange(value); };
+      toast({ title: t.aiReplaced, action: <ToastAction altText={t.chatUndoShort} onClick={undo}>{t.chatUndoShort}</ToastAction> });
+    }
   };
 
   return (
@@ -195,7 +202,17 @@ export const SmartTextarea = ({
         aria-label={ariaLabel}
         value={value}
         maxLength={maxLength}
-        onChange={(e) => onChange(cleanText(e.target.value).slice(0, maxLength))}
+        onPaste={(e) => warnIfCut(e, maxLength, t)}
+        onChange={(e) => {
+          const el = e.target;
+          const clean = cleanText(el.value).slice(0, maxLength);
+          if (clean !== el.value) {
+            // React would put the cursor at the end after such a change; keep it where the paste ended.
+            const at = cleanText(el.value.slice(0, el.selectionStart)).length;
+            requestAnimationFrame(() => el.setSelectionRange(at, at));
+          }
+          onChange(clean);
+        }}
         placeholder={placeholder}
         rows={rows}
         className="bg-input border-border resize-y min-h-[180px] text-sm leading-relaxed"

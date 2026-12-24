@@ -74,20 +74,23 @@ const Index = () => {
 
   useEffect(() => { saveMode(mode); saveLastWorkMode(mode); }, [mode]);
 
-  // A new step: back to the top, and the cursor in its first field (not on
-  // touch screens, where that would pop the keyboard open uninvited).
+  // A new step: back to the top, and the cursor in its first field. Without
+  // one, or on touch screens, where that would pop the keyboard open
+  // uninvited, the heading gets the focus, so screen readers read the step.
   const stepRootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLElement>(null);
   const firstStepRender = useRef(true);
   useEffect(() => {
+    const pageLoad = firstStepRender.current;
+    firstStepRender.current = false;
     if (mode !== "wizard") return;
     scrollRef.current?.scrollTo({ top: 0 });
-    if (firstStepRender.current) { firstStepRender.current = false; return; }
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const field = stepRootRef.current?.querySelector<HTMLElement>(
-      "input:not([type=hidden]):not([disabled]), textarea, [role=radio][tabindex='0']",
-    );
-    field?.focus({ preventScroll: true });
+    if (pageLoad) return;
+    const root = stepRootRef.current;
+    const field = window.matchMedia("(pointer: fine)").matches
+      ? root?.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea, [role=radio][tabindex='0']")
+      : null;
+    (field ?? root?.querySelector<HTMLElement>("h1"))?.focus({ preventScroll: true });
   }, [step, mode]);
 
   // Sync <html lang="…"> with active language for screen readers / SEO
@@ -209,7 +212,7 @@ const Index = () => {
   const jumpFromDoc = (n: number) => { setPreviewOpen(false); setMode("wizard"); jumpTo(n); };
 
   return (
-    <div className="relative flex flex-col h-dvh w-full text-foreground overflow-hidden">
+    <div className="relative flex flex-col h-dvh w-full text-foreground overflow-clip">
       {/* Skip to main content for keyboard users */}
       <a
         href="#main"
@@ -303,7 +306,7 @@ const Index = () => {
                 previewHidden={previewHidden}
                 onTogglePreview={() => setPreviewHidden((v) => !v)}
                 stepValid={stepValid}
-                showError={showError}
+                error={showError && step === 1 ? (!gdd.gameName.trim() && !gdd.category ? t.startMissing : !gdd.gameName.trim() ? t.nameMissing : t.genreMissing) : undefined}
                 saved={saved}
                 nextLabel={step < TOTAL_STEPS ? t[STEP_KEYS[step]] : undefined}
                 t={t}
@@ -342,7 +345,8 @@ const Index = () => {
           className="w-full sm:w-[480px] p-0 bg-background border-l border-border flex flex-col"
         >
           <SheetTitle className="sr-only">{t.previewTitle}</SheetTitle>
-          <div className="flex-1 min-h-0 overflow-hidden">
+          {/* Below the close button, so it doesn't sit on the page's corner. */}
+          <div className="mt-11 flex-1 min-h-0 overflow-hidden">
             <GddPreview gdd={gdd} step={mode === "wizard" ? step : 0} lang={lang} onJump={jumpFromDoc} inSheet />
           </div>
         </SheetContent>

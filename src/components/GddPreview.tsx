@@ -19,9 +19,8 @@ interface Props {
 }
 
 /**
- * The right "paper" panel: a live editorial preview of the GDD.
- * Filled sections render in full ink; unfilled sections show soft placeholder
- * shapes so the user always sees their document growing.
+ * The right "paper" panel: a live preview of the GDD. Every section is listed;
+ * the filled ones show their text, so the user sees the document growing.
  */
 export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet = false }: Props) => {
   const t = dicts[lang];
@@ -107,7 +106,7 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
       n: 8,
       key: 8,
       title: t.docSection.goals,
-      filled: !!gdd.goals.trim(),
+      filled: !!(gdd.goals.trim() || gdd.tech.engine || gdd.tech.platforms.length || gdd.tech.audience),
       node: (
         <div className="space-y-3">
           <Prose text={gdd.goals} lang={lang} />

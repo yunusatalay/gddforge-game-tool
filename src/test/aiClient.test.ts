@@ -221,6 +221,16 @@ describe("fallback and cooldowns", () => {
     expect(fetchMock.mock.calls.map((c) => String(c[0]))).toEqual(["http://localhost:11434/v1/chat/completions"]);
   });
 
+  it("local only turned on during a refused first try stops the second one too", async () => {
+    setProviders([custom("cloud")]);
+    mockFetch(() => {
+      updateAiSettings((s) => ({ ...s, localOnly: true }));
+      return json({ error: "bad option" }, 400);
+    });
+    await expect(requestCompletion({ response_format: { type: "json_object" } })).rejects.toBeInstanceOf(AiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("our own time limit is a timeout, and a local model gets longer", async () => {
     vi.useFakeTimers();
     try {
@@ -424,6 +434,13 @@ describe("how a stream ends", () => {
   it("says when the answer hit its length limit", async () => {
     expect(await readStream(sse(delta("half"), delta("", "length")), () => {})).toEqual({ chars: 4, cutOff: true });
     expect(await readStream(sse(delta("whole", "stop")), () => {})).toEqual({ chars: 5, cutOff: false });
+  });
+  it("treats a broken-off or capped stream as cut off", async () => {
+    expect(await readStream(sse(delta("half")), () => {})).toEqual({ chars: 4, cutOff: true });
+    expect(await readStream(sse(delta("x".repeat(70_000)), delta("", "stop")), () => {})).toEqual({ chars: 60_000, cutOff: true });
+    let now = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => (now += 100_000));
+    expect((await readStream(sse(delta("slow"), delta("er", "stop")), () => {}, { maxMs: 50_000 })).cutOff).toBe(true);
   });
   it("throws on an error event, first or in the middle", async () => {
     await expect(readStream(sse({ error: { code: 502 } }), () => {})).rejects.toMatchObject({ kind: "server" });

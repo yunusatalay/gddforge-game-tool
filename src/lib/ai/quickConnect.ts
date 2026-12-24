@@ -30,8 +30,6 @@ export function keyConfig(preset: KeyPreset, apiKey: string, settings: AiSetting
   };
 }
 
-export const geminiConfig = (apiKey: string, settings: AiSettings) => keyConfig("gemini", apiKey, settings);
-
 /**
  * Settings with that connection saved: it replaces the earlier entry with the
  * same id (keeping its place) or goes first, so it is the one tried first.
@@ -44,8 +42,6 @@ export function withProvider(settings: AiSettings, cfg: ProviderConfig): AiSetti
       : [cfg, ...settings.providers];
   return { ...settings, providers };
 }
-
-export const withGemini = withProvider;
 
 /** Something key-shaped: long enough and without spaces. The real check is the test request. */
 export function looksLikeKey(raw: string): boolean {

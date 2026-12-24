@@ -26,6 +26,7 @@ import { aiErrorText, inSettings } from "@/lib/ai/errorText";
 import { openAiSettings } from "@/lib/ai/events";
 import { useActiveProviderLabel } from "@/hooks/use-ai-settings";
 import { useLatest } from "@/hooks/use-latest";
+import { warnIfCut } from "@/lib/pasteLimit";
 
 interface Props {
   gdd: GddState;
@@ -50,8 +51,14 @@ export const ChatMode = ({
   // and error notes are not part of it: they are drawn from the UI language.
   const [saved] = useState(() => loadChat(docId));
   const [pdfBusy, setPdfBusy] = useState(false);
-  const [messages, setMessages] = useState<ChatMsg[]>(() => withoutUiNotes(saved?.messages ?? []));
-  const [input, setInput] = useState("");
+  // A turn cut short by leaving or reloading has no reply: its message goes back into the box.
+  const [loaded] = useState(() => {
+    const all = withoutUiNotes(saved?.messages ?? []);
+    const last = all[all.length - 1];
+    return last?.role === "user" ? { messages: all.slice(0, -1), input: last.content } : { messages: all, input: "" };
+  });
+  const [messages, setMessages] = useState<ChatMsg[]>(loaded.messages);
+  const [input, setInput] = useState(loaded.input);
   const [thinking, setThinking] = useState(false);
   const [done, setDone] = useState(saved?.done ?? false);
   /** The last turn failed: what went wrong; the text is back in the input box. */
@@ -92,6 +99,7 @@ export const ChatMode = ({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
 
 
   useEffect(() => {
@@ -100,7 +108,7 @@ export const ChatMode = ({
 
   // After every turn, once the box is enabled again.
   useEffect(() => {
-    if (!thinking) inputRef.current?.focus();
+    if (!thinking) (inputRef.current ?? doneRef.current)?.focus();
   }, [done, thinking]);
 
   // Quick replies (skip, clarify, finish) leave the user's half-typed text in the box.
@@ -284,13 +292,14 @@ export const ChatMode = ({
             className="mt-6 rounded-[20px] border border-border bg-card/60 p-6 space-y-4"
           >
             <div className="space-y-1">
-              <div className="font-display text-2xl">{t.chatDoneTitle}</div>
+              <h2 ref={doneRef} tabIndex={-1} className="font-display text-2xl outline-hidden">{t.chatDoneTitle}</h2>
               <p className="text-sm text-muted-foreground">{t.chatDoneSubtitle}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                disabled={pdfBusy}
+                aria-disabled={pdfBusy || undefined}
                 onClick={() => {
+                  if (pdfBusy) return;
                   setPdfBusy(true);
                   exportGdd("pdf", gdd, lang)
                     .catch(() => toast({ title: t.errorMsg, variant: "destructive" }))
@@ -370,6 +379,7 @@ export const ChatMode = ({
             ref={inputRef}
             value={input}
             maxLength={2000}
+            onPaste={(e) => warnIfCut(e, 2000, t)}
             onChange={(e) => setInput(e.target.value.slice(0, 2000))}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

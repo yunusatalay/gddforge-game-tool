@@ -56,6 +56,12 @@ Sitemap: ${SITE_URL}/sitemap.xml
     // GitHub Pages both do). Serving the app there lets it show its own
     // "not found" page.
     closeBundle() {
+      // Vite lists the packages behind the scripts; these two are only in the CSS.
+      const licenses = path.resolve(outDir, "licenses.txt");
+      for (const pkg of ["tailwindcss", "tw-animate-css"]) {
+        const text = fs.readFileSync(path.resolve(import.meta.dirname, "node_modules", pkg, "LICENSE"), "utf8");
+        fs.appendFileSync(licenses, `\n## ${pkg}\n\n${text}`);
+      }
       const index = path.resolve(outDir, "index.html");
       if (fs.existsSync(index)) fs.copyFileSync(index, path.resolve(outDir, "404.html"));
     },

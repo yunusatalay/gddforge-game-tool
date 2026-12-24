@@ -18,6 +18,7 @@ export const Step9 = ({
   const [similarOpen, setSimilarOpen] = useState(false);
 
   const pdf = async () => {
+    if (busy) return;
     setBusy(true);
     try { await exportGdd("pdf", gdd, lang); }
     catch (e) { console.error(e); toast({ title: t.errorMsg, variant: "destructive" }); }
@@ -34,7 +35,8 @@ export const Step9 = ({
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={pdf} disabled={busy} className="btn-cat-primary h-11 px-6 text-sm font-medium">
+        {/* Not `disabled` while busy: that would throw the keyboard focus away. */}
+        <Button onClick={pdf} aria-disabled={busy || undefined} className="aria-disabled:opacity-70 btn-cat-primary h-11 px-6 text-sm font-medium">
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           {t.downloadPdf}
         </Button>

@@ -51,8 +51,6 @@ export const detectTextLang = (text: string): Lang | null => {
 
 type Dict = {
   tagline: string;
-  step: string;
-  of: string;
   back: string;
   next: string;
   restart: string;
@@ -138,7 +136,6 @@ type Dict = {
   audience: string;
 
   step9Title: string;
-  preview: string;
   downloadPdf: string;
   chatUndo: string;
   chatUndone: string;
@@ -170,9 +167,6 @@ type Dict = {
 
   // Layout
   previewTitle: string;
-  previewHidden: string;
-  previewShow: string;
-  previewHide: string;
 
   // tips per step
   tips: string[];
@@ -256,12 +250,16 @@ type Dict = {
   aiDraftTooLong: (over: number, replaceFits: boolean) => string;
   fieldFull: (max: number) => string;
   aiNotSaved: string;
+  aiErrLocalModel: string;
+  aiReplaced: string;
+  textCut: (max: number) => string;
+  nameMissing: string;
+  genreMissing: string;
+  startMissing: string;
 };
 
 const tr: Dict = {
   tagline: "Oyun fikrinden tasarım belgesine.",
-  step: "Adım",
-  of: "/",
   back: "Geri",
   next: "İleri",
   restart: "Baştan başla",
@@ -357,7 +355,6 @@ const tr: Dict = {
   audience: "Hedef kitle",
 
   step9Title: "İnceleme",
-  preview: "Önizleme",
   downloadPdf: "PDF indir",
   chatUndo: "Son AI değişikliğini geri al",
   chatUndone: "Son AI değişikliği geri alındı",
@@ -396,9 +393,6 @@ const tr: Dict = {
   aiConnectHint: "AI bağlarsan bu bölümü seninle birlikte yazabilir.",
 
   previewTitle: "Canlı önizleme",
-  previewHidden: "Önizleme gizli",
-  previewShow: "Önizlemeyi göster",
-  previewHide: "Önizlemeyi gizle",
 
   tips: [
     "Oyun adın akılda kalıcı, türün oyununa uygun olsun.",
@@ -473,10 +467,10 @@ const tr: Dict = {
   chatClarifyMsg: "Bunu biraz açıklayabilir misin?",
   chatFinishMsg: "Bu kadarı yeter, lütfen elimizdekileri toparla ve bitir.",
   aiErrUnreachable: "AI sağlayıcısına ulaşılamadı. Ollama kullanıyorsan açık olduğundan, OLLAMA_ORIGINS ile başlatıldığından ve tarayıcıda bu cihazdaki uygulamalara (ya da yerel ağa) erişim izni verdiğinden emin ol.",
-  aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model hesabında kullanılamıyor. AI ayarlarında \"Bağlantıyı test et\" nedenini gösterir.",
+  aiErrRejected: "AI sağlayıcısı isteği reddetti: anahtar geçerli değil ya da seçili model hesabında kullanılamıyor. AI ayarlarında \"Bağlantıyı dene\" nedenini gösterir.",
   aiErrOffline: "Çevrimdışı görünüyorsun. Bağlantın geri geldiğinde tekrar dene.",
   aiErrNotConnected: "AI bağlı değil. Gemini, Groq ya da OpenRouter'dan ücretsiz bir anahtarla bağlayabilirsin.",
-  aiErrLimit: "Şimdilik AI kullanım sınırına ulaşıldı. Birazdan tekrar dene ya da ayarlardan bir sağlayıcı daha ekle.",
+  aiErrLimit: "AI kullanım sınırına ulaşıldı. Dakikalık sınır birazdan, günlük sınır ertesi gün açılır; ayarlardan bir sağlayıcı daha da ekleyebilirsin.",
   aiErrTooLong: "Belgen ve mesajların bu modelin sınırına sığmıyor. AI ayarlarından daha uzun metin kabul eden bir model ya da başka bir sağlayıcı seç.",
   aiErrCutOff: "Cevap uzunluk sınırına takılıp yarıda kaldı. Daha kısa bir şey iste ya da işi parçalara böl.",
   aiErrServer: "AI sağlayıcısında geçici bir sorun var. Birazdan tekrar dene.",
@@ -485,13 +479,17 @@ const tr: Dict = {
   aiIdeasFailed: "AI'dan öneri alınamadı.",
   aiDraftTooLong: (over, replaceFits) => `Taslak alana sığmıyor: ${over} karakter fazla. ${replaceFits ? "Önce metnini kısalt ya da Değiştir'i kullan." : "AI'dan daha kısa bir taslak iste."}`,
   fieldFull: (max) => `Öneri sığmıyor: bu alan en fazla ${max} karakter alır.`,
+  aiErrLocalModel: "Bu bilgisayardaki AI'da seçili model yok. Ollama'da `ollama pull` ile indir ya da AI ayarlarından indirdiğin bir modeli seç.",
+  aiReplaced: "Metin taslakla değiştirildi",
+  textCut: (max) => `Metnin sonu sığmadı ve alınmadı: burası en fazla ${max} karakter alır.`,
+  nameMissing: "Oyunun için bir ad yaz.",
+  genreMissing: "Bir tür seç.",
+  startMissing: "Devam etmek için ad ve tür gerekli.",
   aiNotSaved: "AI ayarları kaydedilemedi: tarayıcının depolaması dolu ya da engelli.",
 };
 
 const en: Dict = {
   tagline: "From game idea to design document.",
-  step: "Step",
-  of: "/",
   back: "Back",
   next: "Next",
   restart: "Start over",
@@ -587,7 +585,6 @@ const en: Dict = {
   audience: "Target audience",
 
   step9Title: "Review",
-  preview: "Preview",
   downloadPdf: "Download PDF",
   chatUndo: "Undo last AI change",
   chatUndone: "Last AI change undone",
@@ -626,9 +623,6 @@ const en: Dict = {
   aiConnectHint: "Connect AI and it can write this section with you.",
 
   previewTitle: "Live preview",
-  previewHidden: "Preview hidden",
-  previewShow: "Show preview",
-  previewHide: "Hide preview",
 
   tips: [
     "Pick a memorable name and a genre that fits.",
@@ -706,7 +700,7 @@ const en: Dict = {
   aiErrRejected: "The AI provider refused the request: the key isn't valid, or your account can't use the chosen model. \"Test connection\" in the AI settings shows why.",
   aiErrOffline: "You appear to be offline. Try again when you're back online.",
   aiErrNotConnected: "AI isn't connected. You can connect it with a free key from Gemini, Groq or OpenRouter.",
-  aiErrLimit: "The AI usage limit is reached for now. Try again shortly, or add another provider in settings.",
+  aiErrLimit: "The AI usage limit is reached. A per-minute limit clears shortly, a daily one the next day; you can also add another provider in settings.",
   aiErrTooLong: "Your document and messages don't fit this model's limit. In the AI settings, pick a model that takes longer text, or another provider.",
   aiErrCutOff: "The answer hit its length limit and stopped in the middle. Ask for something shorter, or do it in parts.",
   aiErrServer: "The AI provider has a temporary problem. Try again shortly.",
@@ -715,6 +709,12 @@ const en: Dict = {
   aiIdeasFailed: "Couldn't get ideas from the AI.",
   aiDraftTooLong: (over, replaceFits) => `The draft doesn't fit: it is ${over} characters too long. ${replaceFits ? "Shorten your text first, or use Replace." : "Ask the AI for a shorter draft."}`,
   fieldFull: (max) => `The idea doesn't fit: this field takes up to ${max} characters.`,
+  aiErrLocalModel: "The AI on this computer doesn't have the chosen model. Download it in Ollama with `ollama pull`, or pick one you have in the AI settings.",
+  aiReplaced: "Text replaced with the draft",
+  textCut: (max) => `The end of the text didn't fit and was left out: this takes up to ${max} characters.`,
+  nameMissing: "Give your game a name.",
+  genreMissing: "Pick a genre.",
+  startMissing: "A name and a genre are needed to go on.",
   aiNotSaved: "Couldn't save the AI settings: the browser's storage is full or blocked.",
 };
 

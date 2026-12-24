@@ -104,9 +104,10 @@ sequenceDiagram
 | Hata | Bekleme süresi |
 |---|---|
 | Hız sınırı (429) | Sağlayıcı `retryDelay` verdiyse o süre, yoksa 1 dakika |
-| Günlük kota bitti (kota mesajlı 429) ya da ödeme gerekli (402) | Sağlayıcı süre verdiyse o süre, yoksa 60 dakika |
+| Günlük kota bitti (kota mesajlı 429) | Sağlayıcı süre verdiyse o süre, yoksa 60 dakika |
+| Ödeme gerekli (402) ya da bütçe aşıldı (bunu söyleyen 403) | 60 dakika |
 | Anahtar reddedildi (401, mesaj denetimine takılma dışındaki 403 ya da Gemini'nin "API key not valid" içeren 400'ü) | 60 dakika |
-| Model bulunamadı (404) | 60 dakika |
+| Model bulunamadı (404) | 60 dakika; bu bilgisayardaki bir model için 1 dakika |
 | Hesabın gizlilik ayarları ücretsiz modellere izin vermiyor (OpenRouter'ın 404'ü) | 1 dakika |
 | Sunucu hatası (5xx) | 30 saniye |
 | Ağ hatası ya da zaman aşımı | 1 dakika |
@@ -117,7 +118,7 @@ Diğer ayrıntılar:
 
 - **Gevşetilmiş yeniden deneme.** İsteğe bağlı özellikler (`tool_choice`, `response_format`, `reasoning_effort`) kullanılan bir istek 400 dönerse yönlendirici `tool_choice`'ı `auto` yapıp `response_format` ve `reasoning_effort` olmadan bir kez daha dener. Hata, modelin araç çağıramadığını söylüyorsa `tools` da çıkarılır; istemler zaten düz JSON da ister.
 - **`Retry-After` tarayıcıdan çoğu zaman okunamaz**, çünkü sağlayıcıların çoğu bu başlığı CORS ile açmaz. Yönlendirici okuyabildiğinde onu kullanır, okuyamazsa Gemini'nin JSON hata gövdesindeki `retryDelay` alanına bakar.
-- **Geçici sorunlar.** Bütün bağlantılar sunucu hatası, zaman aşımı ya da ulaşılamama yüzünden beklemedeyse, kullanıcının yaptığı istek onları hemen yeniden dener; arka plan istekleri denemez.
+- **Geçici sorunlar.** Bütün bağlantılar sunucu hatası, zaman aşımı ya da ulaşılamama yüzünden beklemedeyse, kullanıcının yaptığı istek, sağlam olanlardan sonra onları da yeniden dener; arka plan istekleri denemez. Başka seçenek kalmadıysa reddedilen anahtar ya da bitmiş günlük kota da yeniden sorulur.
 - **200 yanıtındaki hatalar.** OpenRouter, üretim sırasındaki hataları 200 yanıtının ya da akışın içinde bildirir. Tek parça gelen hatalı yanıt sıradaki sağlayıcıya geçirir; bozulan akış hatasını gösterir.
 - **Ayarlar her zaman geçerlidir.** Yönlendirici her göndermeden önce bağlantının hâlâ `usableProviders()` içinde olduğunu denetler; "yalnızca yerel"i açmak süren bir geçişi de durdurur.
 - **Sınırlar.** Her istek varsayılan olarak 60 saniyede, bu bilgisayardaki bir model için 5 dakikada zaman aşımına uğrar. Yanıtlar 200.000 karakterle, akışlar 60.000 karakter ya da 3 dakikayla sınırlıdır.

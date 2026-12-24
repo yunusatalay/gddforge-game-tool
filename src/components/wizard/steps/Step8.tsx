@@ -56,8 +56,9 @@ export const Step8 = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="space-y-2">
-          <Label className="label-quiet">{t.engine}</Label>
+          <Label id="engine-label" className="label-quiet">{t.engine}</Label>
           <RadioGroup
+            aria-labelledby="engine-label"
             value={gdd.tech.engine || ""}
             onValueChange={(v) => setGdd((g) => ({ ...g, tech: { ...g.tech, engine: v as GddState["tech"]["engine"] } }))}
             className="space-y-1"
@@ -82,8 +83,9 @@ export const Step8 = ({
         </div>
 
         <div className="space-y-2">
-          <Label className="label-quiet">{t.audience}</Label>
+          <Label id="audience-label" className="label-quiet">{t.audience}</Label>
           <RadioGroup
+            aria-labelledby="audience-label"
             value={gdd.tech.audience || ""}
             onValueChange={(v) => setGdd((g) => ({ ...g, tech: { ...g.tech, audience: v as GddState["tech"]["audience"] } }))}
             className="space-y-1"
@@ -109,8 +111,8 @@ export const Step8 = ({
       </div>
 
       <div className="space-y-2">
-        <Label className="label-quiet">{t.platform}</Label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <Label id="platform-label" className="label-quiet">{t.platform}</Label>
+        <div role="group" aria-labelledby="platform-label" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {PLATFORMS.map((p) => {
             const checked = gdd.tech.platforms.includes(p);
             return (

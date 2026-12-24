@@ -13,7 +13,7 @@ export const Navigation = ({
   previewHidden,
   onTogglePreview,
   stepValid,
-  showError,
+  error,
   saved = false,
   nextLabel,
   t,
@@ -28,7 +28,8 @@ export const Navigation = ({
   previewHidden: boolean;
   onTogglePreview: () => void;
   stepValid: boolean;
-  showError: boolean;
+  /** Why this step can't be left yet. */
+  error?: string;
   saved?: boolean;
   /** The next step's name, for "Next: Vision". */
   nextLabel?: string;
@@ -64,8 +65,8 @@ export const Navigation = ({
       </div>
 
       <div className="flex items-center gap-2 min-[360px]:gap-3">
-        {showError && !stepValid && step === 1 && (
-          <span role="alert" className="text-xs text-destructive">{t.required}</span>
+        {error && !stepValid && (
+          <span role="alert" className="text-xs text-destructive">{error}</span>
         )}
 
         {/* Desktop: hide or show the preview column */}

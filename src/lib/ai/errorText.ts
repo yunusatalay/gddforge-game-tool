@@ -8,6 +8,7 @@ export function aiErrorText(problem: AiProblem, t: T): string {
     case "not_configured": return t.aiErrNotConnected;
     case "exhausted": return t.aiErrLimit;
     case "rejected": return t.aiErrRejected;
+    case "local_model": return t.aiErrLocalModel;
     case "unreachable": return t.aiErrUnreachable;
     case "too_long": return t.aiErrTooLong;
     case "cut_off": return t.aiErrCutOff;
@@ -19,4 +20,4 @@ export function aiErrorText(problem: AiProblem, t: T): string {
 
 /** Problems the AI settings can solve. */
 export const inSettings = (problem: AiProblem): boolean =>
-  ["not_configured", "exhausted", "rejected", "unreachable", "too_long", "server", "timeout"].includes(problem);
+  ["not_configured", "exhausted", "rejected", "local_model", "unreachable", "too_long", "server", "timeout"].includes(problem);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatEntry, detectPreset, geminiConfig, keyConfig, looksLikeKey, withGemini } from "@/lib/ai/quickConnect";
+import { chatEntry, detectPreset, keyConfig, looksLikeKey, withProvider } from "@/lib/ai/quickConnect";
 import { PRESETS } from "@/lib/ai/providers";
 import type { AiSettings, ProviderConfig } from "@/lib/ai/settings";
 import { loadLastWorkMode, loadMode, saveLastWorkMode, saveMode } from "@/components/wizard/mode";
@@ -23,7 +23,7 @@ describe("chat entry", () => {
 
 describe("Quick connect", () => {
   it("builds an enabled Gemini connection with the trimmed key and default model", () => {
-    const cfg = geminiConfig("  AIzaSyExampleKey1234567890  ", { providers: [] });
+    const cfg = keyConfig("gemini", "  AIzaSyExampleKey1234567890  ", { providers: [] });
     expect(cfg).toEqual({
       id: "gemini", preset: "gemini", enabled: true, apiKey: "AIzaSyExampleKey1234567890",
       baseUrl: PRESETS.gemini.baseUrl, model: PRESETS.gemini.model,
@@ -32,14 +32,14 @@ describe("Quick connect", () => {
 
   it("puts a new Gemini connection first so it is tried first", () => {
     const s: AiSettings = { providers: [groq] };
-    const next = withGemini(s, geminiConfig("AIzaSyExampleKey1234567890", s));
+    const next = withProvider(s, keyConfig("gemini", "AIzaSyExampleKey1234567890", s));
     expect(next.providers.map((p) => p.id)).toEqual(["gemini", "groq"]);
   });
 
   it("replaces an earlier Gemini entry in place and keeps its custom model", () => {
     const old: ProviderConfig = { ...groq, id: "gemini", preset: "gemini", apiKey: "", baseUrl: PRESETS.gemini.baseUrl, model: "gemini-2.5-pro", enabled: false };
     const s: AiSettings = { providers: [groq, old], localOnly: false };
-    const next = withGemini(s, geminiConfig("AIzaSyNewKey123456789012", s));
+    const next = withProvider(s, keyConfig("gemini", "AIzaSyNewKey123456789012", s));
     expect(next.providers.map((p) => p.id)).toEqual(["groq", "gemini"]);
     expect(next.providers[1]).toMatchObject({ apiKey: "AIzaSyNewKey123456789012", model: "gemini-2.5-pro", enabled: true });
     expect(next.localOnly).toBe(false);

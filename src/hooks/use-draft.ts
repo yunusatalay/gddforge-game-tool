@@ -120,15 +120,26 @@ export function useDraft() {
   }, [persist]);
 
   useEffect(() => {
+    const follow = () => {
+      if (isDirty()) setStale(true);
+      else { const s = stored(); show(s.snap, s.base); }
+    };
+    // Back from the back/forward cache: other tabs may have saved while this page was frozen.
+    const onReturn = (e: PageTransitionEvent) => {
+      if (e.persisted && (currentDocId() !== baseRef.current.docId || draftRevision() !== baseRef.current.rev)) follow();
+    };
     const onStorage = (e: StorageEvent) => {
       if (e.storageArea && e.storageArea !== window.localStorage) return;
       // A null key means the whole storage was cleared.
       if (e.key !== null && e.key !== DRAFT_KEY && e.key !== DOC_ID_KEY) return;
-      if (isDirty()) setStale(true);
-      else { const s = stored(); show(s.snap, s.base); }
+      follow();
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onReturn);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onReturn);
+    };
   }, [isDirty, setStale, show]);
 
   /** "Start over": the only way the saved draft is removed. */
@@ -137,7 +148,7 @@ export function useDraft() {
     show({ gdd: fresh, step: 1 }, { docId: newDocId(), rev: 0 });
   }, [show]);
 
-  /** An import or the sample replaces the document and is saved at once. */
+  /** An import replaces the document and is saved at once. */
   const replace = useCallback((next: GddState) => {
     const base = { docId: newDocId(), rev: draftRevision() };
     baseRef.current = base;

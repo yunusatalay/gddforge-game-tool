@@ -20,13 +20,18 @@ const CONTROL_RE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\uFFFE\uFFFF]|\p{Cs}
 const FORMAT_RE = /(?<![\p{L}\p{M}])\u200C|(?![\u200C\u200D])\p{Cf}/gu;
 const LOOSE_ZWJ_RE = /(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}]\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu;
 
+// Every kind of line break: Windows and old Mac ones, Word's Shift+Enter (a
+// vertical tab), form feed, and the Unicode line and paragraph separators.
+// eslint-disable-next-line no-control-regex -- see above
+const LINE_BREAK_RE = /\r\n?|[\v\f\u0085\u2028\u2029]/g;
+
 /**
  * The one cleaner for text that comes from outside the keyboard: imported
  * files, stored drafts, AI replies and pasted text. Line breaks become "\n";
  * `singleLine` turns them (and tabs) into spaces for names and titles.
  */
 export function cleanText(v: string, singleLine = false): string {
-  const s = v.normalize("NFC").replace(/\r\n?/g, "\n").replace(CONTROL_RE, "").replace(FORMAT_RE, "").replace(LOOSE_ZWJ_RE, "");
+  const s = v.normalize("NFC").replace(LINE_BREAK_RE, "\n").replace(CONTROL_RE, "").replace(FORMAT_RE, "").replace(LOOSE_ZWJ_RE, "");
   return singleLine ? s.replace(/[\n\t]/g, " ") : s;
 }
 
