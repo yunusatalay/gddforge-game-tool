@@ -111,9 +111,9 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
             <Sparkles className="h-3 w-3" />
             {tr ? "Benzer oyunlar (AI)" : "Similar games (AI)"}
           </div>
-          <h3 className="font-display text-xl font-bold tracking-tight">
+          <h2 className="font-display text-xl font-bold tracking-tight">
             {tr ? "GDD'n hangi oyunlara benziyor?" : "Which games does your GDD resemble?"}
-          </h3>
+          </h2>
         </div>
         <button
           onClick={refresh}
@@ -135,7 +135,7 @@ export const SimilarGames = ({ gdd, lang }: Props) => {
       </div>
 
       {loading && games.length === 0 && (
-        <div className="space-y-2">
+        <div role="status" aria-label={tr ? "Yükleniyor" : "Loading"} className="space-y-2">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-16 rounded-sm bg-card animate-pulse" />
           ))}

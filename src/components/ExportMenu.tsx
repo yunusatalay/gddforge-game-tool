@@ -26,13 +26,19 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  /** Closes the menu and puts the focus back on its button. */
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -45,7 +51,7 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
     setBusy(f);
     try {
       await exportGdd(f, gdd, lang);
-      setOpen(false);
+      close();
     } catch (e) {
       console.error(e);
       toast({ title: dicts[lang].errorMsg, variant: "destructive" });
@@ -57,6 +63,7 @@ export const ExportMenu = ({ gdd, lang, label, formats, className, align = "left
   return (
     <div ref={ref} className="relative inline-block">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

@@ -389,3 +389,22 @@
     margin-right: 0;
   }
 }
+
+/* Windows high contrast drops background colours, which is all that marks these as chosen. */
+@media (forced-colors: active) {
+  [role="radio"][aria-checked="true"],
+  button[aria-pressed="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  [role="switch"] {
+    border-color: ButtonText;
+  }
+  [role="switch"] > span {
+    background: ButtonText;
+  }
+  [role="switch"][aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

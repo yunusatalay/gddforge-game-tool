@@ -215,16 +215,16 @@ const ProviderCard = ({
         <span className="text-[10px] font-bold text-muted-foreground w-4 text-center">{index + 1}</span>
         <span className="font-display font-bold text-sm flex-1 min-w-0 truncate">{label}</span>
         <button type="button" aria-label={c.up} disabled={index === 0} onClick={() => onMove(-1)}
-          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+          className="p-1.5 rounded-sm focus-ring text-muted-foreground hover:text-foreground disabled:opacity-30">
           <ArrowUp className="h-3.5 w-3.5" />
         </button>
         <button type="button" aria-label={c.down} disabled={index === total - 1} onClick={() => onMove(1)}
-          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+          className="p-1.5 rounded-sm focus-ring text-muted-foreground hover:text-foreground disabled:opacity-30">
           <ArrowDown className="h-3.5 w-3.5" />
         </button>
         <Switch checked={cfg.enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label={label} />
         <button type="button" aria-label={c.remove} onClick={onRemove}
-          className="p-1 text-muted-foreground hover:text-destructive">
+          className="p-1.5 rounded-sm focus-ring text-muted-foreground hover:text-destructive">
           <Trash className="h-3.5 w-3.5" />
         </button>
       </div>

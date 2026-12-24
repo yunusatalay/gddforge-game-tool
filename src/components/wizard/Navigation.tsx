@@ -63,7 +63,7 @@ export const Navigation = ({
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 min-[360px]:gap-3">
         {showError && !stepValid && step === 1 && (
           <span role="alert" className="text-xs text-destructive">{t.required}</span>
         )}
@@ -83,9 +83,8 @@ export const Navigation = ({
         <button
           type="button"
           onClick={onPreview}
-          aria-label={previewOpen ? t.previewHide : t.previewShow}
           aria-expanded={previewOpen}
-          className="lg:hidden inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground transition-colors focus-ring"
+          className="lg:hidden inline-flex items-center gap-1.5 h-10 px-2.5 min-[360px]:px-4 rounded-full border border-border text-sm text-muted-foreground hover:text-foreground transition-colors focus-ring"
         >
           <Eye className="h-3.5 w-3.5" />
           {lang === "tr" ? "Önizle" : "Preview"}

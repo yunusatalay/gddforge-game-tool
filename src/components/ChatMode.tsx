@@ -97,9 +97,10 @@ export const ChatMode = ({
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, thinking, error]);
 
+  // After every turn, once the box is enabled again.
   useEffect(() => {
-    inputRef.current?.focus();
-  }, [done]);
+    if (!thinking) inputRef.current?.focus();
+  }, [done, thinking]);
 
   // Quick replies (skip, clarify, finish) leave the user's half-typed text in the box.
   const handleSend = async (raw: string, quick = false) => {
@@ -150,10 +151,7 @@ export const ChatMode = ({
         turnRef.current = null;
         pendingRef.current = null;
       }
-      if (!ctrl.signal.aborted) {
-        setThinking(false);
-        requestAnimationFrame(() => inputRef.current?.focus());
-      }
+      if (!ctrl.signal.aborted) setThinking(false);
     }
   };
 
@@ -168,7 +166,6 @@ export const ChatMode = ({
       setMessages(pending.history);
       if (!pending.quick) setInput(pending.text);
     }
-    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const undoLastChange = () => {
@@ -176,6 +173,7 @@ export const ChatMode = ({
     setGdd(lastChange.before);
     setUndoStack((s) => s.slice(0, -1));
     toast({ title: t.chatUndone });
+    inputRef.current?.focus();
   };
   const sectionName = (k: Section) =>
     k === "gameName" ? t.step1GameName : k === "category" ? t.step1Category : t.docSection[k];
@@ -206,7 +204,7 @@ export const ChatMode = ({
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-4 py-6 space-y-3">
+      <div ref={scrollRef} role="log" aria-label={t.modeChatTitle} tabIndex={0} className="flex-1 focus-ring overflow-y-auto px-4 sm:px-6 lg:px-4 py-6 space-y-3">
         <div className="flex justify-start">
           <div className="max-w-[85%] sm:max-w-120 rounded-[20px] px-4 py-3 text-[15px] leading-relaxed bg-secondary text-ink2">
             {t.chatGreeting}

@@ -71,6 +71,9 @@ export const InlineAiDraft = ({
   // Changing step mid-draft stops the request instead of spending tokens on it.
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (open) inputRef.current?.focus({ preventScroll: true }); }, [open]);
+
   const ask = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || streaming) return;
@@ -157,7 +160,7 @@ export const InlineAiDraft = ({
               <button
                 onClick={close}
                 aria-label={strings.close}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="-m-1.5 p-1.5 rounded-sm text-muted-foreground hover:text-foreground transition-colors focus-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -169,6 +172,7 @@ export const InlineAiDraft = ({
 
             <div className="flex items-end gap-2">
               <Textarea
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={strings.inputPh}
@@ -194,6 +198,9 @@ export const InlineAiDraft = ({
               </Button>
             </div>
 
+            <p role="status" className="sr-only">
+              {streaming ? strings.thinking : draft ? (language === "tr" ? "Taslak hazır" : "Draft ready") : response ? prose : ""}
+            </p>
             {streaming && !response && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <LoaderCircle className="h-3 w-3 animate-spin" />

@@ -38,7 +38,7 @@ describe("inline AI draft", () => {
       calls[0].done();
     });
     expect(screen.queryByText("OLD TEXT")).toBeNull();
-    expect(screen.getByText("thinking")).toBeTruthy(); // the second request is still running
+    expect(screen.getAllByText("thinking").length > 0).toBeTruthy(); // the second request is still running
     await act(async () => calls[1].onDelta("NEW TEXT"));
     expect(screen.getByText("NEW TEXT")).toBeTruthy();
   });

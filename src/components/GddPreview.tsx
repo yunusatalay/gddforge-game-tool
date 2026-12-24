@@ -126,7 +126,7 @@ export const GddPreview = ({ gdd, step, lang, onJump, readOnly = false, inSheet 
 
   const tr = lang === "tr";
   return (
-    <div className={`paper-surface w-full h-full overflow-y-auto px-4 py-6 ${inSheet ? "sm:px-8 sm:py-8" : "sm:px-6 lg:py-12 lg:pl-8 lg:pr-16"}`}>
+    <div tabIndex={0} role="region" aria-label={readOnly ? titleText : t.previewTitle} className={`paper-surface focus-ring w-full h-full overflow-y-auto px-4 py-6 ${inSheet ? "sm:px-8 sm:py-8" : "sm:px-6 lg:py-12 lg:pl-8 lg:pr-16"}`}>
       <motion.article
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}

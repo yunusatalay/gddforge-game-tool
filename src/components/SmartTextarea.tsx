@@ -73,6 +73,13 @@ export const SmartTextarea = ({
   }), []);
   // No AI any more: the co-writer can't answer, so put it away.
   if (!aiOn && aiOpen) setAiOpen(false);
+  // Closing the co-writer returns to the button that opened it.
+  const ctaRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !aiOpen) ctaRef.current?.focus({ preventScroll: true });
+    wasOpen.current = aiOpen;
+  }, [aiOpen]);
   /** The text the user explicitly asked AI ideas for (when not suggesting while typing). */
   const [askedFor, setAskedFor] = useState<string | null>(null);
   /** The text the last answer was for (the button is pointless until it changes), and whether asking failed. */
@@ -142,6 +149,9 @@ export const SmartTextarea = ({
     };
   }, [requestKey, wanted, autoAi, field, category, genre, language, contextRef]);
 
+  /** "Ask AI" has something new to send. */
+  const idle = !loading && answeredFor !== plainText;
+
   const freshAi = aiItems.filter((s) => !textHas(plainText, s, language));
   const ranked = [...freshAi, ...local.filter((s) => !freshAi.includes(s))];
   const shown = pageOf(ranked, PAGE, page);
@@ -201,21 +211,31 @@ export const SmartTextarea = ({
                 ? language === "tr" ? "AI önerileri" : "AI suggestions"
                 : suggestionsLabel || (language === "tr" ? "Öneriler" : "Suggestions")}
             </span>
-            {loading && (
+            {loading && autoAi && (
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" />
                 {language === "tr" ? "AI düşünüyor…" : "AI is thinking…"}
               </span>
             )}
-            {aiOn && !autoAi && !loading && plainText.length >= MIN_LEN && answeredFor !== plainText && (
+            {aiOn && !autoAi && plainText.length >= MIN_LEN && (
+              // Stays in place while loading and after the answer, so the keyboard focus isn't lost.
               <button
                 type="button"
-                onClick={() => { setAskFailed(false); setAskedFor(plainText); }}
-                className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 cat-accent-text hover:opacity-80 transition-opacity focus-ring"
+                aria-disabled={idle ? undefined : true}
+                onClick={() => { if (idle) { setAskFailed(false); setAskedFor(plainText); } }}
+                className="aria-disabled:opacity-60 aria-disabled:cursor-default inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 cat-accent-text hover:opacity-80 transition-opacity focus-ring"
               >
-                ✦ {language === "tr" ? "AI'dan öneri al" : "Ask AI for ideas"}
+                {loading ? <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> : "✦"}
+                <span>
+                  {loading
+                    ? language === "tr" ? "AI düşünüyor…" : "AI is thinking…"
+                    : language === "tr" ? "AI'dan öneri al" : "Ask AI for ideas"}
+                </span>
               </button>
             )}
+            <span role="status" className="sr-only">
+              {loading ? (language === "tr" ? "AI düşünüyor…" : "AI is thinking…") : ""}
+            </span>
             {ranked.length > PAGE && (
               <button
                 type="button"
@@ -258,6 +278,7 @@ export const SmartTextarea = ({
       {/* AI comes after the user's own text and the built-in ideas: optional help, not the main act. */}
       {isChatField && !aiOpen && (aiOn ? (
         <button
+          ref={ctaRef}
           type="button"
           onClick={() => setAiOpen(true)}
           aria-expanded={false}

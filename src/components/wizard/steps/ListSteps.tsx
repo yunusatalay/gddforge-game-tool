@@ -157,7 +157,13 @@ export const Step5 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => remove(i)}
+              data-row={i}
+              data-col="remove"
+              onClick={() => {
+                remove(i);
+                // On to the next row's button; the last one left can't be removed.
+                focusLater(rows.length > 2 ? { row: Math.min(i, rows.length - 2), col: "remove" } : { row: 0, col: "name" });
+              }}
               disabled={rows.length === 1}
               className="text-muted-foreground hover:text-destructive h-11 w-11 focus-visible:ring-2 focus-visible:ring-destructive/40"
               aria-label={`${t.remove}: ${c.name || `${t.charName} ${i + 1}`}`}
@@ -258,7 +264,13 @@ export const Step6 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => remove(i)}
+              data-row={i}
+              data-col="remove"
+              onClick={() => {
+                remove(i);
+                // On to the next row's button; the last one left can't be removed.
+                focusLater(rows.length > 2 ? { row: Math.min(i, rows.length - 2), col: "remove" } : { row: 0, col: "name" });
+              }}
               disabled={rows.length === 1}
               className="text-muted-foreground hover:text-destructive h-11 w-11 focus-visible:ring-2 focus-visible:ring-destructive/40"
               aria-label={`${t.remove}: ${s.name || `${t.scenePh} ${i + 1}`}`}

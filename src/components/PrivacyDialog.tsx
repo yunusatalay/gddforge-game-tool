@@ -99,7 +99,7 @@ const copy = {
 
 const LangToggle = ({ value, onChange }: { value: Lang; onChange: (l: Lang) => void }) => (
   <span
-    role="radiogroup"
+    role="group"
     aria-label={value === "tr" ? "Dil" : "Language"}
     className="inline-flex items-center rounded-sm border border-border overflow-hidden h-7 shrink-0"
   >
@@ -108,8 +108,7 @@ const LangToggle = ({ value, onChange }: { value: Lang; onChange: (l: Lang) => v
         {i === 1 && <span className="w-px h-full bg-border" />}
         <button
           type="button"
-          role="radio"
-          aria-checked={value === l}
+          aria-pressed={value === l}
           onClick={() => onChange(l)}
           className={`px-2.5 h-full text-[13px] transition-colors focus-ring ${
             value === l ? "cat-accent-bg-soft cat-accent-text" : "text-muted-foreground hover:text-foreground"
@@ -184,7 +183,7 @@ const PrivacyBody = ({ lang }: { lang: Lang }) => {
 const Header = ({ lang, onLangChange }: { lang: Lang; onLangChange: (l: Lang) => void }) => {
   const c = copy[lang];
   return (
-    <DialogHeader className="px-6 pt-6 pb-3">
+    <DialogHeader className="pl-6 pr-12 pt-6 pb-3">
       <div className="flex items-start justify-between gap-3">
         <DialogTitle className="font-display flex items-center gap-2 text-lg normal-case tracking-tight">
           <ShieldCheck className="h-5 w-5 cat-accent-text" />

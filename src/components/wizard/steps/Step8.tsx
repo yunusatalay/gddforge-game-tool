@@ -69,7 +69,7 @@ export const Step8 = ({
                   key={e}
                   className={`flex items-center gap-3 rounded-sm border px-3 py-2 cursor-pointer transition-colors ${
                     checked
-                      ? "cat-accent-border cat-accent-bg-soft cat-accent-text"
+                      ? "cat-accent-border cat-accent-bg-soft text-foreground"
                       : "border-border bg-card/50 hover:border-foreground/40"
                   }`}
                 >
@@ -95,7 +95,7 @@ export const Step8 = ({
                   key={a}
                   className={`flex items-center gap-3 rounded-sm border px-3 py-2 cursor-pointer transition-colors ${
                     checked
-                      ? "cat-accent-border cat-accent-bg-soft cat-accent-text"
+                      ? "cat-accent-border cat-accent-bg-soft text-foreground"
                       : "border-border bg-card/50 hover:border-foreground/40"
                   }`}
                 >
@@ -118,7 +118,7 @@ export const Step8 = ({
                 key={p}
                 className={`flex items-center gap-2 rounded-sm border px-3 py-2 cursor-pointer transition-colors ${
                   checked
-                    ? "cat-accent-border cat-accent-bg-soft cat-accent-text"
+                    ? "cat-accent-border cat-accent-bg-soft text-foreground"
                     : "border-border bg-card/50 hover:border-foreground/40"
                 }`}
               >

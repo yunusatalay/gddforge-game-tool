@@ -115,6 +115,8 @@ const Index = () => {
   useEffect(() => {
     if (mode !== "wizard") return;
     const onKey = (e: KeyboardEvent) => {
+      // Already used by a field, such as the co-writer's box sending its request.
+      if (e.defaultPrevented) return;
       if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
       if (document.querySelector("[role=dialog]")) return;
       e.preventDefault();

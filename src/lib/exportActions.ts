@@ -16,7 +16,8 @@ async function loadGenerators(lang: Lang) {
   try {
     return await import("./docGenerators");
   } catch {
-    toast({ title: dicts[lang].staleBuildTitle, description: dicts[lang].staleBuildDesc });
+    if (!navigator.onLine) toast({ title: dicts[lang].exportOffline });
+    else toast({ title: dicts[lang].staleBuildTitle, description: dicts[lang].staleBuildDesc });
     return null;
   }
 }

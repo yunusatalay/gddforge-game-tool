@@ -200,6 +200,7 @@ type Dict = {
   pdfFontFallbackDesc: string;
   pdfMissingTitle: string;
   pdfMissingDesc: (chars: string) => string;
+  exportOffline: string;
   staleBuildTitle: string;
   staleBuildDesc: string;
   crashTitle: string;
@@ -429,6 +430,7 @@ const tr: Dict = {
   pdfFontFallbackDesc: "Yazı tipi yüklenemedi; ı, ş, ğ gibi harfler düzgün görünmeyebilir. Bağlantını kontrol edip yeniden indir ya da DOCX olarak al.",
   pdfMissingTitle: "PDF'de bazı karakterler yok",
   pdfMissingDesc: (chars) => `PDF yazı tipinde bulunmayanlar çıkarıldı: ${chars}. Eksiksiz bir kopya için DOCX ya da Markdown indir.`,
+  exportOffline: "Bu biçim ilk indirmede internet ister. Bağlantın gelince tekrar dene; Markdown ve JSON şimdi de iner.",
   staleBuildTitle: "GDDForge güncellendi",
   staleBuildDesc: "İndirmek için sayfayı yenile. Taslağın kayıtlı.",
   crashTitle: "Bir şey bozuldu",
@@ -656,6 +658,7 @@ const en: Dict = {
   pdfFontFallbackDesc: "The font didn't load, so letters such as ı, ş or ğ may look wrong. Check your connection and download again, or export as DOCX.",
   pdfMissingTitle: "Some characters are missing from the PDF",
   pdfMissingDesc: (chars) => `Left out because the PDF font doesn't have them: ${chars}. For a complete copy, download DOCX or Markdown.`,
+  exportOffline: "This format needs the internet for its first download. Try again when you're online; Markdown and JSON work now.",
   staleBuildTitle: "GDDForge was updated",
   staleBuildDesc: "Reload the page to download. Your draft is saved.",
   crashTitle: "Something broke",
