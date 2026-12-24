@@ -5,7 +5,8 @@ describe("isHomePath", () => {
   it("matches the root when served from /", () => {
     expect(isHomePath("/", "/")).toBe(true);
     expect(isHomePath("/nope", "/")).toBe(false);
-    expect(isHomePath("/index.html", "/")).toBe(false);
+    expect(isHomePath("/index.html", "/")).toBe(true);
+    expect(isHomePath("/nope/index.html", "/")).toBe(false);
   });
 
   it("matches a project sub-path with or without the trailing slash", () => {

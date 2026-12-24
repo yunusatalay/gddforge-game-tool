@@ -293,8 +293,20 @@ const newerVersion = (v: unknown) => {
   return Number.isFinite(n) && n > GDD_JSON_VERSION;
 };
 
-/** Like `parseGddJson`, and also says how many characters and scenes were over the limit. */
-export function readGddJson(text: string): { gdd: GddState; trimmed: number } | null {
+/** How many texts `sanitizeGdd` shortens. */
+function textsOverLimit(raw: unknown): number {
+  const r = obj(raw);
+  const over = (v: unknown, max: number) => typeof v === "string" && v.length > max;
+  const rows = [
+    ...list(r.characters, MAX_CHARACTERS).flatMap((c) => [over(obj(c).name, 80), over(obj(c).role, 80)]),
+    ...list(r.scenes, MAX_SCENES).map((s) => over(obj(s).name, 100)),
+  ];
+  const fields = (["vision", "mechanics", "story", "ui", "goals"] as const).map((k) => over(r[k], 4000));
+  return [over(r.gameName, 80), ...fields, ...rows].filter(Boolean).length;
+}
+
+/** Like `parseGddJson`, and also says how many characters and scenes were over the limit, and how many texts were cut. */
+export function readGddJson(text: string): { gdd: GddState; trimmed: number; shortened: number } | null {
   if (typeof text !== "string" || text.length > GDD_JSON_MAX_BYTES) return null;
   try {
     const data: unknown = JSON.parse(text);
@@ -307,7 +319,7 @@ export function readGddJson(text: string): { gdd: GddState; trimmed: number } | 
     const gdd = sanitizeGdd(inner);
     // A bare object that carries nothing recognisable (e.g. `{}` or unrelated
     // JSON) is rejected. Our own file of an empty document is still accepted.
-    return isBlank(gdd) && !envelope ? null : { gdd, trimmed: rowsOverLimit(inner) };
+    return isBlank(gdd) && !envelope ? null : { gdd, trimmed: rowsOverLimit(inner), shortened: textsOverLimit(inner) };
   } catch {
     return null;
   }

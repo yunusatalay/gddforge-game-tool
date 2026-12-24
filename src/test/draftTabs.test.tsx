@@ -168,7 +168,14 @@ describe("draft shared by several tabs", () => {
 });
 
 describe("stale tab notice", () => {
+  it("says when nothing is saved any more, so the other version is empty", () => {
+    render(<StaleDraftNotice t={dicts.en} onLoadLatest={() => {}} onKeepMine={() => {}} />);
+    expect(screen.getByRole("alert").textContent).toContain(dicts.en.staleGoneTitle);
+    expect(screen.queryByText(dicts.en.staleLoadLatest)).toBeNull();
+  });
+
   it("offers both versions in either language", () => {
+    otherTabSavesUnheard("Theirs");
     const load = vi.fn();
     const keep = vi.fn();
     for (const lang of ["en", "tr"] as const) {

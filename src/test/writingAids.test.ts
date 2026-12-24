@@ -80,6 +80,12 @@ describe("AI suggestion prompt", () => {
 });
 
 describe("list editing", () => {
+  it("keeps numbers that belong to the text", () => {
+    expect(pastedLines("1. Mira - courier\n2. Tobin - keeper")).toEqual(["Mira - courier", "Tobin - keeper"]);
+    expect(pastedLines("1. Bölüm\n2. Bölüm\n3. Bölüm")).toEqual(["1. Bölüm", "2. Bölüm", "3. Bölüm"]);
+    expect(pastedLines("Giriş\n2. Dünya Savaşı")).toEqual(["Giriş", "2. Dünya Savaşı"]);
+  });
+
   it("splits pasted lines and drops list markers", () => {
     expect(pastedLines("- Harbor\n\n2) Old mill\n* Tower  \r\n")).toEqual(["Harbor", "Old mill", "Tower"]);
   });

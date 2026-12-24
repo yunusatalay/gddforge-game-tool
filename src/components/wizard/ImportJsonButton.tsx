@@ -39,13 +39,13 @@ export const ImportJsonButton = ({ lang, onImport, className, children }: Props)
       }
       if (!read) return fail();
       onImport(read.gdd);
-      if (read.trimmed > 0) {
+      if (read.trimmed > 0 || read.shortened > 0) {
         toast({
-          title: lang === "tr" ? `${read.trimmed} satır alınmadı` : `${read.trimmed} ${read.trimmed === 1 ? "row was" : "rows were"} left out`,
+          title: dicts[lang].pasteCut(read.trimmed, read.shortened),
           description:
             lang === "tr"
-              ? `Bir belgede en fazla ${MAX_CHARACTERS} karakter ve ${MAX_SCENES} sahne olabilir; fazlası içe aktarılmadı.`
-              : `A document holds up to ${MAX_CHARACTERS} characters and ${MAX_SCENES} scenes; the rest weren't imported.`,
+              ? `Bir belgede en fazla ${MAX_CHARACTERS} karakter ve ${MAX_SCENES} sahne, bir metin alanında 4000 harf olabilir.`
+              : `A document holds up to ${MAX_CHARACTERS} characters and ${MAX_SCENES} scenes, and a text field up to 4000 letters.`,
         });
       }
     } catch {

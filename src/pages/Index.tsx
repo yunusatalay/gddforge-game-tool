@@ -36,20 +36,19 @@ import { validateStep } from "@/components/wizard/validation";
 import { Mode, STEP_KEYS, TOTAL_STEPS } from "@/components/wizard/types";
 import { SharedOriginNotice } from "@/components/SharedOriginNotice";
 import { StaleDraftNotice } from "@/components/StaleDraftNotice";
+import { SaveFailedNotice } from "@/components/SaveFailedNotice";
+import { exportGdd } from "@/lib/exportActions";
 import { sampleGdd } from "@/lib/sampleGdd";
 
 const Index = () => {
   const [lang, setLang] = useState<Lang>(detectLang());
-  const langRef = useLatest(lang);
   // A saved Chat session needs an AI; if the AI settings are gone, start at the menu.
   const [mode, setMode] = useState<Mode>(() => {
     const m = loadMode();
     return m === "chat" && !hasAi() ? "picker" : m;
   });
   // The in-progress draft saved in this browser, autosaved as it changes.
-  const draft = useDraft({
-    onSaveFailed: () => toast({ title: dicts[langRef.current].saveFailedTitle, description: dicts[langRef.current].saveFailedDesc, variant: "destructive" }),
-  });
+  const draft = useDraft();
   const { gdd, setGdd, step, setStep, saved } = draft;
   // The step whose missing answers are flagged; moving to another step clears it.
   const [errorStep, setErrorStep] = useState<number | null>(null);
@@ -221,6 +220,7 @@ const Index = () => {
       {draft.stale && <StaleDraftNotice t={t} onLoadLatest={draft.loadLatest} onKeepMine={draft.keepMine} />}
 
       <AppBar lang={lang} setLang={setLang} onHome={goHome} {...bar} />
+      {draft.saveFailed && <SaveFailedNotice t={t} onDownload={() => void exportGdd("json", gdd, lang)} />}
 
       <main id="main" className="relative z-10 flex-1 flex min-h-0 w-full">
         {mode === "picker" ? (
@@ -244,6 +244,7 @@ const Index = () => {
             <section className="w-full lg:w-1/2 flex flex-col overflow-hidden lg:pl-12 lg:pr-4">
               <ChatMode
                 key={draft.docId}
+                docId={draft.docId}
                 gdd={gdd}
                 onPreview={() => setPreviewOpen(true)}
                 setGdd={setGdd}

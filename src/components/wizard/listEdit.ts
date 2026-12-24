@@ -2,12 +2,23 @@
 
 export { MAX_CHARACTERS, MAX_SCENES } from "@/lib/gddTypes";
 
-/** Non-empty, trimmed lines of a paste; list markers ("-", "*", "1.", "2)") dropped. */
+const NUMBER_RE = /^\s*(\d+)\.\s+/;
+
+/**
+ * Non-empty, trimmed lines of a paste, without list markers. Bullets ("-",
+ * "*", "•", "2)") always go. "2." goes only when the numbers are a list's own
+ * count: 1, 2, 3 on every line, with different texts behind them. "1. Bölüm, 2. Bölüm" and
+ * "2. Dünya Savaşı" keep theirs, where the number is part of the name.
+ */
 export function pastedLines(text: string): string[] {
-  return text
+  const lines = text
     .split(/\r?\n/)
-    .map((l) => l.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, "").trim())
+    .slice(0, 500)
+    .map((l) => l.slice(0, 1000).replace(/^\s*(?:[-*•–]|\d+\))\s+/, "").trim())
     .filter((l) => l.length > 0);
+  const bare = lines.map((l) => l.replace(NUMBER_RE, "").trim());
+  const counted = lines.length > 1 && lines.every((l, i) => Number(l.match(NUMBER_RE)?.[1]) === i + 1);
+  return counted && new Set(bare).size === bare.length ? bare : lines;
 }
 
 /** "Mira - courier" / "Mira: courier" / "Mira, courier" / tab-separated → name and role. */

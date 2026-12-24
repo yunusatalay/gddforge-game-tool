@@ -139,10 +139,13 @@ export async function streamCoWriter(
   }
 }
 
+// Spaces only next to the dashes, never "\s*": over a long run of blank lines
+// that one takes cubic time and freezes the page while an answer streams in.
+const FENCE_RE = /---[^\S\n]*\n([\s\S]*?)\n[^\S\n]*---/;
+
 /** Extract the first `---\n...\n---` fenced draft from an assistant message. */
 export function extractDraft(message: string): string | null {
-  const re = /---\s*\n([\s\S]*?)\n\s*---/;
-  const m = message.match(re);
+  const m = message.match(FENCE_RE);
   if (!m) return null;
   const text = cleanText(m[1]).trim();
   return text.length > 0 ? text : null;
@@ -150,5 +153,5 @@ export function extractDraft(message: string): string | null {
 
 /** Strip the fenced draft so we don't show duplicate content above the draft block. */
 export function stripDraftFence(message: string): string {
-  return message.replace(/---\s*\n[\s\S]*?\n\s*---/, "").trim();
+  return message.replace(FENCE_RE, "").trim();
 }

@@ -249,12 +249,40 @@ describe("PDF long text and font fallback", () => {
     globalThis.fetch = vi.fn(async () => new Response("", { status: 404 })) as unknown as typeof fetch;
     vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      expect(await generatePdf(full, "tr")).toEqual({ fontFallback: true });
+      expect(await generatePdf(full, "tr")).toMatchObject({ fontFallback: true });
       expect(spyState.saved).toEqual(["Gölge-Avcısı.pdf"]);
     } finally {
       globalThis.fetch = realFetch;
       vi.restoreAllMocks();
     }
+  });
+});
+
+describe("characters the PDF font lacks", () => {
+  const drawn = (gdd: GddState) => {
+    const missing = new Set<string>();
+    spyState.on = true;
+    spyState.drawn = [];
+    buildPdf(gdd, "en", { fonts, now, missing });
+    spyState.on = false;
+    return { text: spyState.drawn.map((d) => d.text).join("\n"), missing: [...missing] };
+  };
+  it("a tab doesn't swallow the rest of its line", () => {
+    const { text, missing } = drawn({ ...full, mechanics: "1.\tExplore the ruins\nHP\t100" });
+    expect(text).toContain("1. Explore the ruins");
+    expect(text).toContain("HP 100");
+    expect(text).not.toContain("\t");
+    expect(missing).toEqual([]);
+  });
+  it("signs are written out, and what can't be is reported", () => {
+    const { text, missing } = drawn({ ...full, gameName: "Space 🚀 Run™", vision: "A→B, x ≥ 2 ✓", story: "冒険 begins ❤️" });
+    expect(text).toContain("A->B, x >= 2 +");
+    expect(text).toContain("begins");
+    expect(missing).toEqual(["🚀", "冒", "険", "❤"]);
+  });
+  it("every stand-in exists in the font", () => {
+    const { missing } = drawn({ ...full, vision: "→←↔⇒➔➜➡≤≥≠≈−✓✔✗✘✕★☆■□▪●○►▶✦" });
+    expect(missing).toEqual([]);
   });
 });
 

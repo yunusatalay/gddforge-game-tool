@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, fileBase, forExport, withoutEmoji } from "@/lib/textClean";
+import { cleanText, fileBase, forExport } from "@/lib/textClean";
 import { blankGdd, readGddJson, sanitizeGdd } from "@/lib/gddStorage";
 import { cleanSuggestions } from "@/lib/aiSuggestions";
 import { extractDraft } from "@/lib/aiChat";
@@ -79,7 +79,7 @@ describe("every way text comes in is cleaned", () => {
   });
 });
 
-describe("decomposed text and emoji", () => {
+describe("decomposed text", () => {
   const nfd = "Şehir"; // "Şehir" as macOS often pastes it
 
   it("joins decomposed letters back into one character", () => {
@@ -90,9 +90,8 @@ describe("decomposed text and emoji", () => {
     expect(fileBase(`${nfd} Fener`)).toBe("Şehir-Fener");
   });
 
-  it("drops emoji for the PDF but keeps the © ® ™ marks", () => {
-    const g = withoutEmoji({ ...blankGdd(), gameName: "Space 🚀 Run™", vision: "👍🏽 fun © 2026 ❤️" });
-    expect(g.gameName).toBe("Space Run™");
-    expect(g.vision).toBe("fun © 2026");
+  it("keeps the non-joiner Persian needs, and drops it elsewhere", () => {
+    expect(cleanText("می\u200cخواهم")).toBe("می\u200cخواهم");
+    expect(cleanText("\u200cStar \u200cFox")).toBe("Star Fox");
   });
 });

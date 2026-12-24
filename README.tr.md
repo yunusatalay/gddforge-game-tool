@@ -164,7 +164,7 @@ Derleme, sitenin yanına bir `_headers` dosyası yazar. Cloudflare Pages bu dosy
 
 ### Diğer statik barındırma hizmetleri
 
-`dist/` düz bir statik sitedir, bu yüzden herhangi bir statik barındırma hizmetinde çalışır (Netlify de `_headers` dosyasını okur; diğerlerinde yalnızca meta etiketindeki CSP geçerli olur). Site bir alt klasörden sunuluyorsa, GitHub Pages'in proje sitelerinde olduğu gibi (`https://<kullanıcı>.github.io/<repo>/`), derlemeyi bu yolu `BASE_PATH` değişkenine vererek yap; örneğin `BASE_PATH=/<repo>/ npm run build`.
+`dist/` düz bir statik sitedir, bu yüzden https kullanan herhangi bir statik barındırma hizmetinde çalışır; düz http üzerinde uygulama yalnızca `localhost`'ta açılır (Netlify de `_headers` dosyasını okur; diğerlerinde yalnızca meta etiketindeki CSP geçerli olur). Site bir alt klasörden sunuluyorsa, GitHub Pages'in proje sitelerinde olduğu gibi (`https://<kullanıcı>.github.io/<repo>/`), derlemeyi bu yolu `BASE_PATH` değişkenine vererek yap; örneğin `BASE_PATH=/<repo>/ npm run build`. Windows'ta PowerShell kullan: `$env:BASE_PATH = "/<repo>/"; npm run build` (Git Bash yolu değiştirir).
 
 ### Neden ayrı bir (alt) alan adı?
 
@@ -221,4 +221,4 @@ Sırada olabilecek fikirler. Öneri ve pull request'ler memnuniyetle karşılan�
 
 GDDForge, [MIT lisansı](LICENSE) ile yayınlanmıştır.
 
-PDF çıktısında kullanılan Noto Sans yazı tipi (`public/fonts/`) [SIL Open Font License 1.1](public/fonts/OFL.txt) ile lisanslanmıştır. Arayüz yazı tipleri Figtree ve Instrument Sans, [Fontsource](https://fontsource.org) üzerinden uygulamayla birlikte gelir ve onlar da SIL Open Font License 1.1 ile lisanslanmıştır.
+PDF çıktısında kullanılan Noto Sans yazı tipi (`public/fonts/`) [SIL Open Font License 1.1](public/fonts/OFL.txt) ile lisanslanmıştır. Arayüz yazı tipleri Figtree ve Instrument Sans, [Fontsource](https://fontsource.org) üzerinden uygulamayla birlikte gelir ve onlar da SIL Open Font License 1.1 ile lisanslanmıştır. Her derleme, siteye giren bütün paketlerin lisanslarını [`licenses.txt`](https://gddforge.yunusatalay.com/licenses.txt) dosyasına yazar.

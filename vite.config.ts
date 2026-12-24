@@ -83,6 +83,8 @@ export default defineConfig({
       overlay: false,
     },
   },
+  // The notices of everything bundled into the site; their licences ask for them.
+  build: { license: { fileName: "licenses.txt" } },
   plugins: [react(), tailwindcss(), siteUrl(), productionHtml()],
   // Tailwind runs as a Vite plugin; an empty PostCSS config stops Vite from
   // picking up one from a parent folder.

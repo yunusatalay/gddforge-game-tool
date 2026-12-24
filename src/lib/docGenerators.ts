@@ -25,7 +25,7 @@ import {
 } from "docx";
 import { GddState } from "./gddTypes";
 import { dicts, Lang, T as Dict, techLabel } from "./i18n";
-import { fileBase, forExport, withoutEmoji } from "./textClean";
+import { fileBase, forExport, mapText } from "./textClean";
 import { downloadBlob } from "./download";
 import { BRAND, SITE_URL, aroundBrand } from "./site";
 
@@ -211,24 +211,55 @@ function registerFonts(doc: jsPDF, fonts: PdfFonts) {
 
 // PDF
 
+// Signs the embedded font lacks, in characters it has.
+const STAND_INS: Record<string, string> = {
+  "\t": " ", "→": "->", "←": "<-", "↔": "<->", "⇒": "=>", "➔": "->", "➜": "->", "➡": "->",
+  "≤": "<=", "≥": ">=", "≠": "!=", "≈": "~", "−": "-", "✓": "+", "✔": "+", "✗": "x", "✘": "x", "✕": "x",
+  "★": "*", "☆": "*", "■": "•", "□": "•", "▪": "•", "●": "•", "○": "•", "►": "•", "▶": "•", "✦": "•",
+};
+
+/**
+ * Text the PDF font can print. A character without a glyph must never reach
+ * jsPDF: it prints an empty box or, for a tab, silently drops the rest of the
+ * line. What has no stand-in is left out and collected in `missing`.
+ */
+function printable(has: (codePoint: number) => boolean, missing: Set<string>) {
+  return (v: string) =>
+    Array.from(v, (ch) => {
+      if (ch === "\n" || has(ch.codePointAt(0)!)) return ch;
+      if (STAND_INS[ch]) return STAND_INS[ch];
+      // Joiners, variation selectors and combining marks are not worth a mention of their own.
+      if (!/[\p{Cf}\p{M}]/u.test(ch)) missing.add(ch);
+      return "";
+    })
+      .join("")
+      .replace(/ {2,}/g, " ")
+      .trim();
+}
+
 /**
  * Lays out the GDD as an A4 PDF: a paper cover, a linked contents page, then
  * the sections with a running header and "page / total" footer.
  * Pure apart from jsPDF, so tests and scripts can call it without a browser.
  */
-export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | null; now?: Date } = {}): jsPDF {
-  const state = withoutEmoji(forExport(raw));
+export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | null; now?: Date; missing?: Set<string> } = {}): jsPDF {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  let FONT = "helvetica";
+  // The fallback font has few letters too, but its caller already warns about that.
+  let has = (c: number) => c >= 0x20 && c < 0x10000;
+  if (opts.fonts) {
+    registerFonts(doc, opts.fonts);
+    FONT = "NotoSans";
+    doc.setFont(FONT, "normal");
+    const glyphs = doc.getFont().metadata.cmap.unicode.codeMap as Record<number, number>;
+    has = (c) => c >= 0x20 && !!glyphs[c];
+  }
+  const state = mapText(forExport(raw), printable(has, opts.missing ?? new Set()));
   const m = buildModel(state, lang, opts.now ?? new Date());
   const { t } = m;
   const upper = (s: string) => s.toLocaleUpperCase(m.locale);
   const accent = ACCENT;
 
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
-  let FONT = "helvetica";
-  if (opts.fonts) {
-    registerFonts(doc, opts.fonts);
-    FONT = "NotoSans";
-  }
   doc.setProperties({ title: `${m.title} · ${t.docCover}`, subject: t.docCover, creator: BRAND });
   doc.setLanguage(lang === "tr" ? "tr" : "en-US");
 
@@ -567,18 +598,19 @@ export function buildPdf(raw: GddState, lang: Lang, opts: { fonts?: PdfFonts | n
 
 /**
  * Builds and downloads the PDF. Returns `{ fontFallback: true }` when the
- * embedded font couldn't load and Helvetica (no Turkish ı/ş/ğ) was used, so
- * the caller can tell the user.
+ * embedded font couldn't load and Helvetica (no Turkish ı/ş/ğ) was used, and
+ * the characters that had to be left out, so the caller can tell the user.
  */
-export async function generatePdf(raw: GddState, lang: Lang): Promise<{ fontFallback: boolean }> {
+export async function generatePdf(raw: GddState, lang: Lang): Promise<{ fontFallback: boolean; missing: string[] }> {
   let fonts: PdfFonts | null = null;
   try {
     fonts = await loadFonts();
   } catch (e) {
     console.warn("Noto Sans failed to load, falling back to Helvetica", e);
   }
-  buildPdf(raw, lang, { fonts }).save(docFilename(raw, "pdf"));
-  return { fontFallback: !fonts };
+  const missing = new Set<string>();
+  buildPdf(raw, lang, { fonts, missing }).save(docFilename(raw, "pdf"));
+  return { fontFallback: !fonts, missing: [...missing] };
 }
 
 // DOCX

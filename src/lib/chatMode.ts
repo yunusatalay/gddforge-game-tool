@@ -388,6 +388,13 @@ export function saveChat(chat: SavedChat, docId?: string): void {
   }
 }
 
+/** Calls `fn` when another tab saves the chat. Returns an unsubscribe. */
+export function onChatSavedElsewhere(fn: () => void): () => void {
+  const handler = (e: StorageEvent) => { if (e.key === CHAT_KEY && e.newValue) fn(); };
+  window.addEventListener("storage", handler);
+  return () => window.removeEventListener("storage", handler);
+}
+
 export function clearChat(): void {
   try {
     window.localStorage.removeItem(CHAT_KEY);

@@ -37,7 +37,7 @@ function stored(): { snap: Snapshot; base: DraftBase } {
  * unsaved changes follows the other tabs; one with unsaved changes is marked
  * stale and stops saving until the user picks a version.
  */
-export function useDraft({ onSaveFailed }: { onSaveFailed?: () => void } = {}) {
+export function useDraft() {
   const [start] = useState(stored);
   const [gdd, setGdd] = useState(start.snap.gdd);
   const [step, setStep] = useState(start.snap.step);
@@ -45,6 +45,8 @@ export function useDraft({ onSaveFailed }: { onSaveFailed?: () => void } = {}) {
   // The state that matches storage: loaded, followed from another tab, or written here.
   const [clean, setCleanState] = useState<Snapshot>(start.snap);
   const [stale, setStaleState] = useState(false);
+  /** The browser refused the last save, so this page holds the only copy. */
+  const [saveFailed, setSaveFailed] = useState(false);
 
   // Refs mirror the state for the storage and page lifecycle listeners, which
   // can fire between a state update and the next render.
@@ -52,11 +54,8 @@ export function useDraft({ onSaveFailed }: { onSaveFailed?: () => void } = {}) {
   const cleanRef = useRef<Snapshot>(start.snap);
   const staleRef = useRef(false);
   const currentRef = useRef<Snapshot>(start.snap);
-  const warnedRef = useRef(false);
-  const onSaveFailedRef = useRef(onSaveFailed);
   useLayoutEffect(() => {
     currentRef.current = { gdd, step };
-    onSaveFailedRef.current = onSaveFailed;
   });
 
   const setClean = useCallback((s: Snapshot) => { cleanRef.current = s; setCleanState(s); }, []);
@@ -81,12 +80,11 @@ export function useDraft({ onSaveFailed }: { onSaveFailed?: () => void } = {}) {
     if (typeof r === "number") {
       baseRef.current = { ...baseRef.current, rev: r };
       setClean(snap);
-      warnedRef.current = false;
+      setSaveFailed(false);
     } else if (r === "conflict") {
       setStale(true);
-    } else if (!warnedRef.current && !isBlank(snap.gdd)) {
-      warnedRef.current = true;
-      onSaveFailedRef.current?.();
+    } else {
+      setSaveFailed(true);
     }
   }, [setClean, setStale]);
 
@@ -163,6 +161,7 @@ export function useDraft({ onSaveFailed }: { onSaveFailed?: () => void } = {}) {
     setStep,
     docId,
     stale,
+    saveFailed: saveFailed && dirty && !isBlank(gdd),
     // Only claim "saved" when storage really holds what is on screen.
     saved: !dirty && !stale && !isBlank(gdd),
     startOver,

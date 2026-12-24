@@ -22,27 +22,23 @@ const inline = (s: string) =>
 const LIST_RE = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 const WEB_LINK_RE = /^https?:\/\//i;
-const LINK_TARGET_RE = /\]\(\s*<?([^)\s>]*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const LINK_OPEN_RE = /\]\(\s*<?([^)\s>]*)/g;
-const LINK_DEF_RE = /^( {0,3})\[([^\]\n]+)\]:[ \t]*<?([^\s>]*)/gm;
+// `[label]: target` anywhere, quoted and listed ones too. Such a line is a link
+// definition, which Markdown viewers hide.
+const LINK_DEF_RE = /\]:(?=\s*<?(?!https?:\/\/)\S)/gi;
 
 /**
  * Free text is the user's Markdown, but it can come from a shared file or an
  * AI reply, and a .md file is opened in viewers that render raw HTML, load
  * images and follow links. So raw HTML is shown as text, images as their
  * Markdown, and only http(s) links stay links: any other target (javascript:,
- * data:, file paths) is dropped and the link text is kept.
+ * data:, file paths) is escaped, so it reads as the plain text it was typed as.
  */
 function inertMarkdown(s: string): string {
   return s
     .replace(/!\[/g, "!\\[")
-    .replace(LINK_TARGET_RE, (m, url: string) => (WEB_LINK_RE.test(url) ? m : "]"))
-    // A target the pattern above can't read (a space in it, say) still must
-    // not form a link.
     .replace(LINK_OPEN_RE, (m, url: string) => (WEB_LINK_RE.test(url) ? m : m.replace("](", "]\\(")))
-    .replace(LINK_DEF_RE, (m, indent: string, _label: string, url: string) =>
-      WEB_LINK_RE.test(url) ? m : `${indent}\\${m.slice(indent.length)}`,
-    )
+    .replace(LINK_DEF_RE, "]\\:")
     .replace(/</g, "&lt;");
 }
 
@@ -60,7 +56,16 @@ const block = (s: string, empty: string) => {
     .map((l) => l.trimEnd().replace(/^(\s*)•\s+/, "$1- ").replace(/^(#{1,4})(?=\s)/, "##$1"));
   if (!lines[0]) return `_${empty}_`;
   const breaks = (l: string) => !!l.trim() && !LIST_RE.test(l) && !/^#{1,6}\s/.test(l);
-  return lines.map((l, i) => (breaks(l) && breaks(lines[i + 1] ?? "") ? `${l}  ` : l)).join("\n");
+  // A list next to plain text needs a blank line, or Markdown runs the two
+  // together; an indented line stays part of its list item.
+  const apart = (a: string, b: string) =>
+    (LIST_RE.test(a) && breaks(b) && !/^\s/.test(b)) || (breaks(a) && /^\s*(?:0*[02-9]|\d{2,})[.)]\s/.test(b));
+  return lines
+    .map((l, i) => {
+      const next = lines[i + 1] ?? "";
+      return breaks(l) && breaks(next) ? `${l}  ` : apart(l, next) ? `${l}\n` : l;
+    })
+    .join("\n");
 };
 
 const list = (items: string[], empty: string) =>

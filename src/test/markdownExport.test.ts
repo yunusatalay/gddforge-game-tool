@@ -118,7 +118,7 @@ describe("Markdown link and escaping", () => {
     expect(vision).toContain("!\\[](https://attacker.test/x.png?d=1)");
   });
 
-  it("keeps http(s) links and drops every other link target", () => {
+  it("keeps http(s) links and turns every other link into plain text", () => {
     const md = gddToMarkdown(
       {
         ...sample,
@@ -138,6 +138,24 @@ describe("Markdown link and escaping", () => {
     expect(md).not.toMatch(/\]\((?!https?:\/\/)/i);
     expect(md).not.toMatch(/^\[ref\]:/m);
     expect(md).toContain("[ok]: https://example.com");
+  });
+
+  it("leaves no link definition alive, wherever it hides", () => {
+    const target = "javascript:alert(1)";
+    const vision = [`> [a]: ${target}`, `- [b]: ${target}`, `1. [c]: ${target}`, `• [d]: ${target}`, `[e\nf]: ${target}`, `[g\\]h]: ${target}`, "[Boss]: hard"].join("\n\n");
+    const md = gddToMarkdown({ ...sample, vision }, "en");
+    expect(md).not.toMatch(/\]:/);
+    expect(md).toContain("[Boss]\\: hard");
+  });
+
+  it("doesn't lose text that only looks like a link", () => {
+    const md = gddToMarkdown({ ...sample, vision: "dizi[0](kaynak) and [me](mailto:a@b.test)" }, "en");
+    expect(md).toContain("dizi[0]\\(kaynak) and [me]\\(mailto:a@b.test)");
+  });
+
+  it("keeps a list apart from the plain lines around it", () => {
+    const md = gddToMarkdown({ ...sample, mechanics: "Flow:\n2. World War\n- Parry\nThen rest\n- Dodge\n  while running" }, "en");
+    expect(md).toContain("Flow:\n\n2. World War\n- Parry\n\nThen rest\n- Dodge\n  while running");
   });
 
   it("still reads well for ordinary prose, lists and headings", () => {

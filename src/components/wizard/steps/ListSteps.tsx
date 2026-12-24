@@ -4,6 +4,7 @@ import type { GddState } from "@/lib/gddTypes";
 import { cleanText } from "@/lib/textClean";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "@/hooks/use-toast";
 import type { SR, T } from "../types";
 import { MAX_CHARACTERS, MAX_SCENES, insertRows, parseCharacterLine, pastedLines } from "../listEdit";
 import { SectionGuide, StepHeader } from "./shared";
@@ -39,6 +40,12 @@ function useRowFocus() {
 
 const plainEnter = (e: React.KeyboardEvent) =>
   e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.nativeEvent.isComposing;
+
+/** Says what a paste lost to the limits, if anything. */
+function reportPaste(t: T, before: number, after: number, pasted: number, replacedEmpty: boolean, texts: number) {
+  const rows = pasted - (after - before + (replacedEmpty ? 1 : 0));
+  if (rows > 0 || texts > 0) toast({ title: t.pasteCut(Math.max(0, rows), texts) });
+}
 
 const ListFooter = ({ onAdd, disabled, label, count, max, hint }: {
   onAdd: () => void; disabled: boolean; label: string; count: number; max: number; hint: string;
@@ -84,12 +91,16 @@ export const Step5 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
     const lines = pastedLines(e.clipboardData.getData("text"));
     if (lines.length < 2) return; // a single line pastes normally
     e.preventDefault();
+    let cut = 0;
     const items = lines.map((l) => {
       const { name, role } = parseCharacterLine(l);
+      if (name.length > 80) cut++;
+      if (role.length > 80) cut++;
       return { id: crypto.randomUUID(), name: cleanText(name, true).slice(0, 80), role: cleanText(role, true).slice(0, 80) };
     });
     const { list, last } = insertRows(rows, index, items, MAX_CHARACTERS, (c) => !c.name.trim() && !c.role.trim());
     setGdd((g) => ({ ...g, characters: list }));
+    reportPaste(t, rows.length, list.length, items.length, !rows[index].name.trim() && !rows[index].role.trim(), cut);
     focusLater({ row: last, col: "role", atEnd: true });
   };
 
@@ -197,6 +208,7 @@ export const Step6 = ({ gdd, setGdd, t, showError, guide }: { gdd: GddState; set
     const items = lines.map((l) => ({ id: crypto.randomUUID(), name: cleanText(l, true).slice(0, 100) }));
     const { list, last } = insertRows(rows, index, items, MAX_SCENES, (s) => !s.name.trim());
     setGdd((g) => ({ ...g, scenes: list }));
+    reportPaste(t, rows.length, list.length, items.length, !rows[index].name.trim(), lines.filter((l) => l.length > 100).length);
     focusLater({ row: last, col: "name", atEnd: true });
   };
 

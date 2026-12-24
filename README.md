@@ -164,7 +164,7 @@ The build writes a `_headers` file next to the site. Cloudflare Pages reads it a
 
 ### Other static hosts
 
-`dist/` is a plain static site, so any static host works (Netlify also reads `_headers`; elsewhere only the meta-tag CSP applies). If the site is served from a sub-path, as GitHub Pages does for project sites (`https://<user>.github.io/<repo>/`), build with that path in `BASE_PATH`, for example `BASE_PATH=/<repo>/ npm run build`.
+`dist/` is a plain static site, so any static host with https works; over plain http the app only runs on `localhost` (Netlify also reads `_headers`; elsewhere only the meta-tag CSP applies). If the site is served from a sub-path, as GitHub Pages does for project sites (`https://<user>.github.io/<repo>/`), build with that path in `BASE_PATH`, for example `BASE_PATH=/<repo>/ npm run build`. On Windows use PowerShell: `$env:BASE_PATH = "/<repo>/"; npm run build` (Git Bash rewrites the path).
 
 ### Why a dedicated (sub)domain
 
@@ -221,4 +221,4 @@ Ideas for what comes next. Suggestions and pull requests are welcome. What chang
 
 GDDForge is released under the [MIT license](LICENSE).
 
-The Noto Sans font used in PDF export (`public/fonts/`) is licensed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). The interface fonts, Figtree and Instrument Sans, are bundled from [Fontsource](https://fontsource.org) and are also licensed under the SIL Open Font License 1.1.
+The Noto Sans font used in PDF export (`public/fonts/`) is licensed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). The interface fonts, Figtree and Instrument Sans, are bundled from [Fontsource](https://fontsource.org) and are also licensed under the SIL Open Font License 1.1. Every build writes the licenses of all bundled packages to [`licenses.txt`](https://gddforge.yunusatalay.com/licenses.txt).

@@ -8,7 +8,6 @@ import { GddState } from "@/lib/gddTypes";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { currentDocId } from "@/lib/gddStorage";
 import {
   ChatMsg,
   ChatModeError,
@@ -19,6 +18,7 @@ import {
   changedSections,
   needsReview,
   loadChat,
+  onChatSavedElsewhere,
   saveChat,
 } from "@/lib/chatMode";
 import type { AiProblem } from "@/lib/ai/client";
@@ -29,6 +29,8 @@ import { useLatest } from "@/hooks/use-latest";
 
 interface Props {
   gdd: GddState;
+  /** The document this conversation belongs to. */
+  docId: string;
   setGdd: React.Dispatch<React.SetStateAction<GddState>>;
   lang: Lang;
   onPolishInWizard: () => void;
@@ -41,10 +43,9 @@ interface Props {
 const MAX_UNDO = 10;
 
 export const ChatMode = ({
-  gdd, setGdd, lang, onPolishInWizard, onRestart, onPreview,
+  gdd, docId, setGdd, lang, onPolishInWizard, onRestart, onPreview,
 }: Props) => {
   const t = dicts[lang];
-  const [docId] = useState(currentDocId);
   // The conversation survives a reload or a trip to the wizard. The greeting
   // and error notes are not part of it: they are drawn from the UI language.
   const [saved] = useState(() => loadChat(docId));
@@ -65,9 +66,21 @@ export const ChatMode = ({
   const turnRef = useRef<AbortController | null>(null);
 
   const lastChange = undoStack[undoStack.length - 1];
+  // What came from another tab is already stored; saving it again would only echo it back.
+  const fromElsewhere = useRef(false);
   useEffect(() => {
+    if (fromElsewhere.current) { fromElsewhere.current = false; return; }
     saveChat({ messages, done, undo: lastChange }, docId);
   }, [messages, done, docId, lastChange]);
+  // Two tabs on one chat: follow the other one while idle, so neither overwrites it.
+  useEffect(() => onChatSavedElsewhere(() => {
+    const next = loadChat(docId);
+    if (!next || turnRef.current) return;
+    fromElsewhere.current = true;
+    setMessages(withoutUiNotes(next.messages));
+    setDone(next.done);
+    setUndoStack(next.undo ? [next.undo] : []);
+  }), [docId]);
   // Undo only puts back what the AI changed while the document is still as it
   // left it; after edits elsewhere it would throw those edits away.
   const canUndo = !!lastChange && changedSections(lastChange.after, gdd).length === 0;

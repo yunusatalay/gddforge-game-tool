@@ -26,8 +26,10 @@ export async function exportGdd(format: ExportFormat, gdd: GddState, lang: Lang)
   if (format === "pdf") {
     const gen = await loadGenerators(lang);
     if (!gen) return;
-    const { fontFallback } = await gen.generatePdf(gdd, lang);
-    if (fontFallback) toast({ title: dicts[lang].pdfFontFallbackTitle, description: dicts[lang].pdfFontFallbackDesc });
+    const { fontFallback, missing } = await gen.generatePdf(gdd, lang);
+    const t = dicts[lang];
+    if (fontFallback) toast({ title: t.pdfFontFallbackTitle, description: t.pdfFontFallbackDesc });
+    else if (missing.length) toast({ title: t.pdfMissingTitle, description: t.pdfMissingDesc(missing.slice(0, 8).join(" ") + (missing.length > 8 ? " …" : "")) });
   } else if (format === "docx") {
     const gen = await loadGenerators(lang);
     if (!gen) return;

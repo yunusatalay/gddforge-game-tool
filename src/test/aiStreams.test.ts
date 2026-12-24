@@ -1,3 +1,4 @@
+import { extractDraft, stripDraftFence } from "@/lib/aiChat";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { completeJson, getCooldown, listModels, parseJsonResult, readBodyText, readStream, requestCompletion, testProvider } from "@/lib/ai/client";
 import type { ProviderConfig } from "@/lib/ai/settings";
@@ -249,5 +250,15 @@ describe("API key never reaches the console", () => {
     const logged = warn.mock.calls.flat().join(" ");
     expect(logged).not.toContain(key);
     expect(logged).toContain("***");
+  });
+});
+
+describe("drafts in a reply", () => {
+  it("are found quickly even when a model repeats blank lines forever", () => {
+    const started = performance.now();
+    expect(extractDraft("---" + "\n ".repeat(30_000))).toBeNull();
+    expect(stripDraftFence("---" + "\n".repeat(60_000))).toBe("---");
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(extractDraft("Here:\n---  \n\nA calm game.\n ---\nOk?")).toBe("A calm game.");
   });
 });

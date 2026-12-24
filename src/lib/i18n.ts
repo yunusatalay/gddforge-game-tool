@@ -65,6 +65,11 @@ type Dict = {
   saved: string;
   saveFailedTitle: string;
   saveFailedDesc: string;
+  saveFailedDownload: string;
+  staleGoneTitle: string;
+  staleGoneDesc: string;
+  staleGoneLoad: string;
+  pasteCut: (rows: number, texts: number) => string;
   savedTitle: string;
   importNewerTitle: string;
   importNewerDesc: string;
@@ -193,6 +198,8 @@ type Dict = {
   docContents: string;
   pdfFontFallbackTitle: string;
   pdfFontFallbackDesc: string;
+  pdfMissingTitle: string;
+  pdfMissingDesc: (chars: string) => string;
   staleBuildTitle: string;
   staleBuildDesc: string;
   crashTitle: string;
@@ -274,7 +281,12 @@ const tr: Dict = {
   moreSuggestions: "Başka öner",
   saved: "Otomatik kaydedildi",
   saveFailedTitle: "Taslak bu tarayıcıya kaydedilemedi",
-  saveFailedDesc: "Depolama dolu ya da engelli olabilir (örneğin gizli pencere). Çalışmanı kaybetmemek için son adımdan JSON olarak indir.",
+  saveFailedDesc: "Depolama dolu ya da engelli olabilir (örneğin gizli pencere). Çalışmanı kaybetmemek için sayfayı kapatmadan JSON olarak indir.",
+  saveFailedDownload: "JSON olarak indir",
+  staleGoneTitle: "Kayıtlı belge başka bir yerde silindi",
+  staleGoneDesc: "Bu sekmedeki belge artık tek kopya. Saklamak için kaydet; ya da boş bir belgeyle devam et.",
+  staleGoneLoad: "Boş belgeye geç",
+  pasteCut: (rows, texts) => [rows && `${rows} satır sığmadığı için alınmadı`, texts && `${texts} metin kısaltıldı`].filter(Boolean).join(", ") + ".",
   savedTitle: "Bu tarayıcıya otomatik kaydedildi",
   importNewerTitle: "Bu dosya GDDForge'un daha yeni bir sürümünden",
   importNewerDesc: "Bu sürüm onu güvenle okuyamaz. Sayfayı yenileyip yine içe aktar.",
@@ -415,6 +427,8 @@ const tr: Dict = {
   docContents: "İçindekiler",
   pdfFontFallbackTitle: "PDF yedek yazı tipiyle oluşturuldu",
   pdfFontFallbackDesc: "Yazı tipi yüklenemedi; ı, ş, ğ gibi harfler düzgün görünmeyebilir. Bağlantını kontrol edip yeniden indir ya da DOCX olarak al.",
+  pdfMissingTitle: "PDF'de bazı karakterler yok",
+  pdfMissingDesc: (chars) => `PDF yazı tipinde bulunmayanlar çıkarıldı: ${chars}. Eksiksiz bir kopya için DOCX ya da Markdown indir.`,
   staleBuildTitle: "GDDForge güncellendi",
   staleBuildDesc: "İndirmek için sayfayı yenile. Taslağın kayıtlı.",
   crashTitle: "Bir şey bozuldu",
@@ -494,7 +508,12 @@ const en: Dict = {
   moreSuggestions: "Show others",
   saved: "Saved automatically",
   saveFailedTitle: "Couldn't save the draft in this browser",
-  saveFailedDesc: "Storage may be full or blocked (a private window, for example). To keep your work, download it as JSON from the last step.",
+  saveFailedDesc: "Storage may be full or blocked (a private window, for example). To keep your work, download it as JSON before closing the page.",
+  saveFailedDownload: "Download as JSON",
+  staleGoneTitle: "The saved document was deleted elsewhere",
+  staleGoneDesc: "This tab now has the only copy. Save it to keep it, or go on with an empty document.",
+  staleGoneLoad: "Go to an empty document",
+  pasteCut: (rows, texts) => [rows && `${rows} ${rows === 1 ? "row" : "rows"} didn't fit and ${rows === 1 ? "was" : "were"} left out`, texts && `${texts} ${texts === 1 ? "text was" : "texts were"} shortened`].filter(Boolean).join(", ") + ".",
   savedTitle: "Saved automatically in this browser",
   importNewerTitle: "This file is from a newer GDDForge",
   importNewerDesc: "This version can't read it safely. Reload the page and import it again.",
@@ -635,6 +654,8 @@ const en: Dict = {
   docContents: "Contents",
   pdfFontFallbackTitle: "The PDF used a fallback font",
   pdfFontFallbackDesc: "The font didn't load, so letters such as ı, ş or ğ may look wrong. Check your connection and download again, or export as DOCX.",
+  pdfMissingTitle: "Some characters are missing from the PDF",
+  pdfMissingDesc: (chars) => `Left out because the PDF font doesn't have them: ${chars}. For a complete copy, download DOCX or Markdown.`,
   staleBuildTitle: "GDDForge was updated",
   staleBuildDesc: "Reload the page to download. Your draft is saved.",
   crashTitle: "Something broke",

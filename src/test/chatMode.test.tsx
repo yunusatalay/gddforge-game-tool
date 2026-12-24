@@ -19,7 +19,7 @@ const t = dicts.en;
 function setup() {
   const setGdd = vi.fn();
   const view = render(
-    <ChatMode gdd={blankGdd()} setGdd={setGdd} lang="en" onPolishInWizard={() => {}} onRestart={() => {}} onPreview={() => {}} />,
+    <ChatMode docId="d" gdd={blankGdd()} setGdd={setGdd} lang="en" onPolishInWizard={() => {}} onRestart={() => {}} onPreview={() => {}} />,
   );
   const box = screen.getByPlaceholderText(t.chatPlaceholder) as HTMLTextAreaElement;
   const say = (text: string) => {
@@ -35,7 +35,7 @@ function setupLive(start: GddState = blankGdd()) {
   const Host = () => {
     const [gdd, setGdd] = useState(start);
     current = gdd;
-    return <ChatMode gdd={gdd} setGdd={setGdd} lang="en" onPolishInWizard={() => {}} onRestart={() => {}} onPreview={() => {}} />;
+    return <ChatMode docId="d" gdd={gdd} setGdd={setGdd} lang="en" onPolishInWizard={() => {}} onRestart={() => {}} onPreview={() => {}} />;
   };
   const view = render(<Host />);
   const box = () => screen.getByPlaceholderText(t.chatPlaceholder) as HTMLTextAreaElement;
