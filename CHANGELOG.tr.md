@@ -10,6 +10,11 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+### Değişti
+
+- Bağımlılıklar güncellendi, TypeScript 6 ve arayüz yazı tipleri dahil.
+- Paylaşım görseli güncel PDF'yi gösteriyor.
+
 ## [2.1.5] - 2026-12-24
 
 ### Düzeltildi

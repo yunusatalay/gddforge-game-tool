@@ -10,6 +10,11 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies updated, including TypeScript 6 and the interface fonts.
+- The share image shows the current PDF.
+
 ## [2.1.5] - 2026-12-24
 
 ### Fixed

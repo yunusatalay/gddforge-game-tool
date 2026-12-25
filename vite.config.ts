@@ -90,7 +90,11 @@ export default defineConfig({
     },
   },
   // The notices of everything bundled into the site; their licences ask for them.
-  build: { license: { fileName: "licenses.txt" } },
+  build: {
+    license: { fileName: "licenses.txt" },
+    // Small font files stay files, so a visitor only loads the ones the text needs.
+    assetsInlineLimit: 0,
+  },
   plugins: [react(), tailwindcss(), siteUrl(), productionHtml()],
   // Tailwind runs as a Vite plugin; an empty PostCSS config stops Vite from
   // picking up one from a parent folder.

@@ -30,6 +30,3 @@ dist-ssr
 # Keys
 *.pem
 *.key
-
-# Local tool state
-.claude/

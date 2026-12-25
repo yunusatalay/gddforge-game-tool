@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Only the app's own files decide which classes exist, not docs or local folders. */
+@import "tailwindcss" source("./");
 @import "tw-animate-css";
 
 @theme {
