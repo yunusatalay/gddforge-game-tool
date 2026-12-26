@@ -10,10 +10,16 @@ Notable changes to GDDForge. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-26
+
+### Fixed
+
+- Opening the AI settings, release notes or privacy window no longer draws two lines beside the text.
+
 ### Changed
 
 - Dependencies updated, including TypeScript 6 and the interface fonts.
-- The share image shows the current PDF.
+- The share image and the README trailer show the current app.
 
 ## [2.1.5] - 2026-12-24
 
@@ -177,7 +183,8 @@ Before 2.0.0, GDDForge was a hosted app with server-side AI. It was retired when
 - AI suggestions and an inline AI helper.
 - Turkish and English interface.
 
-[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...HEAD
+[Unreleased]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3

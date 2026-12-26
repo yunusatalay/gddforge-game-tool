@@ -10,10 +10,16 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 
 ## [Yayınlanmadı]
 
+## [2.1.6] - 2026-12-26
+
+### Düzeltildi
+
+- AI ayarları, sürüm notları ve gizlilik penceresi açılınca metnin iki yanında çizgi çıkmıyor.
+
 ### Değişti
 
 - Bağımlılıklar güncellendi, TypeScript 6 ve arayüz yazı tipleri dahil.
-- Paylaşım görseli güncel PDF'yi gösteriyor.
+- Paylaşım görseli ve README'deki tanıtım videosu güncel uygulamayı gösteriyor.
 
 ## [2.1.5] - 2026-12-24
 
@@ -177,7 +183,8 @@ GDDForge'daki önemli değişiklikler. Biçim [Keep a Changelog](https://keepach
 - AI önerileri ve satır içi AI yardımcısı.
 - Türkçe ve İngilizce arayüz.
 
-[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...HEAD
+[Yayınlanmadı]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/yunusatalay/gddforge-game-tool/compare/v2.1.2...v2.1.3

@@ -9,7 +9,7 @@ GDDForge, **Oyun Tasarım Belgesi (GDD)** hazırlamana yardım eder. Belgeni 9 a
 
 **Hemen dene:** [gddforge.yunusatalay.com](https://gddforge.yunusatalay.com/)
 
-https://github.com/user-attachments/assets/fd01598b-f235-42a7-9af6-17bd0162e6f1
+https://github.com/user-attachments/assets/24b13d6e-5127-4c96-863d-099e20b83da8
 
 - **Sunucu ve hesap yok.** GDDForge tamamen tarayıcında çalışan statik bir web sitesidir. Taslağın yalnızca senin tarayıcına kaydedilir.
 - **AI isteğe bağlı.** Sihirbaz ve tüm dışa aktarmalar AI olmadan da çalışır. AI yardımı (sohbet modu, taslak yazdırma, benzer oyunlar) istersen Google Gemini, OpenRouter ya da Groq'tan ücretsiz bir anahtar bağlayabilir veya Ollama ile kendi bilgisayarında bir model çalıştırabilirsin.

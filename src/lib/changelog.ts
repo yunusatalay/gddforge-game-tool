@@ -9,6 +9,16 @@ export type ChangelogEntry = {
 /** Newest first. Versions follow SemVer; CHANGELOG.md has the full notes. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.1.6",
+    date: "2026-12-26",
+    highlights: [
+      {
+        tr: "Pencereler açılınca metnin yanında çıkan çizgiler kalktı; yazı tipleri ve kütüphaneler güncellendi.",
+        en: "The lines beside the text when a window opened are gone, and fonts and libraries are up to date.",
+      },
+    ],
+  },
+  {
     version: "2.1.5",
     date: "2026-12-24",
     highlights: [
